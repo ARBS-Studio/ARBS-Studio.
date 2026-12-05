@@ -10,9 +10,8 @@
     --navy: #002142; --ink: #1d2733; --muted: #5c6b79; --line: #d7dde3;
     --bg: #f6f7f8; --card: #ffffff; --warn: #9a6a00; --warn-bg: #fff4d6; --err: #b3261e; --err-bg: #fbe9e7;
   }
-  @media (prefers-color-scheme: dark) {
-    :root { --ink: #e7ecef; --muted: #9aa7b3; --line: #39424b; --bg: #1f2428; --card: #2a3036; --green-soft: #22382a; --navy: #cfe0f0; --warn-bg: #3a3220; --err-bg: #3d2523; }
-  }
+  /* tema e erret vetem me zgjedhje (butoni "Tema"), jo sipas temes se Windows-it */
+  :root[data-theme="dark"] { --green: #2f8a52; --green-2: #3a9d60; --ink: #e7ecef; --muted: #a7b3be; --line: #3f4851; --bg: #1f2428; --card: #2a3036; --green-soft: #24402e; --navy: #d6e6f5; --warn: #e0b04a; --warn-bg: #3a3220; --err: #f08a80; --err-bg: #3d2523; }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font: 12px/1.4 "Segoe UI", -apple-system, "Helvetica Neue", Arial, sans-serif; }
   body { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
@@ -139,7 +138,7 @@
 <div id="licBar" class="hide"></div>
 <nav id="nav"></nav>
 <main id="main"></main>
-<footer><div class="msg" id="msg">Gati.</div><button id="openLic" title="Licenca e abonimit">Licenca</button><button id="openLog" title="Hap log-un diagnostik">Log</button><button id="openFolder" title="Hap dosjen e dokumenteve">Dosja</button></footer>
+<footer><div class="msg" id="msg">Gati.</div><button id="theme" title="Ndrysho temën: e çelët / e errët">Tema</button><button id="openLic" title="Licenca e abonimit">Licenca</button><button id="openLog" title="Hap log-un diagnostik">Log</button><button id="openFolder" title="Hap dosjen e dokumenteve">Dosja</button></footer>
 
 <script>
 (function () {
@@ -290,6 +289,12 @@
   });
   $('openFolder').onclick = function () { call('open', {}); };
   $('openLic').onclick = function () { open('license'); };
+  function setTheme (t) {
+    if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); else document.documentElement.removeAttribute('data-theme');
+    try { localStorage.setItem('arbs_theme', t); } catch (e) {}
+  }
+  try { setTheme(localStorage.getItem('arbs_theme') === 'dark' ? 'dark' : 'light'); } catch (e) { setTheme('light'); }
+  $('theme').onclick = function () { setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'); };
   $('licBar').onclick = function () { open('license'); };
   $('openLog').onclick = function () { rawCall('log', { open: true }).then(function (r) { if (r && r.path) status('Log-u: ' + esc(r.path)); }); };
 
