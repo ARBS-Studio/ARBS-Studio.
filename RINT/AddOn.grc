@@ -9,122 +9,362 @@
 /* [  2] */		"ARBS Studio – template i punës në shqip, kompozita, përshkrim teknik, paramasë dhe parallogari, fizikë ndërtimore, insolim, skema dhe plan dinamik sipas legjislacionit të Kosovës."
 }
 
-/* Menyja "ARBS Studio": cdo artikull eshte burim me vete (titulli + 1 artikull), qe artikujt
-   te dalin direkt nen ARBS Studio (pa nenmeny). */
+/* ARBS-MENU-BEGIN: gjeneruar nga Tools-ARBS/gen_menu.py prej Data/menu.json - mos e ndryshoni me dore */
 
-'STR#' 32500 "ARBS Studio menu 1" {
+'STR#' 32500 "ARBS Studio menu 0" {
 /* [   ] */		"ARBS Studio"
 /* [  1] */		"Paleta ARBS Studio^ES^EE^EI^ED^EW^E3^EL^10001"
 }
 
-'STR#' 32501 "ARBS Studio menu 2" {
+'STR#' 32501 "ARBS Studio menu 01" {
 /* [   ] */		"ARBS Studio"
-/* [  1] */		"Template i punës (faza, shtresat, Layout Book)...^ES^EE^EI^ED^EW^E3^EL"
+/* [   ] */		"01. Projektet"
+/* [  1] */			"Projekt i ri (të dhëna të reja)...^ES^EE^EI^ED^EW^E3^EL"
+/* [  2] */			"Hap projektin...^ES^EE^EI^ED^EW^E3^EL"
+/* [  3] */			"Informacioni i projektit...^ES^EE^EI^ED^EW^E3^EL"
+/* [  4] */			"Parametrat e projektit...^ES^EE^EI^ED^EW^E3^EL"
+/* [  5] */			"Sinkronizimi me Project Info^ES^EE^EI^ED^EW^E3^EL"
 }
 
-'STR#' 32502 "ARBS Studio menu 3" {
+'STR#' 32502 "ARBS Studio menu 02" {
 /* [   ] */		"ARBS Studio"
-/* [  1] */		"Kompozitat e materialeve...^ES^EE^EI^ED^EW^E3^EL"
+/* [   ] */		"02. Template-t dhe standardet"
+/* [  1] */			"Template arkitektonike...^ES^EE^EI^ED^EW^E3^EL"
+/* [  2] */			"Standardet BIM (shtresat dhe emërtimi)...^ES^EE^EI^ED^EW^E3^EL"
+/* [  3] */			"Standardet grafike^ES^EE^EI^ED^EW^E3^EL"
+/* [  4] */			"Favorites^ES^EE^EI^ED^EW^E3^EL"
+/* [  5] */			"Kombinimet e shtresave...^ES^EE^EI^ED^EW^E3^EL"
 }
 
-'STR#' 32503 "ARBS Studio menu 4" {
+'STR#' 32503 "ARBS Studio menu 03" {
 /* [   ] */		"ARBS Studio"
-/* [  1] */		"Përshkrimi teknik^ES^EE^EI^ED^EW^E3^EL"
+/* [   ] */		"03. Kompozitat"
+/* [  1] */			"Gjeneruesi i kompozitave...^ES^EE^EI^ED^EW^E3^EL"
+/* [  2] */			"Baza e materialeve...^ES^EE^EI^ED^EW^E3^EL"
+/* [  3] */			"Redakto kompozitën^ES^EE^EI^ED^EW^E3^EL"
+/* [  4] */			"Renditja e ndërtimit^ES^EE^EI^ED^EW^E3^EL"
+/* [  5] */			"Analiza termike^ES^EE^EI^ED^EW^E3^EL"
+/* [  6] */			"Valido kompozitat^ES^EE^EI^ED^EW^E3^EL"
 }
 
-'STR#' 32504 "ARBS Studio menu 5" {
+'STR#' 32504 "ARBS Studio menu 04" {
 /* [   ] */		"ARBS Studio"
-/* [   ] */		"Paramasa dhe parallogaria"
-/* [  1] */			"Redaktori i pozicioneve (sasitë, çmimet, veçoritë)...^ES^EE^EI^ED^EW^E3^EL"
-/* [  2] */			"Parallogaria me çmime (Excel dhe Word)^ES^EE^EI^ED^EW^E3^EL"
-/* [  3] */			"Paramasa për ofertim pa çmime (Excel dhe Word)^ES^EE^EI^ED^EW^E3^EL"
-/* [  4] */			"Rekapitulimi i kostos^ES^EE^EI^ED^EW^E3^EL"
+/* [   ] */		"04. Përshkrimi teknik"
+/* [  1] */			"Gjenero përshkrimin teknik^ES^EE^EI^ED^EW^E3^EL"
+/* [  2] */			"Të dhënat e përgjithshme...^ES^EE^EI^ED^EW^E3^EL"
+/* [  3] */			"Përshkrimi arkitektonik^ES^EE^EI^ED^EW^E3^EL"
+/* [  4] */			"Përshkrimi i konstruksionit^ES^EE^EI^ED^EW^E3^EL"
+/* [  5] */			"Specifikimi i materialeve^ES^EE^EI^ED^EW^E3^EL"
+}
+
+'STR#' 32505 "ARBS Studio menu 05" {
+/* [   ] */		"ARBS Studio"
+/* [   ] */		"05. Fizika ndërtimore"
+/* [  1] */			"Rezistenca termike dhe U^ES^EE^EI^ED^EW^E3^EL"
+/* [  2] */			"Analiza e kondensimit (Glaser)^ES^EE^EI^ED^EW^E3^EL"
+/* [  3] */			"Urat termike^ES^EE^EI^ED^EW^E3^EL"
+/* [  4] */			"Analiza higrotermike^ES^EE^EI^ED^EW^E3^EL"
+/* [  5] */			"-"
+/* [  6] */			"Insolimi dhe lokacioni^ES^EE^EI^ED^EW^E3^EL"
+}
+
+'STR#' 32506 "ARBS Studio menu 06" {
+/* [   ] */		"ARBS Studio"
+/* [   ] */		"06. Kalkulatori i izolimit"
+/* [  1] */			"Izolimi i murit^ES^EE^EI^ED^EW^E3^EL"
+/* [  2] */			"Izolimi i kulmit^ES^EE^EI^ED^EW^E3^EL"
+/* [  3] */			"Izolimi i dyshemesë^ES^EE^EI^ED^EW^E3^EL"
+/* [  4] */			"Izolimi i themelit^ES^EE^EI^ED^EW^E3^EL"
+/* [  5] */			"Krahasimi i materialeve^ES^EE^EI^ED^EW^E3^EL"
+}
+
+'STR#' 32507 "ARBS Studio menu 07" {
+/* [   ] */		"ARBS Studio"
+/* [   ] */		"07. Skemat BIM"
+/* [  1] */			"Skema e dyerve^ES^EE^EI^ED^EW^E3^EL"
+/* [  2] */			"Skema e dritareve^ES^EE^EI^ED^EW^E3^EL"
+/* [  3] */			"Skema e hapësirave^ES^EE^EI^ED^EW^E3^EL"
+/* [  4] */			"Skema e materialeve^ES^EE^EI^ED^EW^E3^EL"
+/* [  5] */			"Skema e finimeve^ES^EE^EI^ED^EW^E3^EL"
+/* [  6] */			"Skema e sipërfaqeve^ES^EE^EI^ED^EW^E3^EL"
+}
+
+'STR#' 32508 "ARBS Studio menu 08" {
+/* [   ] */		"ARBS Studio"
+/* [   ] */		"08. Plani dinamik"
+/* [  1] */			"Aktivitetet e ndërtimit^ES^EE^EI^ED^EW^E3^EL"
+/* [  2] */			"Kalendari i punës^ES^EE^EI^ED^EW^E3^EL"
+/* [  3] */			"Grafiku Gantt dhe rruga kritike^ES^EE^EI^ED^EW^E3^EL"
+/* [  4] */			"Ndjekja e progresit^ES^EE^EI^ED^EW^E3^EL"
+}
+
+'STR#' 32509 "ARBS Studio menu 09" {
+/* [   ] */		"ARBS Studio"
+/* [   ] */		"09. Dimensionimi"
+/* [  1] */			"Dimensionet e hapësirave^ES^EE^EI^ED^EW^E3^EL"
+/* [  2] */			"Verifikimi i shkallëve^ES^EE^EI^ED^EW^E3^EL"
+/* [  3] */			"Verifikimi i rampave^ES^EE^EI^ED^EW^E3^EL"
+/* [  4] */			"Qasshmëria^ES^EE^EI^ED^EW^E3^EL"
+}
+
+'STR#' 32510 "ARBS Studio menu 10" {
+/* [   ] */		"ARBS Studio"
+/* [   ] */		"10. Detajet teknike"
+/* [  1] */			"Detajet e mureve^ES^EE^EI^ED^EW^E3^EL"
+/* [  2] */			"Detajet e themeleve^ES^EE^EI^ED^EW^E3^EL"
+/* [  3] */			"Detajet e kulmit^ES^EE^EI^ED^EW^E3^EL"
+/* [  4] */			"Lidhjet e dritareve^ES^EE^EI^ED^EW^E3^EL"
+/* [  5] */			"Detajet e urave termike^ES^EE^EI^ED^EW^E3^EL"
+}
+
+'STR#' 32511 "ARBS Studio menu 11" {
+/* [   ] */		"ARBS Studio"
+/* [   ] */		"11. Sasitë dhe kostoja"
+/* [  1] */			"Redaktori i sasive dhe pozicioneve...^ES^EE^EI^ED^EW^E3^EL"
+/* [  2] */			"Vlerësimi i kostos^ES^EE^EI^ED^EW^E3^EL"
+/* [  3] */			"Paramasa dhe parallogaria me çmime (Excel dhe Word)^ES^EE^EI^ED^EW^E3^EL"
+/* [  4] */			"Paramasa për ofertim pa çmime (Excel dhe Word)^ES^EE^EI^ED^EW^E3^EL"
 /* [  5] */			"-"
 /* [  6] */			"Lista e çmimeve njësi...^ES^EE^EI^ED^EW^E3^EL"
 /* [  7] */			"Parametrat (TVSH, të paparashikuarat, koeficienti)...^ES^EE^EI^ED^EW^E3^EL"
 }
 
-'STR#' 32505 "ARBS Studio menu 6" {
+'STR#' 32512 "ARBS Studio menu 12" {
 /* [   ] */		"ARBS Studio"
-/* [  1] */		"Fizika ndërtimore^ES^EE^EI^ED^EW^E3^EL"
+/* [   ] */		"12. QA/QC"
+/* [  1] */			"Validimi BIM^ES^EE^EI^ED^EW^E3^EL"
+/* [  2] */			"Kontrolli i gjeometrisë^ES^EE^EI^ED^EW^E3^EL"
+/* [  3] */			"Kontrolli i materialeve^ES^EE^EI^ED^EW^E3^EL"
+/* [  4] */			"Kontrolli i dokumentacionit^ES^EE^EI^ED^EW^E3^EL"
+/* [  5] */			"Raporti i gabimeve^ES^EE^EI^ED^EW^E3^EL"
 }
 
-'STR#' 32506 "ARBS Studio menu 7" {
+'STR#' 32513 "ARBS Studio menu 13" {
 /* [   ] */		"ARBS Studio"
-/* [  1] */		"Insolimi dhe lokacioni^ES^EE^EI^ED^EW^E3^EL"
+/* [   ] */		"13. Ligjet dhe standardet"
+/* [  1] */			"Rregulloret e Kosovës^ES^EE^EI^ED^EW^E3^EL"
+/* [  2] */			"Standardet EN^ES^EE^EI^ED^EW^E3^EL"
+/* [  3] */			"Standardet SK EN^ES^EE^EI^ED^EW^E3^EL"
+/* [  4] */			"Eurokodet^ES^EE^EI^ED^EW^E3^EL"
+/* [  5] */			"Raporti i përputhshmërisë^ES^EE^EI^ED^EW^E3^EL"
 }
 
-'STR#' 32507 "ARBS Studio menu 8" {
+'STR#' 32514 "ARBS Studio menu 14" {
 /* [   ] */		"ARBS Studio"
-/* [  1] */		"Skemat e dyerve, dritareve, inventarit dhe sipërfaqeve^ES^EE^EI^ED^EW^E3^EL"
+/* [   ] */		"14. Asistenti AI"
+/* [  1] */			"Analizo projektin^ES^EE^EI^ED^EW^E3^EL"
+/* [  2] */			"Lexo planet arkitektonike^ES^EE^EI^ED^EW^E3^EL"
+/* [  3] */			"Analizo elementet e zgjedhura^ES^EE^EI^ED^EW^E3^EL"
+/* [  4] */			"Gjej gabimet^ES^EE^EI^ED^EW^E3^EL"
+/* [  5] */			"Sugjero përmirësime^ES^EE^EI^ED^EW^E3^EL"
+/* [  6] */			"Gjenero raporte^ES^EE^EI^ED^EW^E3^EL"
 }
 
-'STR#' 32508 "ARBS Studio menu 9" {
+'STR#' 32515 "ARBS Studio menu 15" {
 /* [   ] */		"ARBS Studio"
-/* [  1] */		"Plani dinamik^ES^EE^EI^ED^EW^E3^EL"
+/* [   ] */		"15. Dokumentacioni"
+/* [  1] */			"Dosja e dokumenteve të projektit^ES^EE^EI^ED^EW^E3^EL"
+/* [  2] */			"Raportet teknike^ES^EE^EI^ED^EW^E3^EL"
+/* [  3] */			"Eksporti PDF^ES^EE^EI^ED^EW^E3^EL"
+/* [  4] */			"Eksporti DOCX^ES^EE^EI^ED^EW^E3^EL"
+/* [  5] */			"Eksporti XLSX (paramasa)^ES^EE^EI^ED^EW^E3^EL"
+/* [  6] */			"Historia e versioneve...^ES^EE^EI^ED^EW^E3^EL"
 }
 
-'STR#' 32509 "ARBS Studio menu 10" {
+'STR#' 32516 "ARBS Studio menu 16" {
 /* [   ] */		"ARBS Studio"
-/* [  1] */		"Profili i zyrës dhe të dhënat e projektit...^ES^EE^EI^ED^EW^E3^EL"
+/* [   ] */		"16. Cilësimet"
+/* [  1] */			"Gjuha^ES^EE^EI^ED^EW^E3^EL"
+/* [  2] */			"Preferencat e përdoruesit...^ES^EE^EI^ED^EW^E3^EL"
+/* [  3] */			"Konfigurimi i AI^ES^EE^EI^ED^EW^E3^EL"
+/* [  4] */			"Cilësimet BIM...^ES^EE^EI^ED^EW^E3^EL"
+/* [  5] */			"Baza e materialeve...^ES^EE^EI^ED^EW^E3^EL"
+/* [  6] */			"-"
+/* [  7] */			"Licenca e abonimit...^ES^EE^EI^ED^EW^E3^EL"
 }
 
-'STR#' 32520 "ARBS Studio prompt 1" {
+'STR#' 32517 "ARBS Studio menu 17" {
+/* [   ] */		"ARBS Studio"
+/* [  1] */		"Rreth ARBS Studio^ES^EE^EI^ED^EW^E3^EL"
+}
+
+'STR#' 32520 "ARBS Studio prompt 0" {
 /* [   ] */		"ARBS Studio"
 /* [  1] */		"Hap ose mbyll paletën ARBS Studio"
 }
 
-'STR#' 32521 "ARBS Studio prompt 2" {
+'STR#' 32521 "ARBS Studio prompt 01" {
 /* [   ] */		"ARBS Studio"
-/* [  1] */		"Krijon shtresat, kombinimet, View Map dhe Layout Book sipas fazave PK / PI / PKR / PZ"
+/* [   ] */		"01. Projektet"
+/* [  1] */			"Fillon të dhëna të reja ARBS për këtë projekt; të dhënat e mëparshme ruhen në historinë e versioneve"
+/* [  2] */			"Lista e projekteve të ARBS Studio (Projects Manager)"
+/* [  3] */			"Investitori, lokacioni, kadastra, kategoria dhe destinimi"
+/* [  4] */			"Sipërfaqet, etazhiteti, lartësia, distancat dhe treguesit urbanistikë"
+/* [  5] */			"Ruan të dhënat e projektit dhe i shkruan në Project Info të Archicad-it"
 }
 
-'STR#' 32522 "ARBS Studio prompt 3" {
+'STR#' 32522 "ARBS Studio prompt 02" {
 /* [   ] */		"ARBS Studio"
-/* [  1] */		"Krijon materialet dhe kompozitat tipike të Kosovës me vlerat termike"
+/* [   ] */		"02. Template-t dhe standardet"
+/* [  1] */			"Shtresat, kombinimet, View Map dhe Layout Book sipas fazave PK / PI / PKR / PZ"
+/* [  2] */			"Shtresat ARBS dhe rregullat e emërtimit të fletëve, pamjeve dhe skedarëve"
+/* [  3] */			"Graphic Overrides dhe Pen Sets"
+/* [  4] */			"Favorites për muret, pllakat dhe kulmet me kompozitat ARBS"
+/* [  5] */			"12 kombinimet e shtresave sipas fazave dhe disiplinave"
 }
 
-'STR#' 32523 "ARBS Studio prompt 4" {
+'STR#' 32523 "ARBS Studio prompt 03" {
 /* [   ] */		"ARBS Studio"
-/* [  1] */		"Gjeneron përshkrimin teknik (Word) nga modeli dhe të dhënat e projektit"
+/* [   ] */		"03. Kompozitat"
+/* [  1] */			"Krijon materialet dhe kompozitat tipike të Kosovës me vlerat termike"
+/* [  2] */			"Materialet me lambda, dendësinë, kapacitetin termik dhe mu"
+/* [  3] */			"Redaktimi i shtresave, trashësive dhe materialeve"
+/* [  4] */			"Renditja kronologjike e shtresave, e ndarë nga renditja fizike"
+/* [  5] */			"U dhe kontrolli kundrejt Umax për kompozitat e modelit"
+/* [  6] */			"Kontrolli i U, kondensimit dhe kodit ARBS të kompozitave"
 }
 
-'STR#' 32524 "ARBS Studio prompt 5" {
+'STR#' 32524 "ARBS Studio prompt 04" {
 /* [   ] */		"ARBS Studio"
-/* [   ] */		"Paramasa dhe parallogaria"
+/* [   ] */		"04. Përshkrimi teknik"
+/* [  1] */			"Gjeneron përshkrimin teknik (Word) nga modeli dhe të dhënat e projektit"
+/* [  2] */			"Të dhënat e projektit që hyjnë në përshkrim"
+/* [  3] */			"Seksionet e redaktueshme të përshkrimit arkitektonik"
+/* [  4] */			"Seksionet e redaktueshme të përshkrimit të konstruksionit"
+/* [  5] */			"Specifikimi i materialeve me standardet dhe prodhuesit"
+}
+
+'STR#' 32525 "ARBS Studio prompt 05" {
+/* [   ] */		"ARBS Studio"
+/* [   ] */		"05. Fizika ndërtimore"
+/* [  1] */			"R dhe U sipas SK EN ISO 6946, kontrolli sipas Rregullores MMPH Nr. 04/18"
+/* [  2] */			"Difuzioni i avullit sipas metodës Glaser"
+/* [  3] */			"Vlerat ψ sipas EN ISO 14683 (metodë e thjeshtuar)"
+/* [  4] */			"Temperaturat sipërfaqësore dhe rreziku i mykut"
+/* [  5] */			""
+/* [  6] */			"Gjeneron skemën e insolimit për lokacionin e projektit"
+}
+
+'STR#' 32526 "ARBS Studio prompt 06" {
+/* [   ] */		"ARBS Studio"
+/* [   ] */		"06. Kalkulatori i izolimit"
+/* [  1] */			"Trashësia e izolimit për U të kërkuar"
+/* [  2] */			"Trashësia e izolimit për U të kërkuar"
+/* [  3] */			"Trashësia e izolimit për U të kërkuar"
+/* [  4] */			"Trashësia e izolimit për U të kërkuar"
+/* [  5] */			"EPS, XPS dhe lesh mineral: trashësia, sasia dhe kostoja"
+}
+
+'STR#' 32527 "ARBS Studio prompt 07" {
+/* [   ] */		"ARBS Studio"
+/* [   ] */		"07. Skemat BIM"
+/* [  1] */			"Gjeneron nga modeli skemat e dyerve, dritareve, inventarit dhe sipërfaqeve"
+/* [  2] */			"Gjeneron nga modeli skemat e dyerve, dritareve, inventarit dhe sipërfaqeve"
+/* [  3] */			"Tabela e sipërfaqeve sipas zonave"
+/* [  4] */			"Materialet e modelit me sasitë"
+/* [  5] */			"Dyshemetë, muret dhe tavanet sipas hapësirave"
+/* [  6] */			"Tabela e sipërfaqeve sipas kateve dhe njësive"
+}
+
+'STR#' 32528 "ARBS Studio prompt 08" {
+/* [   ] */		"ARBS Studio"
+/* [   ] */		"08. Plani dinamik"
+/* [  1] */			"Plani dinamik me sipërfaqet dhe katet e modelit"
+/* [  2] */			"Festat zyrtare të Kosovës dhe ditët jopunuese"
+/* [  3] */			"Gantt me rrugën kritike (CPM)"
+/* [  4] */			"Planifikuar kundrejt realizuar"
+}
+
+'STR#' 32529 "ARBS Studio prompt 09" {
+/* [   ] */		"ARBS Studio"
+/* [   ] */		"09. Dimensionimi"
+/* [  1] */			"Sipërfaqet dhe gjerësitë minimale"
+/* [  2] */			"Lartësia dhe gjerësia e shkallareve"
+/* [  3] */			"Pjerrësia dhe gjatësia e rampave"
+/* [  4] */			"Dyert, korridoret, sanitaret dhe parkingu për persona me aftësi të kufizuara"
+}
+
+'STR#' 32530 "ARBS Studio prompt 10" {
+/* [   ] */		"ARBS Studio"
+/* [   ] */		"10. Detajet teknike"
+/* [  1] */			"Biblioteka e detajeve"
+/* [  2] */			"Biblioteka e detajeve"
+/* [  3] */			"Biblioteka e detajeve"
+/* [  4] */			"Biblioteka e detajeve"
+/* [  5] */			"Biblioteka e detajeve"
+}
+
+'STR#' 32531 "ARBS Studio prompt 11" {
+/* [   ] */		"ARBS Studio"
+/* [   ] */		"11. Sasitë dhe kostoja"
 /* [  1] */			"Zgjidhni pozicionet, korrigjoni sasitë, njësitë, çmimet dhe veçoritë; shtoni pozicione me dorë"
-/* [  2] */			"Krijon parallogarinë me çmime: Excel me formula (për blloqe fletë për secilin + rekapitulimi), HTML dhe Word"
-/* [  3] */			"Krijon paramasën për ofertim pa çmime (Excel me qelizat e çmimeve për t'u plotësuar dhe Word)"
-/* [  4] */			"Llogarit koston (punimet, të paparashikuarat, TVSH, €/m² BTS) pa krijuar dokumente"
+/* [  2] */			"Llogarit koston (punimet, të paparashikuarat, TVSH, €/m² BTS) pa krijuar dokumente"
+/* [  3] */			"Excel me formula (për blloqe fletë për secilin + rekapitulimi), HTML dhe Word"
+/* [  4] */			"Excel me qelizat e çmimeve për t'u plotësuar dhe Word"
 /* [  5] */			""
 /* [  6] */			"Çmimet njësi të zyrës që vlejnë për të gjitha projektet"
 /* [  7] */			"TVSH, të paparashikuarat dhe koeficienti i çmimeve"
 }
 
-'STR#' 32525 "ARBS Studio prompt 6" {
+'STR#' 32532 "ARBS Studio prompt 12" {
 /* [   ] */		"ARBS Studio"
-/* [  1] */		"Gjeneron elaboratin e fizikës ndërtimore (U, Glaser) për kompozitat e modelit"
+/* [   ] */		"12. QA/QC"
+/* [  1] */			"Kontrolli i të dhënave të modelit"
+/* [  2] */			"Elemente të dyfishta dhe mospërputhje dimensionesh"
+/* [  3] */			"Materiale dhe kompozita që mungojnë"
+/* [  4] */			"Dokumentet që mungojnë për fazën"
+/* [  5] */			"Gabimi, elementi, vendi, ashpërsia dhe korrigjimi"
 }
 
-'STR#' 32526 "ARBS Studio prompt 7" {
+'STR#' 32533 "ARBS Studio prompt 13" {
 /* [   ] */		"ARBS Studio"
-/* [  1] */		"Gjeneron skemën e insolimit për lokacionin e projektit"
+/* [   ] */		"13. Ligjet dhe standardet"
+/* [  1] */			"Ligjet dhe udhëzimet administrative me burimin dhe statusin"
+/* [  2] */			"Referencat e standardeve"
+/* [  3] */			"Referencat e standardeve"
+/* [  4] */			"Referencat e standardeve"
+/* [  5] */			"Vetëm me dëshmi; pa pretendime të paverifikuara"
 }
 
-'STR#' 32527 "ARBS Studio prompt 8" {
+'STR#' 32534 "ARBS Studio prompt 14" {
 /* [   ] */		"ARBS Studio"
-/* [  1] */		"Gjeneron nga modeli skemat e dyerve, dritareve, inventarit dhe tabelën e sipërfaqeve"
+/* [   ] */		"14. Asistenti AI"
+/* [  1] */			"Claude analizon të dhënat e modelit"
+/* [  2] */			"Interpretimi i pamjes aktive"
+/* [  3] */			"Analiza e zgjedhjes aktuale në Archicad"
+/* [  4] */			"Bashkë me QA/QC"
+/* [  5] */			"Propozime që i pranoni ose i refuzoni"
+/* [  6] */			"Tekste për dokumentacionin"
 }
 
-'STR#' 32528 "ARBS Studio prompt 9" {
+'STR#' 32535 "ARBS Studio prompt 15" {
 /* [   ] */		"ARBS Studio"
-/* [  1] */		"Plani dinamik me sipërfaqet dhe katet e modelit dhe kalendarin e festave të Kosovës"
+/* [   ] */		"15. Dokumentacioni"
+/* [  1] */			"Hap dosjen ku ruhen dokumentet e ARBS për këtë projekt"
+/* [  2] */			"Përshkrimi teknik, fizika, insolimi, paramasa"
+/* [  3] */			"PDF i drejtpërdrejtë (sot: hapni HTML-në dhe printoni në PDF)"
+/* [  4] */			"DOCX i vërtetë (sot: .doc që hapet në Word)"
+/* [  5] */			"Excel me formula të gjalla"
+/* [  6] */			"Versionet e të dhënave të ARBS në këtë projekt dhe rikthimi i tyre"
 }
 
-'STR#' 32529 "ARBS Studio prompt 10" {
+'STR#' 32536 "ARBS Studio prompt 16" {
 /* [   ] */		"ARBS Studio"
-/* [  1] */		"Profili i zyrës dhe të dhënat e projektit"
+/* [   ] */		"16. Cilësimet"
+/* [  1] */			"Shqip (parazgjedhje); English dhe Deutsch vijnë në v0.6"
+/* [  2] */			"Tema e paletës dhe profili i zyrës"
+/* [  3] */			"Çelësi i Claude API dhe privatësia"
+/* [  4] */			"Shtresat, kombinimet dhe fletët"
+/* [  5] */			"Materialet dhe kompozitat"
+/* [  6] */			""
+/* [  7] */			"Statusi i licencës dhe aktivizimi"
 }
+
+'STR#' 32537 "ARBS Studio prompt 17" {
+/* [   ] */		"ARBS Studio"
+/* [  1] */		"Versioni, licenca dhe kontakti"
+}
+/* ARBS-MENU-END */
 
 /* --- Paleta (toolbar) me kontroll Browser ------------------------------------ */
 

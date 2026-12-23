@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <cctype>
 #include <map>
+#include <set>
 
 namespace ARBS {
 namespace AC {
@@ -143,6 +144,41 @@ bool CompositeBuilder::EnsureMaterial (const Material& m, bool update, API_Attri
 	*index = attr.header.index;
 	report[exists ? "updated" : "materials"] = report.GetInt (exists ? "updated" : "materials") + 1;
 	return true;
+}
+
+Json::Value CompositeBuilder::Preview (const std::vector<std::string>& codes, bool updateExisting)
+{
+	Json::Value mCreate = Json::Value::MakeArray (), mUpdate = Json::Value::MakeArray (), cCreate = Json::Value::MakeArray (),
+				cUpdate = Json::Value::MakeArray (), cKeep = Json::Value::MakeArray ();
+	int mKeep = 0;
+	std::set<std::string> seen;
+	for (const Composite& c : GetCatalog ().Composites ()) {
+		if (!codes.empty () && std::find (codes.begin (), codes.end (), c.code) == codes.end ()) continue;
+		for (const Layer& l : c.layers) {
+			if (!seen.insert (l.material->id).second) continue;
+			const std::string name = MaterialAttributeName (*l.material);
+			if (!TemplateSetup::FindAttributeByName (API_BuildingMaterialID, ToUni (name), nullptr)) mCreate.Push (Json::Value (name));
+			else if (updateExisting) mUpdate.Push (Json::Value (name));
+			else ++mKeep;
+		}
+		const std::string name = CompositeAttributeName (c);
+		if (!TemplateSetup::FindAttributeByName (API_CompWallID, ToUni (name), nullptr)) cCreate.Push (Json::Value (name));
+		else if (updateExisting) cUpdate.Push (Json::Value (name));
+		else cKeep.Push (Json::Value (name));
+	}
+	Json::Value pv = Json::Value::MakeObject ();
+	Json::Value m = Json::Value::MakeObject ();
+	m.Set ("create", mCreate);
+	m.Set ("update", mUpdate);
+	m.Set ("keep", mKeep);
+	Json::Value c = Json::Value::MakeObject ();
+	c.Set ("create", cCreate);
+	c.Set ("update", cUpdate);
+	c.Set ("keep", cKeep);
+	pv.Set ("materials", m);
+	pv.Set ("composites", c);
+	pv.Set ("deletes", 0);
+	return pv;
 }
 
 Json::Value CompositeBuilder::Create (const std::vector<std::string>& codes, bool updateExisting)

@@ -92,6 +92,21 @@
   input.pr.chg { border-color: var(--green); background: var(--green-soft); }
   .tot { font-size: 15px; font-weight: 700; color: var(--green); }
   .files a { display: block; color: var(--green); cursor: pointer; text-decoration: underline; font-size: 11px; word-break: break-all; }
+  /* katalogu i moduleve 01-17, dialogu i konfirmimit, historia */
+  .mods .mg { border: 1px solid var(--line); border-radius: 6px; margin-bottom: 5px; background: var(--card); }
+  .mods .mg > b { display: block; padding: 6px 8px; cursor: pointer; color: var(--navy); font-size: 11.5px; }
+  .mods .mg ul { list-style: none; margin: 0; padding: 0 8px 6px; }
+  .mods .mg li { display: flex; align-items: center; gap: 6px; padding: 3px 0; border-top: 1px dotted var(--line); cursor: pointer; font-size: 11px; }
+  .mods .mg li:hover span { color: var(--green); text-decoration: underline; }
+  .mods .mg li .tag { margin-left: auto; font-size: 10px; color: var(--muted); white-space: nowrap; }
+  .mods .mg li.pl span { color: var(--muted); }
+  #dlg { position: fixed; inset: 0; background: rgba(0, 20, 40, .35); display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 50; }
+  #dlg .box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; max-width: 400px; width: 100%; max-height: 90vh; overflow: auto; box-shadow: 0 8px 24px rgba(0, 0, 0, .2); }
+  #dlg h3 { margin: 0 0 8px; font-size: 13px; color: var(--navy); }
+  #dlg ul { margin: 4px 0 6px 16px; padding: 0; }
+  table.hist { width: 100%; border-collapse: collapse; font-size: 11px; }
+  table.hist td, table.hist th { border-bottom: 1px solid var(--line); padding: 4px 3px; text-align: left; vertical-align: top; }
+  table.hist th { color: var(--muted); font-weight: 600; }
   /* licenca */
   #licBar { padding: 5px 12px; font-size: 11px; background: var(--warn-bg); color: var(--warn); border-bottom: 1px solid var(--line); cursor: pointer; }
   #licBar.ok { background: var(--green-soft); color: var(--green); }
@@ -154,11 +169,12 @@
     insolation: '<circle cx="12" cy="12" r="3.5"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>',
     schedules: '<rect x="4" y="3.5" width="7" height="17" rx="1"/><rect x="13" y="7" width="7" height="7" rx="1"/><path d="M13 10.5h7M16.5 7v7M9 12h.01"/>',
     boq: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8v3H8zM8.5 13.5h.01M12 13.5h.01M15.5 13.5h.01M8.5 17h.01M12 17h.01M15.5 17h.01"/>',
-    plan: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M7 13h5M10 16.5h6"/>'
+    plan: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M7 13h5M10 16.5h6"/>',
+    modules: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/>'
   };
   const SECTIONS = [
     ['profile', 'Projekti'], ['template', 'Template'], ['composites', 'Kompozitat'], ['techdesc', 'Përshkrimi'], ['boq', 'Paramasa'],
-    ['physics', 'Fizika'], ['insolation', 'Insolimi'], ['schedules', 'Skemat'], ['plan', 'Plani dinamik']
+    ['physics', 'Fizika'], ['insolation', 'Insolimi'], ['schedules', 'Skemat'], ['plan', 'Plani dinamik'], ['modules', 'Të gjitha 01–17']
   ];
 
   // ---------------------------------------------------------------- ura C++
@@ -176,7 +192,7 @@
   }
   // Radha e vetme: thirrjet drejt Archicad-it kalojne nje nga nje (asnjehere dy njekohesisht),
   // secila me kufi kohor; "Liro paletën" e zhbllokon paleten pa pritur pergjigjen.
-  const TIMEOUT = { init: 60, pending: 15, log: 15, clientLog: 10, open: 20, saveOffice: 30, saveProject: 60, savePrices: 30, saveBoqSettings: 30, license: 15, activateLicense: 20 };
+  const TIMEOUT = { init: 60, pending: 15, log: 15, clientLog: 10, open: 20, saveOffice: 30, saveProject: 60, savePrices: 30, saveBoqSettings: 30, license: 15, activateLicense: 20, history: 20, restoreRevision: 60 };
   const QUEUE = { chain: Promise.resolve(), epoch: 0, current: null, started: 0 };
   function rawCall (cmd, data) {
     const req = JSON.stringify(Object.assign({ cmd: cmd }, data || {}));
@@ -310,6 +326,7 @@
     S.section = section;
     Array.prototype.forEach.call($('nav').children, function (b) { b.classList.toggle('on', b.getAttribute('data-s') === section); });
     const r = RENDER[section] || RENDER.profile;
+    $('main').onclick = null;		// mbajtesit e klikimeve te seksionit te meparshem
     $('main').innerHTML = r();
     if (BIND[section]) BIND[section]();
     $('main').scrollTop = 0;
@@ -404,6 +421,62 @@
       h += '<div class="card"><h3>Përmbajtja</h3><div class="kv"><b>1–3</b><span>Të dhënat e përgjithshme, baza ligjore, lokacioni dhe treguesit urbanistikë</span><b>4</b><span>Zgjidhja funksionale – tabela e sipërfaqeve nga zonat</span><b>5–7</b><span>Konstruksioni, kompozitat e përdorura, dyert dhe dritaret</span><b>8</b><span>Performanca energjetike – U vs U<sub>max</sub></span><b>9–12</b><span>Zjarri, qasja, instalimet, mjedisi</span></div></div>';
       h += '<p class="note">Fushat që mungojnë shënohen me të verdhë në dokument. Plotësoni ato te «Projekti».</p>';
       h += '<div class="btns"><button class="b" id="mkTech">Gjenero përshkrimin teknik</button></div><div id="techOut"></div>';
+      return h;
+    },
+
+    modules: function () {
+      const groups = (S.catalog && S.catalog.menu) || [];
+      let h = '<h2>Të gjitha modulet</h2><p class="sub">E njëjta renditje si menyja <b>ARBS Studio</b> në Archicad. Funksionet me shenjën «vjen në …» janë në zhvillim sipas planit të Master Specification 3.0.</p><div class="mods">';
+      groups.forEach(function (g, gi) {
+        const live = g.items.filter(function (it) { return it.name !== '-' && it.action !== 'planned'; }).length;
+        const all = g.items.filter(function (it) { return it.name !== '-'; }).length;
+        h += '<div class="mg"><b data-mg="' + gi + '">' + (S.modOpen && S.modOpen[gi] ? '▾ ' : '▸ ') + esc(g.code + '. ' + g.name) + ' <span class="note">' + live + '/' + all + '</span></b>';
+        if (S.modOpen && S.modOpen[gi]) {
+          h += '<ul>' + g.items.map(function (it, ii) {
+            if (it.name === '-') return '';
+            const pl = it.action === 'planned';
+            const act = pl ? 'planned:' + g.code + ':' + (ii + 1) : it.action;
+            return '<li class="' + (pl ? 'pl' : '') + '" data-go="' + esc(act) + '" title="' + esc(it.prompt || '') + '"><span>' + esc(it.name.replace(/\.\.\.$/, '')) + '</span>' + (pl ? '<span class="tag">vjen në v' + esc(it.since || '') + '</span>' : '') + '</li>';
+          }).join('') + '</ul>';
+        }
+        h += '</div>';
+      });
+      return h + '</div>';
+    },
+
+    planned: function () {
+      const p = S.planned || {};
+      const g = ((S.catalog && S.catalog.menu) || []).filter(function (x) { return x.code === p.g; })[0] || { name: '', items: [] };
+      const it = g.items[(p.i || 1) - 1] || { name: '', since: '' };
+      let h = '<h2>' + esc(it.name.replace(/\.\.\.$/, '')) + '</h2><p class="sub">' + esc(g.code + '. ' + g.name) + '</p>';
+      h += '<div class="card"><h3>Në zhvillim · vjen në v' + esc(it.since || '') + '</h3><p>' + esc(it.prompt || '') + '</p>';
+      h += '<p class="note">Ky funksion është pjesë e Master Specification 3.0 dhe ndërtohet sipas roadmap-it të miratuar. Asgjë nuk ndryshohet në projekt nga ky artikull.</p>';
+      h += '<div class="btns"><button class="b s" id="toMods">Të gjitha modulet</button></div></div>';
+      return h;
+    },
+
+    history: function () {
+      let h = '<h2>Historia e versioneve</h2><p class="sub">Para çdo ruajtjeje, ARBS Studio ruan në projekt gjendjen e mëparshme të të dhënave (projekti, paramasa, plani dinamik). Mbahen 30 versionet e fundit për çdo lloj.</p>';
+      h += '<div class="card" id="histBox"><p class="note"><span class="spin"></span> Duke lexuar historinë…</p></div>';
+      h += '<p class="note">Rikthimi ruan gjendjen aktuale si version të ri, prandaj mund të zhbëhet. Elementet e modelit (muret, pllakat, atributet) nuk preken; ato zhbëhen me Undo të Archicad-it.</p>';
+      return h;
+    },
+
+    settings: function () {
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      let h = '<h2>Cilësimet</h2><p class="sub">Preferencat e paletës dhe të përdoruesit.</p>';
+      h += '<div class="card"><h3>Gjuha</h3><label class="f"><span>Gjuha e ndërfaqes</span><select id="setLang"><option value="sq" selected>Shqip (sq-AL) · parazgjedhje</option><option value="en" disabled>English (en-GB) · vjen në v0.6</option><option value="de" disabled>Deutsch (de-DE) · vjen në v0.6</option></select></label>';
+      h += '<p class="note">Gjuha e dokumenteve do të zgjidhet veçmas për çdo eksport. Ndryshimi i gjuhës nuk riemërton kurrë shtresat, materialet ose kompozitat ekzistuese në Archicad.</p></div>';
+      h += '<div class="card"><h3>Pamja</h3><label class="chk"><input type="checkbox" id="setDark"' + (dark ? ' checked' : '') + '><span>Tema e errët e paletës</span></label></div>';
+      h += '<div class="card"><h3>Profili i zyrës</h3><p class="note">Kompania, arkitekti, licenca profesionale dhe kontaktet përdoren në të gjitha dokumentet.</p><div class="btns"><button class="b s" id="toProfile">Hap profilin</button><button class="b s" id="toLicense">Licenca e abonimit</button></div></div>';
+      return h;
+    },
+
+    about: function () {
+      const L = S.license || {};
+      let h = '<h2>Rreth ARBS Studio</h2><p class="sub">Add-on për Archicad 28, 29 dhe 30 · Republika e Kosovës</p>';
+      h += '<div class="card"><div class="kv"><b>Versioni</b><span>' + esc(S.version || '') + '</span><b>Licenca</b><span>' + esc(L.state === 'active' ? 'aktive deri më ' + (L.to || '') : (L.state === 'trial' ? 'provë, edhe ' + L.daysLeft + ' ditë' : 'jo aktive')) + '</span><b>Gjuha</b><span>Shqip (sq-AL)</span><b>Kontakti</b><span>ARBS Studio · service@arbsstudio.com · Mob: +38345591070</span></div></div>';
+      h += '<div class="card"><h3>Parimi i punës</h3><p class="note">ARBS analizon dhe propozon, ju shqyrtoni dhe konfirmoni, pastaj ARBS ekzekuton. Çdo ndryshim në projektin aktiv tregohet më parë dhe kërkon konfirmimin tuaj; të dhënat e ARBS mbahen me histori versionesh.</p></div>';
       return h;
     },
 
@@ -658,7 +731,20 @@
       $('runTemplate').onclick = function () {
         const phases = []; document.querySelectorAll('[data-phase]').forEach(function (c) { if (c.checked) phases.push(c.getAttribute('data-phase')); });
         const opt = {}; document.querySelectorAll('[data-opt]').forEach(function (c) { opt[c.getAttribute('data-opt')] = c.checked; });
-        run('setupTemplate', Object.assign({ phases: phases }, opt), 'Template-i u krijua').then(function (r) {
+        const req = Object.assign({ phases: phases }, opt);
+        run('setupTemplate', Object.assign({ preview: true }, req), 'Preview i template-it').then(function (pr) {
+          if (!pr || !pr.ok) return null;
+          const v = pr.preview || {}, L = v.layers || {}, C = v.combinations || {};
+          let html = '<p>Në projektin aktiv do të bëhen këto ndryshime:</p><ul>';
+          if (v.layers) html += '<li>Shtresa të reja: <b>' + (L.create || 0) + '</b> · ekzistuese, mbeten si janë: ' + (L.keep || 0) + '</li>';
+          if (v.combinations) html += '<li>Kombinime të reja: <b>' + (C.create || 0) + '</b>' + ((C.update || []).length ? ' · <b>' + C.update.length + ' ekzistuese do të përditësohen</b> (dukshmëria e shtresave mbishkruhet): ' + esc(C.update.slice(0, 4).join(', ')) + (C.update.length > 4 ? ' …' : '') : '') + '</li>';
+          if (v.viewMap) html += '<li>View Map: dosjet dhe pamjet për fazat ' + esc((v.phases || []).join(', ')) + '; pamjet ekzistuese me të njëjtin emër nuk krijohen sërish</li>';
+          if (v.layoutBook) html += '<li>Layout Book: deri në <b>' + (v.sheetsMax || 0) + '</b> fleta; fletat ekzistuese me të njëjtin emër anashkalohen</li>';
+          html += '<li>Fshihen: <b>0</b>. Template-i nuk fshin asgjë.</li></ul><p class="note">Ndryshimet mund të zhbëhen me Undo të Archicad-it.</p>';
+          return confirmDialog('Konfirmo template-in', html, 'Krijo').then(function (ok) {
+            return ok ? run('setupTemplate', Object.assign({ confirmed: true }, req), 'Template-i u krijua') : null;
+          });
+        }).then(function (r) {
           if (!r || !r.ok) return;
           const c = r.report.created || {}, e = r.report.errors || [];
           $('tplReport').innerHTML = '<div class="kv" style="margin-top:8px"><b>Shtresa</b><span>' + (c.layers || 0) + '</span><b>Kombinime</b><span>' + (c.combinations || 0) + '</span><b>Dosje / pamje</b><span>' + (c.folders || 0) + ' / ' + (c.views || 0) + '</span><b>Subset / fleta</b><span>' + (c.subsets || 0) + ' / ' + (c.layouts || 0) + '</span><b>Masterë</b><span>' + (c.masters || 0) + '</span></div>' +
@@ -671,7 +757,28 @@
       $('allComp').onclick = function () { const boxes = document.querySelectorAll('[data-comp]'); const all = Array.prototype.every.call(boxes, function (b) { return b.checked; }); boxes.forEach(function (b) { b.checked = !all; }); };
       $('mkComp').onclick = function () {
         const codes = []; document.querySelectorAll('[data-comp]').forEach(function (c) { if (c.checked) codes.push(c.getAttribute('data-comp')); });
-        run('createComposites', { codes: codes, update: $('updComp').checked }, 'Kompozitat u krijuan').then(function (r) {
+        const req = { codes: codes, update: $('updComp').checked };
+        if (!codes.length) { status('Zgjidhni të paktën një kompozitë.', 'err'); return; }
+        run('createComposites', Object.assign({ preview: true }, req), 'Preview i kompozitave').then(function (pr) {
+          if (!pr || !pr.ok) return null;
+          const v = pr.preview || {}, M = v.materials || {}, C = v.composites || {};
+          const list = function (a) { return a.length ? ': ' + esc(a.slice(0, 5).join(', ')) + (a.length > 5 ? ' …' : '') : ''; };
+          let html = '<p>Në projektin aktiv:</p><ul>';
+          html += '<li>Materiale të reja (Building Materials): <b>' + (M.create || []).length + '</b>' + list(M.create || []) + '</li>';
+          if ((M.update || []).length) html += '<li><b>Materiale ekzistuese që përditësohen: ' + M.update.length + '</b>' + list(M.update) + '</li>';
+          if (M.keep) html += '<li>Materiale ekzistuese që mbeten si janë: ' + M.keep + '</li>';
+          html += '<li>Kompozita të reja: <b>' + (C.create || []).length + '</b>' + list(C.create || []) + '</li>';
+          if ((C.update || []).length) html += '<li><b>Kompozita ekzistuese që përditësohen (mbishkruhen): ' + C.update.length + '</b>' + list(C.update) + '</li>';
+          if ((C.keep || []).length) html += '<li>Kompozita ekzistuese që nuk preken: ' + C.keep.length + '</li>';
+          html += '<li>Fshihen: <b>0</b>.</li></ul><p class="note">Ndryshimet mund të zhbëhen me Undo të Archicad-it.</p>';
+          if (!(M.create || []).length && !(C.create || []).length && !(M.update || []).length && !(C.update || []).length) {
+            status('Asgjë për të krijuar: të gjitha kompozitat e zgjedhura ekzistojnë.', 'ok');
+            return null;
+          }
+          return confirmDialog('Konfirmo kompozitat', html, 'Krijo në Archicad').then(function (ok) {
+            return ok ? run('createComposites', Object.assign({ confirmed: true }, req), 'Kompozitat u krijuan') : null;
+          });
+        }).then(function (r) {
           if (!r || !r.ok) return;
           const x = r.report;
           $('compReport').innerHTML = '<p class="note">Materiale të reja: <b>' + x.materials + '</b> · kompozita të reja: <b>' + x.composites + '</b> · të përditësuara: <b>' + x.updated + '</b>' + (x.errors.length ? '<br><span style="color:var(--err)">' + x.errors.map(esc).join('<br>') + '</span>' : '') + '</p>';
@@ -680,6 +787,45 @@
     },
     techdesc: function () {
       $('mkTech').onclick = function () { run('technicalDescription', {}, 'Përshkrimi teknik u gjenerua').then(function (r) { if (r && r.ok) $('techOut').innerHTML = filesHtml(r); }); };
+    },
+    modules: function () {
+      $('main').querySelector('.mods').onclick = function (e) {
+        const g = e.target.closest('[data-mg]');
+        if (g) { S.modOpen = S.modOpen || {}; const k = g.getAttribute('data-mg'); S.modOpen[k] = !S.modOpen[k]; const st = $('main').scrollTop; open('modules'); $('main').scrollTop = st; return; }
+        const li = e.target.closest('[data-go]');
+        if (li) go(li.getAttribute('data-go'), false);
+      };
+    },
+    planned: function () { $('toMods').onclick = function () { open('modules'); }; },
+    history: function () {
+      function render (entries) {
+        const box = $('histBox');
+        if (!box) return;
+        if (!entries.length) { box.innerHTML = '<p class="note">Ende nuk ka versione të ruajtura. Versioni i parë krijohet herën e parë që ndryshoni dhe ruani të dhënat e projektit.</p>'; return; }
+        const kinds = { project: 'Projekti', plan: 'Plani dinamik' };
+        box.innerHTML = '<table class="hist"><tr><th>Nr.</th><th>Data</th><th>Çka u ndryshua</th><th></th></tr>' + entries.map(function (e) {
+          return '<tr><td>' + e.id + '</td><td>' + esc(e.date) + '<br><span class="note">' + esc(kinds[e.kind] || e.kind) + (e.author ? ' · ' + esc(e.author) : '') + '</span></td><td>' + esc(e.reason) + '<br><span class="note">' + esc((e.keys || []).slice(0, 6).join(', ') + ((e.keys || []).length > 6 ? ' …' : '')) + '</span></td><td><button class="b s" data-rev="' + e.id + '">Rikthe</button></td></tr>';
+        }).join('') + '</table>';
+      }
+      call('history', {}).then(function (r) { render((r && r.entries) || []); });
+      $('main').onclick = function (e) {
+        const b = e.target.closest('[data-rev]');
+        if (!b) return;
+        const id = Number(b.getAttribute('data-rev'));
+        confirmDialog('Rikthe versionin ' + id + '?', '<p>Të dhënat e ARBS kthehen në gjendjen para ndryshimit nr. ' + id + '. Gjendja aktuale ruhet si version i ri, kështu që rikthimi mund të zhbëhet.</p><p class="note">Elementet e modelit dhe atributet e Archicad-it nuk preken.</p>', 'Rikthe').then(function (ok) {
+          if (!ok) return;
+          run('restoreRevision', { id: id, confirmed: true }, 'Versioni ' + id + ' u rikthye').then(function (r) {
+            if (!r || !r.ok) return;
+            if (r.project) S.project = r.project;
+            render(r.entries || []);
+          });
+        });
+      };
+    },
+    settings: function () {
+      $('setDark').onchange = function () { setTheme($('setDark').checked ? 'dark' : 'light'); };
+      $('toProfile').onclick = function () { open('profile'); };
+      $('toLicense').onclick = function () { open('license'); };
     },
     license: function () {
       $('licAct').onclick = function () {
@@ -1032,15 +1178,56 @@
   };
   function boqExport (only, label) { if (BOQ_EXPORT) BOQ_EXPORT(only, label); }
   let BOQ_EXPORT = null;
+  // dialogu i konfirmimit (Master Spec 3.0, Pjesa 8): pa dritare te shfletuesit, brenda paletes
+  function confirmDialog (title, html, okLabel) {
+    return new Promise(function (resolve) {
+      const d = document.createElement('div');
+      d.id = 'dlg';
+      d.innerHTML = '<div class="box" role="dialog" aria-modal="true"><h3>' + esc(title) + '</h3>' + html + '<div class="btns"><button class="b" id="dlgOk">' + esc(okLabel || 'Konfirmo') + '</button><button class="b s" id="dlgNo">Anulo</button></div></div>';
+      document.body.appendChild(d);
+      const done = function (v) { d.remove(); resolve(v); };
+      $('dlgOk').onclick = function () { done(true); };
+      $('dlgNo').onclick = function () { done(false); };
+      d.onclick = function (e) { if (e.target === d) done(false); };
+      $('dlgOk').focus();
+    });
+  }
+
+  // veprimi i nje artikulli te menyse ose te katalogut: "seksioni[/veprimi]" ose "planned:GG:I"
+  function go (action, auto) {
+    action = String(action || '');
+    if (action.indexOf('planned:') === 0) { const p = action.split(':'); S.planned = { g: p[1], i: Number(p[2]) }; open('planned'); return; }
+    if (action === 'docs/folder') { if (!$('main').innerHTML) open(S.section); call('open', {}).then(function (r) { status(r && r.ok ? 'Dosja e dokumenteve u hap' : esc((r && r.error) || 'Dosja nuk u hap.'), r && r.ok ? 'ok' : 'err'); }); return; }
+    const parts = action.split('/');
+    open(parts[0]);
+    if (parts[1] && ACTION[action]) ACTION[action]();
+    else if (auto && AUTO[parts[0]]) AUTO[parts[0]]();
+  }
+  function scrollToSel (sel) { const el = document.querySelector(sel); if (el) { $('main').scrollTop = Math.max(0, el.offsetTop - 60); if (el.focus) el.focus(); } }
+  Object.assign(ACTION, {
+    'profile/new': function () {
+      confirmDialog('Të dhëna të reja projekti?', '<p>Fushat e projektit pastrohen për një projekt të ri në këtë skedar .pln. Të dhënat aktuale ruhen në historinë e versioneve dhe mund të rikthehen.</p><p class="note">Profili i zyrës nuk preket.</p>', 'Fillo të dhëna të reja').then(function (ok) {
+        if (!ok) return;
+        run('saveProject', { project: {}, reason: 'Projekt i ri', pushProjectInfo: false }, 'U krijuan të dhëna të reja projekti').then(function (r) {
+          if (r && r.ok) { S.project = {}; open('profile'); }
+        });
+      });
+    },
+    'profile/params': function () { scrollToSel('[data-proj="sip_parceles"]'); },
+    'profile/sync': function () { const c = $('pushInfo'); if (c) c.checked = true; click('saveProject'); },
+    'template/standards': function () { scrollToSel('[data-opt="layers"]'); },
+    'template/combinations': function () { scrollToSel('[data-opt="combinations"]'); },
+    'composites/materials': function () { document.querySelectorAll('.comp').forEach(function (c) { c.classList.add('open'); }); },
+    'plan/calendar': function () { scrollToSel('#plSat'); },
+    'settings/language': function () { scrollToSel('#setLang'); }
+  });
+
   function doPending () {
     if (!S.ready) return Promise.resolve(false);
     if (S.license && !S.license.usable) { open('license'); return Promise.resolve(true); }
     return call('pending', {}).then(function (p) {
       if (!p || !p.ok || !p.section) return false;
-      const parts = String(p.section).split('/');
-      open(parts[0]);
-      if (parts[1] && ACTION[p.section]) ACTION[p.section]();
-      else if (p.auto && AUTO[parts[0]]) AUTO[parts[0]]();
+      go(p.section, p.auto);
       return true;
     });
   }
@@ -1060,6 +1247,7 @@
     S.catalog = r.catalog; S.office = r.office || {}; S.project = r.project || {}; S.plan = r.plan || {};
     if (r.logo) { $('logo').src = r.logo; $('logo').style.display = ''; }
     $('ver').textContent = 'v' + r.version;
+    S.version = r.version;
     if (S.project.emri) $('projName').textContent = (S.project.nr ? S.project.nr + ' · ' : '') + S.project.emri;
     if (r.catalogError) status('Të dhënat: ' + esc(r.catalogError), 'err');
     else status('Gati · dokumentet ruhen në: ' + esc(r.folder || ''));

@@ -50,6 +50,7 @@ public:
 	const Json::Value& Documents () const     { return documentsJson; }
 	const Json::Value& Prices () const        { return pricesJson; }
 	const Json::Value& Destinations () const  { return destinationsJson; }
+	const Json::Value& Menu () const          { return menuJson; }		// Data/menu.json (17 grupet)
 	const Json::Value* FindDestination (const std::string& code) const;
 	const Json::Value& CitiesJson () const    { return citiesJson; }
 	const Json::Value& MaterialsJson () const { return materialsJson; }
@@ -64,7 +65,7 @@ public:
 private:
 	bool Build (std::string* error);
 
-	Json::Value materialsJson, compositesJson, citiesJson, holidaysJson, planJson, phasesJson, layersJson, documentsJson, pricesJson, destinationsJson;
+	Json::Value materialsJson, compositesJson, citiesJson, holidaysJson, planJson, phasesJson, layersJson, documentsJson, pricesJson, destinationsJson, menuJson;
 	std::deque<Material>   materials;		// deque: adresat mbeten te qendrueshme
 	std::vector<Composite> composites;
 	std::vector<City>      cities;

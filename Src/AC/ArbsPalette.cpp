@@ -112,7 +112,7 @@ void ArbsPalette::SetMenuItemCheckedState (bool isChecked)
 	API_MenuItemRef itemRef {};
 	GSFlags itemFlags {};
 	itemRef.menuResID = ID_ARBS_MENU;
-	itemRef.itemIndex = ID_ARBS_MENU_PALETTE;
+	itemRef.itemIndex = 1;	// "Paleta ARBS Studio" (burimi 32500, artikulli i vetem)
 	ACAPI_MenuItem_GetMenuItemFlags (&itemRef, &itemFlags);
 	if (isChecked) itemFlags |= API_MenuItemChecked;
 	else           itemFlags &= ~API_MenuItemChecked;

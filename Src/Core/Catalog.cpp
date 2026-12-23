@@ -13,7 +13,7 @@ const std::vector<std::string>& Catalog::FileNames ()
 	static const std::vector<std::string> names = {
 		"materials.json", "composites.json", "cities.json", "holidays.json",
 		"plan_template.json", "phases.json", "layers.json", "documents.json", "prices.json",
-		"destinations.json"
+		"destinations.json", "menu.json"
 	};
 	return names;
 }
@@ -53,6 +53,8 @@ bool Catalog::LoadFromStrings (const std::map<std::string, std::string>& files, 
 		!parse ("layers.json", layersJson) || !parse ("documents.json", documentsJson) ||
 		!parse ("prices.json", pricesJson) || !parse ("destinations.json", destinationsJson))
 		return false;
+	// menyja (Data/menu.json) eshte opsionale per motorin: pa te paleta tregon vetem seksionet
+	if (files.find ("menu.json") != files.end () && !parse ("menu.json", menuJson)) return false;
 	return Build (error);
 }
 

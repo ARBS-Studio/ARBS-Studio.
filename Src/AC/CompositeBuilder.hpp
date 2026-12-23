@@ -14,6 +14,8 @@ class CompositeBuilder {
 public:
 	// codes bosh = te gjitha. Kthen { materials, composites, updated, errors[] }
 	static Json::Value Create (const std::vector<std::string>& codes, bool updateExisting);
+	// Pa ndryshuar asgje: materialet dhe kompozitat qe krijohen, perditesohen ose mbeten si jane
+	static Json::Value Preview (const std::vector<std::string>& codes, bool updateExisting);
 
 	static std::string MaterialAttributeName (const Material& m);
 	static std::string CompositeAttributeName (const Composite& c);

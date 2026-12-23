@@ -9,6 +9,7 @@
 #include "Core/Json.hpp"
 #include "Core/KosovoCalendar.hpp"
 #include "Core/License.hpp"
+#include "Core/Revision.hpp"
 #include "Core/Reports.hpp"
 #include "Core/Solar.hpp"
 #include "Core/Structure.hpp"
@@ -377,6 +378,72 @@ static std::string Hex (const std::string& h)
 	return o;
 }
 
+static void TestRevision ()
+{
+	std::printf ("Versionet\n");
+	Json::Value h = Json::Value::MakeObject ();
+	const Json::Value empty = Json::Value::MakeObject ();
+	const Json::Value a = Json::Value::Parse (R"({"emri":"Shtepi","nr":"2026-014","paramasa":{"items":{}}})");
+	const Json::Value b = Json::Value::Parse (R"({"emri":"Shtepi B","nr":"2026-014","paramasa":{"items":{}},"bts":120})");
+	// ruajtja e pare (pa gjendje te meparshme) nuk krijon version
+	h = Revision::Push (h, "project", empty, a, "ruajtja e pare", "A. Arkitekti", "2026-12-24 10:00");
+	CHECK (Revision::List (h).Size () == 0);
+	// e njejta gjendje: pa version
+	h = Revision::Push (h, "project", a, a, "pa ndryshim", "A. Arkitekti", "2026-12-24 10:01");
+	CHECK (Revision::List (h).Size () == 0);
+	h = Revision::Push (h, "project", a, b, "Profili", "A. Arkitekti", "2026-12-24 10:02");
+	const Json::Value list = Revision::List (h);
+	CHECK (list.Size () == 1);
+	CHECK (list[static_cast<size_t> (0)].GetInt ("id") == 1 && list[0].GetString ("reason") == "Profili");
+	CHECK (list[0]["keys"].Size () == 2);		// bts (i shtuar) dhe emri (i ndryshuar)
+	CHECK (list[static_cast<size_t> (0)].Has ("data") == false);
+	const Json::Value* e = Revision::Find (h, 1);
+	CHECK (e != nullptr && (*e)["data"].GetString ("emri") == "Shtepi");
+	CHECK (Revision::Find (h, 99) == nullptr);
+	// kufiri: 30 versione per lloj, me i riu i pari; llojet e tjera nuk preken
+	h = Revision::Push (h, "plan", a, b, "Plani", "", "2026-12-24 10:03");
+	for (int i = 0; i < 40; ++i) {
+		Json::Value x = a; x.Set ("i", i);
+		Json::Value y = a; y.Set ("i", i + 1);
+		h = Revision::Push (h, "project", x, y, "hapi", "", "2026-12-24 11:00");
+	}
+	CHECK (Revision::List (h, "project").Size () == Revision::kLimitPerKind);
+	CHECK (Revision::List (h, "plan").Size () == 1);
+	const Json::Value pl = Revision::List (h, "project");
+	CHECK (pl[static_cast<size_t> (0)].GetInt ("id") > pl[static_cast<size_t> (1)].GetInt ("id"));
+	CHECK (Revision::ChangedKeys (a, a).empty ());
+}
+
+static void TestMenu (const Catalog& cat)
+{
+	std::printf ("Menyja\n");
+	const Json::Value& groups = cat.Menu ()["groups"];
+	CHECK (groups.Size () == 17);
+	static const std::set<std::string> sections = { "profile", "template", "composites", "techdesc", "boq", "physics", "insolation",
+		"schedules", "plan", "license", "history", "settings", "about", "docs", "planned" };
+	int planned = 0, live = 0;
+	for (size_t g = 0; g < groups.Size (); ++g) {
+		const Json::Value& grp = groups[g];
+		char code[4];
+		std::snprintf (code, sizeof (code), "%02d", static_cast<int> (g + 1));
+		CHECK (grp.GetString ("code") == code);
+		CHECK (grp["items"].Size () >= 1 && grp["items"].Size () <= 12);
+		for (const Json::Value& it : grp["items"].AsArray ()) {
+			const std::string name = it.GetString ("name");
+			CHECK (!name.empty () && name.find ('"') == std::string::npos);
+			if (name == "-") continue;
+			const std::string a = it.GetString ("action");
+			const std::string sec = a.substr (0, a.find ('/'));
+			if (sections.count (sec) == 0) std::printf ("  veprim i panjohur: %s\n", a.c_str ());
+			CHECK (sections.count (sec) == 1);
+			if (a == "planned") { ++planned; CHECK (!it.GetString ("since").empty ()); }
+			else ++live;
+		}
+	}
+	CHECK (groups[static_cast<size_t> (16)].GetBool ("single"));
+	CHECK (live == 39 && planned == 46);		// nderrohet kur nje modul i planifikuar implementohet
+}
+
 static void TestLicense ()
 {
 	std::printf ("Licenca\n");
@@ -453,6 +520,8 @@ int main (int argc, char** argv)
 	TestBoq (cat);
 	TestStructure (cat);
 	TestLicense ();
+	TestRevision ();
+	TestMenu (cat);
 	std::printf ("\n%d kontrolle, %d deshtime\n", checks, failures);
 	return failures == 0 ? 0 : 1;
 }

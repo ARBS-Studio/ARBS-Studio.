@@ -423,6 +423,59 @@ void TemplateSetup::CreateLayoutBook (const SetupOptions& opt, Json::Value& repo
 
 // -----------------------------------------------------------------------------
 
+Json::Value TemplateSetup::Preview (const SetupOptions& opt)
+{
+	const Catalog& cat = GetCatalog ();
+	Json::Value pv = Json::Value::MakeObject ();
+	if (opt.layers) {
+		int create = 0, keep = 0;
+		for (const Json::Value& l : cat.Layers ()["layers"].AsArray ()) {
+			if (FindAttributeByName (API_LayerID, ToUni (l.GetString ("code") + " " + l.GetString ("name")), nullptr)) ++keep;
+			else ++create;
+		}
+		Json::Value o = Json::Value::MakeObject ();
+		o.Set ("create", create);
+		o.Set ("keep", keep);
+		pv.Set ("layers", o);
+	}
+	if (opt.combinations) {
+		int create = 0;
+		Json::Value update = Json::Value::MakeArray ();
+		for (const Json::Value& c : cat.Layers ()["combinations"].AsArray ()) {
+			if (FindAttributeByName (API_LayerCombID, ToUni (c.GetString ("name")), nullptr)) update.Push (Json::Value (c.GetString ("name")));
+			else ++create;
+		}
+		Json::Value o = Json::Value::MakeObject ();
+		o.Set ("create", create);
+		o.Set ("update", update);		// kombinimet ekzistuese rifreskohen (dukshmeria e shtresave)
+		pv.Set ("combinations", o);
+	}
+	// View Map dhe Layout Book: pamjet dhe fletet me te njejtin emer anashkalohen gjate krijimit
+	Json::Value phases = Json::Value::MakeArray ();
+	int sheets = 0;
+	short stories = 1;
+	{
+		API_StoryInfo si {};
+		if (ACAPI_ProjectSetting_GetStorySettings (&si) == NoError) {
+			stories = static_cast<short> (si.lastStory - si.firstStory + 1);
+			if (si.data != nullptr) BMKillHandle (reinterpret_cast<GSHandle*> (&si.data));
+		}
+	}
+	for (const std::string& code : opt.phases) {
+		const Json::Value* ph = FindPhase (code);
+		if (ph == nullptr) continue;
+		phases.Push (Json::Value (code));
+		for (const Json::Value& sh : (*ph)["sheets"].AsArray ())
+			sheets += (sh.GetBool ("perStorey") && opt.perStoreySheets) ? stories : 1;
+	}
+	pv.Set ("phases", phases);
+	pv.Set ("viewMap", opt.viewMap);
+	pv.Set ("layoutBook", opt.layoutBook);
+	pv.Set ("sheetsMax", opt.layoutBook ? sheets : 0);
+	pv.Set ("deletes", 0);			// template-i nuk fshin kurre asgje
+	return pv;
+}
+
 Json::Value TemplateSetup::Run (const SetupOptions& opt)
 {
 	Json::Value report = Json::Value::MakeObject ();

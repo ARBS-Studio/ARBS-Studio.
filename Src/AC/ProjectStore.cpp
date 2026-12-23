@@ -4,9 +4,11 @@
 #include "AC/ProjectStore.hpp"
 
 #include "AC/TemplateSetup.hpp"
+#include "Core/Revision.hpp"
 
 #include <cctype>
 #include <cstring>
+#include <ctime>
 #include <vector>
 
 namespace ARBS {
@@ -68,10 +70,60 @@ bool ProjectStore::SaveModulData (const char* name, const Json::Value& v)
 	return err == NoError;
 }
 
+static const char* kHistory = "ARBS_History";
+
+static std::string NowStamp ()
+{
+	const std::time_t t = std::time (nullptr);
+	std::tm tmv {};
+#if defined (WINDOWS)
+	localtime_s (&tmv, &t);
+#else
+	localtime_r (&t, &tmv);
+#endif
+	char buf[32];
+	std::strftime (buf, sizeof (buf), "%Y-%m-%d %H:%M", &tmv);
+	return buf;
+}
+
+// ruan "after" nen emrin "name" dhe gjendjen e meparshme ne histori (Pjesa 9 e specifikimit)
+static bool SaveVersioned (const char* name, const char* kind, const Json::Value& after, const std::string& reason,
+						   bool (*save) (const char*, const Json::Value&), Json::Value (*load) (const char*))
+{
+	const Json::Value before = load (name);
+	if (!save (name, after)) return false;
+	if (!Revision::Same (before, after)) {
+		const std::string author = ProjectStore::LoadOffice ().GetString ("arkitekti");
+		const Json::Value h = Revision::Push (load (kHistory), kind, before, after, reason.empty () ? std::string ("Ruajtje") : reason, author, NowStamp ());
+		save (kHistory, h);
+	}
+	return true;
+}
+
 Json::Value ProjectStore::LoadProject ()            { return LoadModulData ("ARBS_Project"); }
-bool        ProjectStore::SaveProject (const Json::Value& p) { return SaveModulData ("ARBS_Project", p); }
+bool        ProjectStore::SaveProject (const Json::Value& p, const std::string& reason)
+{
+	return SaveVersioned ("ARBS_Project", "project", p, reason, &ProjectStore::SaveModulData, &ProjectStore::LoadModulData);
+}
 Json::Value ProjectStore::LoadPlan ()               { return LoadModulData ("ARBS_Plan"); }
-bool        ProjectStore::SavePlan (const Json::Value& p)    { return SaveModulData ("ARBS_Plan", p); }
+bool        ProjectStore::SavePlan (const Json::Value& p, const std::string& reason)
+{
+	return SaveVersioned ("ARBS_Plan", "plan", p, reason, &ProjectStore::SaveModulData, &ProjectStore::LoadModulData);
+}
+
+Json::Value ProjectStore::LoadHistory ()            { return LoadModulData (kHistory); }
+
+bool ProjectStore::RestoreRevision (int id, std::string* kind, std::string* error)
+{
+	const Json::Value h = LoadHistory ();
+	const Json::Value* e = Revision::Find (h, id);
+	if (e == nullptr) { if (error) *error = "Versioni nuk u gjet n\xC3\xAB historin\xC3\xAB e projektit."; return false; }
+	*kind = e->GetString ("kind");
+	const std::string reason = "Rikthim i versionit " + std::to_string (id) + " (" + e->GetString ("date") + ")";
+	const bool ok = *kind == "plan" ? SavePlan ((*e)["data"], reason) : SaveProject ((*e)["data"], reason);
+	if (!ok && error) *error = "Versioni nuk u rikthye: ruajtja n\xC3\xAB projekt d\xC3\xABshtoi.";
+	return ok;
+}
 
 Json::Value ProjectStore::OfficeForReports ()
 {

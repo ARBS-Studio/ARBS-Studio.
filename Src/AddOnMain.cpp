@@ -12,8 +12,11 @@
 
 using ARBS::AC::ArbsPalette;
 
-// Artikujt e menyse: cdo artikull eshte burim STR# me vete (ID_ARBS_MENU + k), me nje artikull.
-// Artikujt e gjenerimit hapin seksionin e paletes dhe e nisin menjehere gjenerimin nga modeli.
+#include "AC/MenuActions.inc"
+
+// Menyja "ARBS Studio": burimi 0 = paleta, burimet 1..17 = grupet 01..17 me nenmeny (Data/menu.json).
+// Cdo artikull hap seksionin e paletes me veprimin e tij ("seksioni/veprimi"); artikujt "planned:GG:I"
+// hapin faqen e moduleve ne zhvillim. Asnje artikull nuk e ndryshon modelin pa konfirmim ne palete.
 static GSErrCode MenuCommandHandler (const API_MenuParams* menuParams)
 {
 	const Int32 k = static_cast<Int32> (menuParams->menuItemRef.menuResID) - ID_ARBS_MENU;
@@ -22,20 +25,14 @@ static GSErrCode MenuCommandHandler (const API_MenuParams* menuParams)
 		ArbsPalette::Toggle ();
 		return NoError;
 	}
-	struct Action { const char* section; bool autoRun; };
-	static const Action actions[ID_ARBS_MENU_COUNT] = {
-		{ "", false }, { "template", false }, { "composites", false }, { "techdesc", true }, { "boq", true },
-		{ "physics", true }, { "insolation", true }, { "schedules", true }, { "plan", true }, { "profile", false }
-	};
+	const Int32 g = k - 1;
+	const Int32 i = static_cast<Int32> (menuParams->menuItemRef.itemIndex) - 1;
+	if (g >= ARBS_MENU_GROUPS || i < 0 || i >= ARBS_MENU_MAX_ITEMS) return NoError;
+	const char* action = kMenuActions[g][i];
+	if (action == nullptr || action[0] == '\0') return NoError;
 	ArbsPalette::CreateInstance ();
-	if (k == ID_ARBS_MENU_BOQ - 1) {
-		// nenmenyja "Paramasa dhe parallogaria": veprimi sipas artikullit (indeksi 1-bazuar, 5 = ndares)
-		static const char* boq[] = { "boq/editor", "boq/full", "boq/tender", "boq/recap", "boq", "boq/prices", "boq/params" };
-		const Int32 i = static_cast<Int32> (menuParams->menuItemRef.itemIndex) - 1;
-		ArbsPalette::GetInstance ().ShowSection (i >= 0 && i < 7 ? boq[i] : "boq", i >= 0 && i < 7 && i != 4);
-		return NoError;
-	}
-	ArbsPalette::GetInstance ().ShowSection (actions[k].section, actions[k].autoRun);
+	// gjenerimet (pershkrimi, fizika, skemat ...) nisin menjehere; ndryshimet ne model kerkojne konfirmim
+	ArbsPalette::GetInstance ().ShowSection (action, true);
 	return NoError;
 }
 
@@ -51,7 +48,7 @@ GSErrCode RegisterInterface (void)
 	// Menyja kryesore "ARBS Studio" (MenuCode_UserDef): nje burim per artikull, qe artikujt
 	// te dalin direkt nen menyne (me shume artikuj ne nje burim Archicad krijon nenmeny).
 	for (short k = 0; k < ID_ARBS_MENU_COUNT; ++k) {
-		const GSFlags flags = (k == 0 || k == ID_ARBS_MENU_COUNT - 2) ? MenuFlag_SeparatorAfter : MenuFlag_Default;
+		const GSFlags flags = (k == 0 || k == ID_ARBS_MENU_COUNT - 2) ? MenuFlag_SeparatorAfter : MenuFlag_Default;	// pas paletes dhe para "Rreth"
 		const GSErrCode err = ACAPI_MenuItem_RegisterMenu (static_cast<short> (ID_ARBS_MENU + k), static_cast<short> (ID_ARBS_MENU_PROMPT + k), MenuCode_UserDef, flags);
 		if (err != NoError) return err;
 	}

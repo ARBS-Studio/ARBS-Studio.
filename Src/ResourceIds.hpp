@@ -6,23 +6,13 @@
 // -----------------------------------------------------------------------------
 
 #define ID_ADDON_INFO			32000
-#define ID_ARBS_MENU			32500	// 32500..32509: nje burim STR# per artikull
-#define ID_ARBS_MENU_COUNT		10
-#define ID_ARBS_MENU_PROMPT		32520	// 32520..32529
+#define ID_ARBS_MENU			32500	// 32500 = paleta, 32501..32517 = grupet 01..17 (nje STR# per grup)
+#define ID_ARBS_MENU_COUNT		18
+#define ID_ARBS_MENU_PROMPT		32520	// 32520..32537
 #define ID_ARBS_PALETTE			32600
 #define ID_ARBS_ICON			10001
 
-// Artikujt e menyse "ARBS Studio" (indekset fillojne nga 1)
-#define ID_ARBS_MENU_PALETTE		1
-#define ID_ARBS_MENU_TEMPLATE		2
-#define ID_ARBS_MENU_COMPOSITES		3
-#define ID_ARBS_MENU_TECHDESC		4
-#define ID_ARBS_MENU_BOQ			5
-#define ID_ARBS_MENU_PHYSICS		6
-#define ID_ARBS_MENU_INSOLATION		7
-#define ID_ARBS_MENU_SCHEDULES		8
-#define ID_ARBS_MENU_PLAN			9
-#define ID_ARBS_MENU_PROFILE		10
+// Menyja gjenerohet nga Data/menu.json me Tools-ARBS/gen_menu.py (RINT/AddOn.grc + Src/AC/MenuActions.inc)
 
 // -----------------------------------------------------------------------------
 // MDID - identifikuesi i add-on-it te Graphisoft.

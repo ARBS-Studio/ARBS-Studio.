@@ -6,6 +6,7 @@
 #include "AC/ArbsUtils.hpp"
 #include "AC/CompositeBuilder.hpp"
 #include "AC/LicenseStore.hpp"
+#include "Core/Revision.hpp"
 #include "AC/ModelReader.hpp"
 #include "AC/ProjectStore.hpp"
 #include "AC/TemplateSetup.hpp"
@@ -103,6 +104,7 @@ Json::Value CatalogForUi ()
 	c.Set ("combinations", combos);
 	c.Set ("composites", cat.CompositeSummary ());
 	c.Set ("umaxSource", cat.UMaxSource ());
+	c.Set ("menu", cat.Menu ()["groups"]);
 	Json::Value cities = Json::Value::MakeArray ();
 	for (const City& city : cat.Cities ()) {
 		Json::Value o = Json::Value::MakeObject ();
@@ -155,6 +157,31 @@ Json::Value CmdInit (const Json::Value&)
 	return r;
 }
 
+// Historia e versioneve (Pjesa 9): lista dhe rikthimi pas konfirmimit ne palete
+Json::Value CmdHistory (const Json::Value& req)
+{
+	Json::Value r = Ok ();
+	r.Set ("entries", Revision::List (ProjectStore::LoadHistory (), req.GetString ("kind")));
+	return r;
+}
+
+Json::Value CmdRestoreRevision (const Json::Value& req)
+{
+	if (!req.GetBool ("confirmed")) return Fail ("Rikthimi k\xC3\xABrkon konfirmimin e p\xC3\xABrdoruesit.");
+	std::string kind, err;
+	if (!ProjectStore::RestoreRevision (req.GetInt ("id"), &kind, &err)) return Fail (err);
+	Log::Write ("rikthim i versionit " + std::to_string (req.GetInt ("id")) + " (" + kind + ")");
+	Json::Value r = Ok ();
+	r.Set ("kind", kind);
+	if (kind == "project") {
+		const Json::Value p = ProjectStore::LoadProject ();
+		r.Set ("project", p);
+		r.Set ("projectInfo", ProjectStore::PushToProjectInfo (p, ProjectStore::LoadOffice ()));
+	}
+	r.Set ("entries", Revision::List (ProjectStore::LoadHistory ()));
+	return r;
+}
+
 Json::Value CmdLicense (const Json::Value&)
 {
 	Json::Value r = Ok ();
@@ -184,7 +211,7 @@ Json::Value CmdSaveOffice (const Json::Value& req)
 
 Json::Value CmdSaveProject (const Json::Value& req)
 {
-	if (!ProjectStore::SaveProject (req["project"])) return Fail ("T\xC3\xAB dh\xC3\xABnat e projektit nuk u ruajt\xC3\xABn n\xC3\xAB skedarin e projektit.");
+	if (!ProjectStore::SaveProject (req["project"], req.GetString ("reason", "T\xC3\xAB dh\xC3\xABnat e projektit"))) return Fail ("T\xC3\xAB dh\xC3\xABnat e projektit nuk u ruajt\xC3\xABn n\xC3\xAB skedarin e projektit.");
 	Json::Value r = Ok ();
 	if (req.GetBool ("pushProjectInfo", true))
 		r.Set ("projectInfo", ProjectStore::PushToProjectInfo (req["project"], ProjectStore::LoadOffice ()));
@@ -204,6 +231,10 @@ Json::Value CmdSetupTemplate (const Json::Value& req)
 		for (const Json::Value& p : req["phases"].AsArray ()) opt.phases.push_back (p.AsString ());
 	}
 	Json::Value r = Ok ();
+	// Master Spec 3.0, Pjesa 8: preview dhe konfirmim para cdo ndryshimi ne projektin aktiv
+	if (req.GetBool ("preview")) { r.Set ("preview", TemplateSetup::Preview (opt)); return r; }
+	if (!req.GetBool ("confirmed")) return Fail ("Template-i k\xC3\xABrkon konfirmimin pas preview-t.");
+	Log::Write ("template i konfirmuar nga perdoruesi");
 	r.Set ("report", TemplateSetup::Run (opt));
 	return r;
 }
@@ -213,6 +244,9 @@ Json::Value CmdCreateComposites (const Json::Value& req)
 	std::vector<std::string> codes;
 	for (const Json::Value& c : req["codes"].AsArray ()) codes.push_back (c.AsString ());
 	Json::Value r = Ok ();
+	if (req.GetBool ("preview")) { r.Set ("preview", CompositeBuilder::Preview (codes, req.GetBool ("update", false))); return r; }
+	if (!req.GetBool ("confirmed")) return Fail ("Kompozitat k\xC3\xABrkojn\xC3\xAB konfirmimin pas preview-t.");
+	Log::Write ("kompozitat te konfirmuara nga perdoruesi");
 	r.Set ("report", CompositeBuilder::Create (codes, req.GetBool ("update", false)));
 	return r;
 }
@@ -388,7 +422,7 @@ bool StoreBoqSettings (const Json::Value& settings)
 	Json::Value p = ProjectStore::LoadProject ();
 	if (!p.IsObject ()) p = Json::Value::MakeObject ();
 	p.Set ("paramasa", CleanBoqSettings (settings));
-	return ProjectStore::SaveProject (p);
+	return ProjectStore::SaveProject (p, "Zgjedhjet e paramas\xC3\xABs");
 }
 
 Json::Value CmdSaveBoqSettings (const Json::Value& req)
@@ -568,7 +602,7 @@ Json::Value CmdDynamicPlan (const Json::Value& req)
 	Json::Value stored = Json::Value::MakeObject ();
 	stored.Set ("params", req);
 	stored.Set ("tasks", DynamicPlan::ToJson (tasks));
-	ProjectStore::SavePlan (stored);
+	ProjectStore::SavePlan (stored, "Plani dinamik");
 
 	Json::Value r = Ok ();
 	if (req.GetBool ("export", true)) {
@@ -691,6 +725,8 @@ std::string Commands::Handle (const std::string& request)
 		{ "pending", CmdPending },
 		{ "log", CmdLog },
 		{ "clientLog", CmdClientLog },
+		{ "history", CmdHistory },
+		{ "restoreRevision", CmdRestoreRevision },
 		{ "license", CmdLicense },
 		{ "activateLicense", CmdActivateLicense },
 	};

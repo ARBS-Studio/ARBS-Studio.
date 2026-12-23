@@ -1,0 +1,29 @@
+# ARBS Studio – Testimi në Archicad
+
+Testet automatike (CI) mbulojnë motorin Core. Ky është testimi që ARBS Studio e bën në Archicad për çdo version, para se ndryshimet të shënohen **Completed** në `ARBS_MASTER_CHANGELOG.md`.
+
+Përdorni një kopje të një projekti real dhe, kur kërkohet, një projekt testues.
+
+## v0.5.0
+
+| Nr. | Hapi | Rezultati i pritur | OK |
+| --- | --- | --- | --- |
+| 1 | Mbyllni Archicad-in, instaloni setup-in v0.5.0 dhe hapni projektin | Archicad hapet pa paralajmërim për add-on-in; licenca mbetet aktive | |
+| 2 | Hapni menynë **ARBS Studio** në shiritin e menyve | «Paleta ARBS Studio», 16 grupe me nënmeny 01–16 dhe «Rreth ARBS Studio»; pa kode `^` në tekst | |
+| 3 | Kaloni nëpër secilën nënmeny | Artikujt e emërtuar sipas `Data/menu.json`; ndarësit në 05, 11 dhe 16 | |
+| 4 | 05 › Rezistenca termike dhe U | Paleta hapet te Fizika dhe gjeneron elaboratin si më parë | |
+| 5 | 11 › Paramasa dhe parallogaria me çmime | Krijohet Excel-i dhe Word-i si në v0.4.3 | |
+| 6 | 14 › Lexo planet arkitektonike | Faqja «Në zhvillim · vjen në v1.0»; projekti nuk ndryshon | |
+| 7 | Paleta › «Të gjitha 01–17» | 17 grupet; klikimi mbi një artikull bën të njëjtën gjë si menyja | |
+| 8 | 02 › Template arkitektonike › Krijo template-in | Shfaqet dialogu i konfirmimit me numrin e shtresave të reja dhe ekzistuese, kombinimet që përditësohen dhe «Fshihen: 0» | |
+| 9 | Në dialog: Anulo | Asgjë nuk krijohet (Undo në Archicad nuk ka hap të ri) | |
+| 10 | Përsëritni dhe zgjidhni Krijo | Template-i krijohet; numrat përputhen me dialogun; një Undo e zhbën | |
+| 11 | 03 › Gjeneruesi i kompozitave › Krijo në Archicad | Dialogu tregon materialet dhe kompozitat e reja dhe ekzistuese; pas konfirmimit krijohen pa dyfishim | |
+| 12 | Ndryshoni emrin e projektit te Projekti › Ruaj projektin, pastaj 15 › Historia e versioneve | Shfaqet një version me arsyen «Të dhënat e projektit» dhe fushën `emri` | |
+| 13 | Rikthe versionin | Dialog konfirmimi; pas tij emri i vjetër kthehet në palete dhe në Project Info; në histori shfaqet «Rikthim i versionit …» | |
+| 14 | 01 › Projekt i ri | Dialog konfirmimi; fushat pastrohen; versioni i mëparshëm është në histori | |
+| 15 | 16 › Cilësimet | Gjuha: Shqip (English/Deutsch të çaktivizuara, v0.6); tema e errët ndizet dhe fiket | |
+| 16 | Ruani projektin, mbylleni dhe hapeni përsëri | Të dhënat e ARBS dhe historia ruhen në .pln | |
+| 17 | Testi në Teamwork (nëse e përdorni) | Raportoni çdo mesazh gabimi; Teamwork trajtohet në v0.7 | |
+
+Dërgoni rezultatet, ose vetëm hapat që dështuan, me pamje ekrani dhe log-un (butoni «Log» në paletë).

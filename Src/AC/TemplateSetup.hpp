@@ -24,6 +24,9 @@ public:
 	// Kthen raport JSON: { created:{layers,combinations,folders,views,subsets,layouts}, skipped, errors[] }
 	static Json::Value Run (const SetupOptions& opt);
 
+	// Pa ndryshuar asgje: cka do te krijohet, cka ekziston dhe cka do te perditesohet (Preview -> Konfirmo)
+	static Json::Value Preview (const SetupOptions& opt);
+
 	static GSErrCode RunCommand (const char* name, const std::function<GSErrCode ()>& fn);
 
 	static bool FindAttributeByName (API_AttrTypeID type, const GS::UniString& name, API_AttributeIndex* index);
