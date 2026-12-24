@@ -3,6 +3,10 @@
 // perdorimi: arbs_samples <Data> <dosja-dalese>
 // =============================================================================
 #include "Core/Catalog.hpp"
+#include "Core/Checks.hpp"
+#include "Core/Details.hpp"
+#include "Core/Export.hpp"
+#include "Core/QaQc.hpp"
 #include "Core/DynamicPlan.hpp"
 #include "Core/Reports.hpp"
 #include "Core/Structure.hpp"
@@ -19,6 +23,13 @@ static void Save (const std::string& dir, const ReportOutput& r)
 	std::ofstream out (dir + "/" + r.fileName, std::ios::binary);
 	out << r.content;
 	std::printf ("  %s (%zu B)\n", r.fileName.c_str (), r.content.size ());
+	// PDF dhe DOCX te verteta nga HTML (15.3, 15.4)
+	if (r.mime == "text/html") {
+		const std::string stem = r.fileName.substr (0, r.fileName.rfind ('.'));
+		const Export::Doc d = Export::Parse (r.content);
+		std::ofstream (dir + "/" + stem + ".pdf", std::ios::binary) << Export::ToPdf (d);
+		std::ofstream (dir + "/" + stem + ".docx", std::ios::binary) << Export::ToDocx (d);
+	}
 }
 
 int main (int argc, char** argv)
@@ -164,5 +175,16 @@ int main (int argc, char** argv)
 	const std::string me = DynamicPlan::Schedule (mt, mcal, mp.start);
 	if (!me.empty ()) std::printf ("%s\n", me.c_str ());
 	for (const ReportOutput& r : Reports::DynamicPlanReport (cp, office, mt, mcal, mp)) Save (outDir, r);
+
+	// --- v0.7-v1.0
+	std::printf ("v0.7-v1.0:\n");
+	for (const ReportOutput& r : Reports::BuildingPhysics (cat, cp, office, cm, {})) Save (outDir, r);
+	for (const ReportOutput& r : Details::Library (cat, cp, office, cm, "")) Save (outDir, r);
+	for (const ReportOutput& r : Reports::MaterialsSchedule (cat, cp, office, cm)) Save (outDir, r);
+	for (const ReportOutput& r : Reports::FinishesSchedule (cat, cp, office, cm)) Save (outDir, r);
+	for (const ReportOutput& r : Reports::ComplianceReport (cat, cp, office, cm, Checks::ComplianceRows (cat.Checks (), cm, cp))) Save (outDir, r);
+	for (const ReportOutput& r : Checks::Report (cat, cp, office, cm, "")) Save (outDir, r);
+	for (const ReportOutput& r : QaQc::Report (cat, cp, office, QaQc::Run (cat, cm, cp, Json::Value::MakeObject (), ""))) Save (outDir, r);
+	for (const ReportOutput& r : Reports::StandardsList (cat, cp, office, "")) Save (outDir, r);
 	return 0;
 }

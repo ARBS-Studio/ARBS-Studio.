@@ -14,11 +14,11 @@ static const char* const kMenuActions[ARBS_MENU_GROUPS][ARBS_MENU_MAX_ITEMS] = {
 	{ "dims/rooms", "dims/stairs", "dims/ramps", "dims/access", "", "", "" },	// 09
 	{ "details/wall", "details/foundation", "details/roof", "details/window", "details/bridge", "", "" },	// 10
 	{ "boq/editor", "boq/recap", "boq/full", "boq/tender", "", "boq/prices", "boq/params" },	// 11
-	{ "planned:12:1", "planned:12:2", "planned:12:3", "planned:12:4", "planned:12:5", "", "" },	// 12
+	{ "qaqc/bim", "qaqc/geometry", "qaqc/materials", "qaqc/docs", "qaqc/report", "", "" },	// 12
 	{ "standards/kosovo", "standards/en", "standards/sken", "standards/eurocode", "standards/compliance", "", "" },	// 13
-	{ "planned:14:1", "planned:14:2", "planned:14:3", "planned:14:4", "planned:14:5", "planned:14:6", "" },	// 14
-	{ "docs/folder", "techdesc", "planned:15:3", "planned:15:4", "boq/full", "history", "" },	// 15
-	{ "settings/language", "settings", "planned:16:3", "template", "composites/materials", "", "license" },	// 16
+	{ "ai/analyze", "ai/plans", "ai/selection", "ai/errors", "ai/suggest", "ai/reports", "" },	// 14
+	{ "docs/folder", "techdesc", "exportdocs/pdf", "exportdocs/docx", "boq/full", "history", "" },	// 15
+	{ "settings/language", "settings", "aicfg", "template", "composites/materials", "", "license" },	// 16
 	{ "about", "", "", "", "", "", "" },	// 17
 };
 // kMenuNames[grupi][artikulli-1]: emri shqip (UTF-8); kMenuGroupNames[grupi]: emri i nenmenyse (titulli = "GG. emri").

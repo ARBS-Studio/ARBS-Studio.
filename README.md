@@ -15,7 +15,19 @@ Toolbar (paletë) brenda Archicad-it për punën e projektimit sipas legjislacio
 | **Skemat** | Gjeneron skemat e dyerve, të dritareve, të inventarit dhe tabelën e sipërfaqeve (HTML + CSV për Excel). |
 | **Plani dinamik** | Gantt me CPM; zbret fundjavat dhe festat zyrtare (Ligji 03/L-064, me zhvendosjen nga fundjava) dhe mund të ndalojë punët e ndjeshme ndaj motit në dimër. |
 
-Standardi i plotë i punës dhe i emërtimit është në [Docs/Standardi_i_punes.md](Docs/Standardi_i_punes.md).
+| **Gjuhët** | Ndërfaqja dhe menyja në shqip, anglisht (en-US) dhe gjermanisht (de-DE); dokumentet për leje në shqip. |
+| **Teamwork** | Kontrolli i të drejtave dhe rezervimi i grupeve para çdo ndryshimi. |
+| **Redaktori i kompozitave** | Kompozitat e zyrës me shtresat, renditjen e ndërtimit dhe kontrollin U/Glaser/myk. |
+| **Izolimi** | Trashësia për U të kërkuar dhe krahasimi i materialeve me kosto vetëm nga lista e çmimeve. |
+| **Fizika e zgjeruar** | Rreziku i mykut (EN ISO 13788) dhe urat termike (EN ISO 14683). |
+| **Standardet** | Standardi grafik (lapsat ISO 128), Favorites, ligjet dhe standardet, raporti i përputhshmërisë. |
+| **Skemat e reja** | Materialet, finimet, specifikimi i materialeve, ndjekja e progresit të planit. |
+| **Dimensionimi** | Hapësirat, shkallët, rampat, qasshmëria; biblioteka e detajeve nga kompozitat e modelit. |
+| **QA/QC** | Validimi BIM, dyfishimet, materialet, dokumentet e fazës, raporti i gabimeve. |
+| **Asistenti AI** | Claude analizon modelin, lexon pamjen aktive, gjen gabimet, propozon përmirësime dhe tekste (me çelësin e zyrës). |
+| **Eksporti** | PDF dhe DOCX të vërteta nga dokumentet e ARBS. |
+
+Udhëzuesi i përdorimit: [Docs/Udhezuesi.md](Docs/Udhezuesi.md). Standardi i plotë i punës dhe i emërtimit: [Docs/Standardi_i_punes.md](Docs/Standardi_i_punes.md). Skills për Claude: dosja [Skills/](Skills/).
 
 ## Struktura
 

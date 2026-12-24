@@ -14,7 +14,9 @@
 #include "AC/Teamwork.hpp"
 #include "Core/Checks.hpp"
 #include "Core/Details.hpp"
+#include "Core/Export.hpp"
 #include "Core/Insulation.hpp"
+#include "Core/QaQc.hpp"
 
 #include "Core/BillOfQuantities.hpp"
 #include "Core/DynamicPlan.hpp"
@@ -61,6 +63,7 @@ Json::Value Fail (const std::string& msg)
 
 // projekti + kodi i fazes per emrat e skedareve
 void RecordRecentProject ();	// CommandsV07.inc
+void AfterSave (const Json::Value& project, std::vector<std::string>& paths);	// CommandsV10.inc
 
 Json::Value ProjectForReports ()
 {
@@ -88,8 +91,9 @@ Json::Value ProjectForReports ()
 Json::Value SaveAndOpen (const Json::Value& project, const std::vector<ReportOutput>& outs, bool openFirst)
 {
 	GSErrCode err = NoError;
-	const std::vector<std::string> paths = SaveOutputs (project, outs, &err);
+	std::vector<std::string> paths = SaveOutputs (project, outs, &err);
 	if (err != NoError) return Fail ("Dokumentet nuk u ruajten (kontrolloni lejet e dosjes Dokumentet).");
+	AfterSave (project, paths);	// PDF/DOCX sipas cilesimit dhe regjistri i dokumenteve (CommandsV10.inc)
 	Json::Value r = Ok ();
 	Json::Value files = Json::Value::MakeArray ();
 	for (const std::string& p : paths) files.Push (Json::Value (p));
@@ -764,6 +768,7 @@ Json::Value CmdOpen (const Json::Value& req)
 #include "AC/CommandsV07.inc"
 #include "AC/CommandsV08.inc"
 #include "AC/CommandsV09.inc"
+#include "AC/CommandsV10.inc"
 
 }	// namespace
 
@@ -818,6 +823,11 @@ std::string Commands::Handle (const std::string& request)
 		{ "compliance", CmdCompliance },
 		{ "checks", CmdChecks },
 		{ "details", CmdDetails },
+		{ "qaqc", CmdQaQc },
+		{ "exportDocs", CmdExportDocs },
+		{ "exportSettings", CmdExportSettings },
+		{ "viewImage", CmdViewImage },
+		{ "aiContext", CmdAiContext },
 		{ "restoreRevision", CmdRestoreRevision },
 		{ "license", CmdLicense },
 		{ "activateLicense", CmdActivateLicense },

@@ -179,6 +179,29 @@ std::vector<std::string> SaveOutputs (const Json::Value& project, const std::vec
 	return paths;
 }
 
+bool ReadFileBytes (const std::string& utf8Path, std::string* out)
+{
+	IO::Location loc (ToUni (utf8Path));
+	IO::File file (loc);
+	if (file.GetStatus () != NoError || file.Open (IO::File::ReadMode) != NoError) return false;
+	UInt64 len = 0;
+	if (file.GetDataLength (&len) != NoError || len > 64ull * 1024ull * 1024ull) { file.Close (); return false; }
+	out->assign (static_cast<size_t> (len), '\0');
+	const GSErrCode err = len > 0 ? file.ReadBin (&(*out)[0], static_cast<USize> (len)) : NoError;
+	file.Close ();
+	return err == NoError;
+}
+
+bool WriteFileBytes (const std::string& utf8Path, const std::string& data)
+{
+	IO::Location loc (ToUni (utf8Path));
+	IO::File file (loc, IO::File::Create);
+	if (file.GetStatus () != NoError || file.Open (IO::File::WriteEmptyMode) != NoError) return false;
+	const GSErrCode err = file.WriteBin (data.data (), static_cast<USize> (data.size ()));
+	file.Close ();
+	return err == NoError;
+}
+
 // Hapja e skedarit me programin e sistemit ne nje thread te vecante: ShellExecute (Word/DDE)
 // mund te prese gjate dhe nuk duhet te bllokoje Archicad-in apo paleten.
 bool OpenWithSystem (const std::string& utf8Path)

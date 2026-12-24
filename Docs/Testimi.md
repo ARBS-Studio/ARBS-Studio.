@@ -4,6 +4,20 @@ Testet automatike (CI) mbulojnë motorin Core. Ky është testimi që ARBS Studi
 
 Përdorni një kopje të një projekti real dhe, kur kërkohet, një projekt testues.
 
+## v1.0.0 – QA/QC, AI, eksporti
+
+| Nr. | Hapi | Rezultati i pritur | OK |
+| --- | --- | --- | --- |
+| 1 | 12 › Validimi BIM / Gjeometria / Materialet / Dokumentacioni | Gjetjet me ashpërsinë, vendin dhe korrigjimin; vizatoni dy mure njëri mbi tjetrin për provë | |
+| 2 | 12 › Raporti i gabimeve | HTML + CSV | |
+| 3 | 16 › Konfigurimi i AI: çelësi, «Provo lidhjen» | «Lidhja funksionon»; çelësi shfaqet vetëm ••••1234 | |
+| 4 | 14 › Analizo projektin; Lexo planet (me një plan të hapur) | Analiza në gjuhën e ndërfaqes; pamja dërgohet vetëm pas shtypjes | |
+| 5 | 14 › Sugjero përmirësime: pranoni një propozim | Ruhet në projekt (historia e versioneve) | |
+| 6 | 14 › Gjenero raporte: «Fut në përshkrimin arkitektonik» | Pas konfirmimit, teksti del në kap. 4 të përshkrimit teknik | |
+| 7 | 15 › Eksporti PDF / DOCX | PDF dhe DOCX pranë HTML-ve; hapen në Acrobat/Word | |
+| 8 | 15 › Eksporti automatik: PDF | Çdo gjenerim krijon edhe PDF | |
+| 9 | Menyja: të gjithë artikujt 01–17 | Asnjë artikull «në zhvillim» | |
+
 ## v0.9.0 – dimensionimi dhe detajet
 
 | Nr. | Hapi | Rezultati i pritur | OK |

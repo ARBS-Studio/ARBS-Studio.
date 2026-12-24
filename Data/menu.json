@@ -89,11 +89,11 @@
       { "name": "Parametrat (TVSH, të paparashikuarat, koeficienti)...", "action": "boq/params", "prompt": "TVSH, të paparashikuarat dhe koeficienti i çmimeve" }
     ]},
     { "code": "12", "name": "QA/QC", "items": [
-      { "name": "Validimi BIM", "action": "planned", "since": "1.0", "prompt": "Kontrolli i të dhënave të modelit" },
-      { "name": "Kontrolli i gjeometrisë", "action": "planned", "since": "1.0", "prompt": "Elemente të dyfishta dhe mospërputhje dimensionesh" },
-      { "name": "Kontrolli i materialeve", "action": "planned", "since": "1.0", "prompt": "Materiale dhe kompozita që mungojnë" },
-      { "name": "Kontrolli i dokumentacionit", "action": "planned", "since": "1.0", "prompt": "Dokumentet që mungojnë për fazën" },
-      { "name": "Raporti i gabimeve", "action": "planned", "since": "1.0", "prompt": "Gabimi, elementi, vendi, ashpërsia dhe korrigjimi" }
+      { "name": "Validimi BIM", "action": "qaqc/bim", "prompt": "Kontrolli i të dhënave të modelit" },
+      { "name": "Kontrolli i gjeometrisë", "action": "qaqc/geometry", "prompt": "Elemente të dyfishta dhe mospërputhje dimensionesh" },
+      { "name": "Kontrolli i materialeve", "action": "qaqc/materials", "prompt": "Materiale dhe kompozita që mungojnë" },
+      { "name": "Kontrolli i dokumentacionit", "action": "qaqc/docs", "prompt": "Dokumentet që mungojnë për fazën" },
+      { "name": "Raporti i gabimeve", "action": "qaqc/report", "prompt": "Gabimi, elementi, vendi, ashpërsia dhe korrigjimi" }
     ]},
     { "code": "13", "name": "Ligjet dhe standardet", "items": [
       { "name": "Rregulloret e Kosovës", "action": "standards/kosovo", "prompt": "Ligjet dhe udhëzimet administrative me burimin dhe statusin" },
@@ -103,25 +103,25 @@
       { "name": "Raporti i përputhshmërisë", "action": "standards/compliance", "prompt": "Vetëm me dëshmi; pa pretendime të paverifikuara" }
     ]},
     { "code": "14", "name": "Asistenti AI", "items": [
-      { "name": "Analizo projektin", "action": "planned", "since": "1.0", "prompt": "Claude analizon të dhënat e modelit" },
-      { "name": "Lexo planet arkitektonike", "action": "planned", "since": "1.0", "prompt": "Interpretimi i pamjes aktive" },
-      { "name": "Analizo elementet e zgjedhura", "action": "planned", "since": "1.0", "prompt": "Analiza e zgjedhjes aktuale në Archicad" },
-      { "name": "Gjej gabimet", "action": "planned", "since": "1.0", "prompt": "Bashkë me QA/QC" },
-      { "name": "Sugjero përmirësime", "action": "planned", "since": "1.0", "prompt": "Propozime që i pranoni ose i refuzoni" },
-      { "name": "Gjenero raporte", "action": "planned", "since": "1.0", "prompt": "Tekste për dokumentacionin" }
+      { "name": "Analizo projektin", "action": "ai/analyze", "prompt": "Claude analizon të dhënat e modelit" },
+      { "name": "Lexo planet arkitektonike", "action": "ai/plans", "prompt": "Interpretimi i pamjes aktive" },
+      { "name": "Analizo elementet e zgjedhura", "action": "ai/selection", "prompt": "Analiza e zgjedhjes aktuale në Archicad" },
+      { "name": "Gjej gabimet", "action": "ai/errors", "prompt": "Bashkë me QA/QC" },
+      { "name": "Sugjero përmirësime", "action": "ai/suggest", "prompt": "Propozime që i pranoni ose i refuzoni" },
+      { "name": "Gjenero raporte", "action": "ai/reports", "prompt": "Tekste për dokumentacionin" }
     ]},
     { "code": "15", "name": "Dokumentacioni", "items": [
       { "name": "Dosja e dokumenteve të projektit", "action": "docs/folder", "prompt": "Hap dosjen ku ruhen dokumentet e ARBS për këtë projekt" },
       { "name": "Raportet teknike", "action": "techdesc", "prompt": "Përshkrimi teknik, fizika, insolimi, paramasa" },
-      { "name": "Eksporti PDF", "action": "planned", "since": "1.0", "prompt": "PDF i drejtpërdrejtë (sot: hapni HTML-në dhe printoni në PDF)" },
-      { "name": "Eksporti DOCX", "action": "planned", "since": "1.0", "prompt": "DOCX i vërtetë (sot: .doc që hapet në Word)" },
+      { "name": "Eksporti PDF", "action": "exportdocs/pdf", "prompt": "PDF i drejtpërdrejtë (sot: hapni HTML-në dhe printoni në PDF)" },
+      { "name": "Eksporti DOCX", "action": "exportdocs/docx", "prompt": "DOCX i vërtetë (sot: .doc që hapet në Word)" },
       { "name": "Eksporti XLSX (paramasa)", "action": "boq/full", "prompt": "Excel me formula të gjalla" },
       { "name": "Historia e versioneve...", "action": "history", "prompt": "Versionet e të dhënave të ARBS në këtë projekt dhe rikthimi i tyre" }
     ]},
     { "code": "16", "name": "Cilësimet", "items": [
       { "name": "Gjuha", "action": "settings/language", "prompt": "Shqip, English ose Deutsch" },
       { "name": "Preferencat e përdoruesit...", "action": "settings", "prompt": "Tema e paletës dhe profili i zyrës" },
-      { "name": "Konfigurimi i AI", "action": "planned", "since": "1.0", "prompt": "Çelësi i Claude API dhe privatësia" },
+      { "name": "Konfigurimi i AI", "action": "aicfg", "prompt": "Çelësi i Claude API dhe privatësia" },
       { "name": "Cilësimet BIM...", "action": "template", "prompt": "Shtresat, kombinimet dhe fletët" },
       { "name": "Baza e materialeve...", "action": "composites/materials", "prompt": "Materialet dhe kompozitat" },
       { "name": "-" },

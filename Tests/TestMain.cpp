@@ -11,6 +11,8 @@
 #include "Core/Checks.hpp"
 #include "Core/Details.hpp"
 #include "Core/Insulation.hpp"
+#include "Core/QaQc.hpp"
+#include "Core/Export.hpp"
 #include "Core/License.hpp"
 #include "Core/Revision.hpp"
 #include "Core/Reports.hpp"
@@ -737,13 +739,60 @@ static void TestV09 (const Catalog& cat)
 	if (f) { const auto all = Details::Library (cat, Json::Value::MakeObject (), Json::Value::MakeObject (), model, ""); std::fwrite (all[0].content.data (), 1, all[0].content.size (), f); std::fclose (f); }
 }
 
+static void TestV10 (const Catalog& cat)
+{
+	std::printf ("v1.0: QA/QC\n");
+	Json::Value model = Json::Value::Parse (R"({ "stories": [ { "index": 0, "name": "Përdhesa" } ],
+		"zones": [ { "story": 0, "number": "1", "name": "Dhoma", "area": 12, "x": 1, "y": 1 }, { "story": 0, "number": "1", "name": "", "area": 0.2, "x": 5, "y": 1 } ],
+		"walls": [ { "id": "W1", "story": 0, "x1": 0, "y1": 0, "x2": 5, "y2": 0, "t": 0.3 }, { "id": "W2", "story": 0, "x1": 5, "y1": 0, "x2": 0, "y2": 0.005, "t": 0.3 }, { "id": "W3", "story": 0, "x1": 0, "y1": 0, "x2": 0.02, "y2": 0, "t": 0.3 } ],
+		"openings": [ { "kind": "window", "id": "F1", "story": 0, "x": 2, "y": 0, "width": 1.2, "height": 1.4 }, { "kind": "window", "id": "F2", "story": 0, "x": 2.005, "y": 0, "width": 1.2, "height": 1.4 } ],
+		"composites": [ { "code": "TH-02", "area": 80 } ], "unknownComposites": [ { "name": "Muri im", "area": 40 } ] })");
+	Json::Value project = Json::Value::Parse (R"({ "emri": "Test", "faza_kodi": "PKR" })");
+	Json::Value docs = Json::Value::Parse (R"({ "T01": "2026-12-24 10:00" })");
+	const Json::Value is = QaQc::Run (cat, model, project, docs, "");
+	int dupW = 0, dupO = 0, shortW = 0, noName = 0, dupNum = 0, tiny = 0, unknown = 0, envelope = 0, fields = 0, missingDoc = 0, t01 = 0;
+	for (const Json::Value& i : is.AsArray ()) {
+		const std::string m = i.GetString ("message");
+		if (m.find ("Mure të dyfishta") != std::string::npos) ++dupW;
+		if (m.find ("Hapje të dyfishta") != std::string::npos) ++dupO;
+		if (m.find ("shumë i shkurtër") != std::string::npos) ++shortW;
+		if (m.find ("nuk ka emër") != std::string::npos) ++noName;
+		if (m.find ("përsëritet") != std::string::npos) ++dupNum;
+		if (m.find ("pothuajse zero") != std::string::npos) ++tiny;
+		if (m.find ("pa kod ARBS") != std::string::npos) ++unknown;
+		if (m.find ("mbështjellësit") != std::string::npos) ++envelope;
+		if (m.find ("Fusha e projektit") != std::string::npos) ++fields;
+		if (m.find ("ende nuk është gjeneruar") != std::string::npos) ++missingDoc;
+		if (i.GetString ("element") == "Përshkrimi teknik" && m.find ("ende nuk") != std::string::npos) ++t01;
+	}
+	CHECK (dupW == 1 && dupO == 1 && shortW == 1);
+	CHECK (noName == 1 && dupNum == 1 && tiny == 1 && unknown == 1);
+	CHECK (envelope == 1);	// TH-02 nuk ka Umax: modeli pa kompozita te mbeshtjellesit
+	CHECK (fields == static_cast<int> (QaQc::RequiredFields ().size ()) - 2);	// emri dhe faza_kodi jane plotesuar
+	CHECK (missingDoc >= 2 && t01 == 0);	// T01 eshte gjeneruar; fizika dhe paramasa jo
+	CHECK (QaQc::Run (cat, model, project, docs, "geometry").Size () == 3);
+	const auto rep = QaQc::Report (cat, project, Json::Value::MakeObject (), is);
+	CHECK (rep.size () == 2 && rep[0].content.find ("Mure të dyfishta") != std::string::npos);
+
+	std::printf ("v1.0: PDF dhe DOCX\n");
+	const std::string html = "<h1>Titulli ë ç</h1><p>Teksti <b>i trashë</b> U ≤ 0,25 λ</p><table><tr><th>A</th><th>B</th></tr><tr><td>1</td><td>2</td></tr></table><ul><li>një</li></ul>";
+	const std::string pdf = Export::HtmlToPdf (html);
+	CHECK (pdf.compare (0, 5, "%PDF-") == 0);
+	CHECK (pdf.find ("%%EOF") != std::string::npos && pdf.find ("%%EOF") + 8 >= pdf.size ());
+	const std::string docx = Export::HtmlToDocx (html);
+	CHECK (docx.size () > 200 && docx.compare (0, 2, "PK") == 0);
+	CHECK (docx.find ("word/document.xml") != std::string::npos);
+	const Export::Doc d = Export::Parse (html);
+	CHECK (d.blocks.size () >= 4);
+}
+
 static void TestMenu (const Catalog& cat)
 {
 	std::printf ("Menyja\n");
 	const Json::Value& groups = cat.Menu ()["groups"];
 	CHECK (groups.Size () == 17);
 	static const std::set<std::string> sections = { "profile", "template", "composites", "techdesc", "boq", "physics", "insolation",
-		"schedules", "plan", "license", "history", "settings", "about", "docs", "planned", "projects", "compedit", "insulation", "graphics", "favorites", "standards", "dims", "details" };
+		"schedules", "plan", "license", "history", "settings", "about", "docs", "planned", "projects", "compedit", "insulation", "graphics", "favorites", "standards", "dims", "details", "qaqc", "ai", "aicfg", "exportdocs" };
 	int planned = 0, live = 0;
 	for (size_t g = 0; g < groups.Size (); ++g) {
 		const Json::Value& grp = groups[g];
@@ -764,7 +813,7 @@ static void TestMenu (const Catalog& cat)
 		}
 	}
 	CHECK (groups[static_cast<size_t> (16)].GetBool ("single"));
-	CHECK (live == 71 && planned == 14);		// nderrohet kur nje modul i planifikuar implementohet
+	CHECK (live == 85 && planned == 0);		// nderrohet kur nje modul i planifikuar implementohet
 }
 
 static void TestLicense ()
@@ -883,6 +932,7 @@ int main (int argc, char** argv)
 	TestV07 (cat);
 	TestV08 (cat);
 	TestV09 (cat);
+	TestV10 (cat);
 	std::printf ("\n%d kontrolle, %d deshtime\n", checks, failures);
 	return failures == 0 ? 0 : 1;
 }

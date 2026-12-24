@@ -32,7 +32,7 @@ Vendimet e marra pa pyetje (mund të ndryshohen në rishikim):
 - [x] 10.1–10.5 Biblioteka e detajeve (nga kompozitat e modelit)
 
 ## v1.0 – fazat 13–15
-- [ ] 12.1–12.5 QA/QC dhe raporti i gabimeve
-- [ ] 14.1–14.6 Asistenti AI, 16.3 Konfigurimi i AI
-- [ ] 15.3 PDF i drejtpërdrejtë, 15.4 DOCX i vërtetë
-- [ ] Skills të ARBS Studio, dokumentimi, versioni 1.0
+- [x] 12.1–12.5 QA/QC dhe raporti i gabimeve
+- [x] 14.1–14.6 Asistenti AI, 16.3 Konfigurimi i AI
+- [x] 15.3 PDF i drejtpërdrejtë, 15.4 DOCX i vërtetë
+- [x] Skills të ARBS Studio, dokumentimi, versioni 1.0

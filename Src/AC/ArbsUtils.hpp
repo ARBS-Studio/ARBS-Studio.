@@ -41,6 +41,9 @@ std::string  LocationToUtf8 (const IO::Location& loc);
 // Ruan dokumentet ne dosjen e daljes, kthen shtigjet e plota (UTF-8)
 std::vector<std::string> SaveOutputs (const Json::Value& project, const std::vector<ReportOutput>& outputs, GSErrCode* err = nullptr);
 bool OpenWithSystem (const std::string& utf8Path);
+// Leximi/shkrimi i nje skedari (shtegu UTF-8)
+bool ReadFileBytes (const std::string& utf8Path, std::string* out);
+bool WriteFileBytes (const std::string& utf8Path, const std::string& data);
 
 void Report (const std::string& utf8Message);	// Session Report i Archicad-it
 

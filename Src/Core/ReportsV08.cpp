@@ -170,7 +170,7 @@ std::vector<ReportOutput> Reports::MaterialsSchedule (const Catalog& cat, const 
 		}
 		b << "<tr class=\"sum\"><td></td><td colspan=\"3\">GJITHSEJ</td><td class=\"n\">" << Html::Num (tv, 2) << "</td><td class=\"n\">" << Html::Num (tm, 2) << "</td></tr></table>";
 	}
-	const std::string base = Base (project, "PZ", "A24", "Skema-e-materialeve");
+	const std::string base = Base (project, "PZ", "A26", "Skema-e-materialeve");
 	return { { base + ".html", Document ("SKEMA E MATERIALEVE", b.str (), project, office, false), "text/html" }, { base + ".csv", Csv (csv), "text/csv" } };
 }
 
@@ -242,7 +242,7 @@ std::vector<ReportOutput> Reports::FinishesSchedule (const Catalog& cat, const J
 		}
 		b << "</table>";
 	}
-	const std::string base = Base (project, "PZ", "A25", "Skema-e-finimeve");
+	const std::string base = Base (project, "PZ", "A27", "Skema-e-finimeve");
 	return { { base + ".html", Document ("SKEMA E FINIMEVE", b.str (), project, office, false), "text/html" }, { base + ".csv", Csv (csv), "text/csv" } };
 }
 

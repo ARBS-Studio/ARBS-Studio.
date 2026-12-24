@@ -11,6 +11,7 @@ Një ndryshim bëhet **Completed** vetëm pasi ARBS Studio e konfirmon në Archi
 
 | Versioni | Data | Fazat | Statusi |
 | --- | --- | --- | --- |
+| v1.0.0 | 2026-12-24 | 13–15 | Awaiting Approval |
 | v0.9.0 | 2026-12-24 | 11–12 | Awaiting Approval |
 | v0.8.0 | 2026-12-24 | 08–10 | Awaiting Approval |
 | v0.7.0 | 2026-12-24 | 05–07 | Awaiting Approval |
@@ -19,6 +20,17 @@ Një ndryshim bëhet **Completed** vetëm pasi ARBS Studio e konfirmon në Archi
 | v0.5.1 | 2026-12-24 | 01–03 (rregullim) | Awaiting Approval |
 | v0.5.0 | 2026-12-24 | 01–03 | Awaiting Approval |
 | v0.4.3 | 2026-12-05 | – (baseline) | Completed |
+
+## v1.0.0 – Fazat 13–15: QA/QC, AI, Skills, PDF/DOCX, versioni 1.0
+
+| ID | Moduli | Përshkrimi | Skedarët | Para → pas | Testet | Statusi |
+| --- | --- | --- | --- | --- | --- | --- |
+| CHG-1001 | QA/QC (12.1–12.5) | Validimi BIM (zonat pa emër/numër, numra të përsëritur sipas katit dhe bllokut, zona pa sipërfaqe, kompozita pa kod ARBS, elemente pa pozicion), gjeometria (mure dhe hapje të dyfishta, mure shumë të shkurtra, dimensione të pazakonta), materialet (U > U<sub>max</sub>, myku, mungesa e mbështjellësit), dokumentacioni i fazës (fushat që mungojnë, dokumentet e ARBS të pagjeneruara); raporti me ashpërsinë, vendin dhe korrigjimin (HTML + CSV) | `Src/Core/QaQc.*`, `Src/AC/ModelReader.cpp` (muret), `Src/AC/CommandsV10.inc`, paleta | – → 1.0.0 | `TestV10` | Awaiting Approval |
+| CHG-1002 | Asistenti AI (14.1–14.6, 16.3) | Claude analizon përmbledhjen e modelit, lexon pamjen aktive (PNG), analizon zgjedhjen, shpjegon gabimet e QA/QC, propozon përmirësime (prano/refuzo, ruhen në projekt) dhe shkruan tekste për përshkrimin (futen pas konfirmimit). Çelësi i zyrës ruhet vetëm në preferencat lokale, i maskuar; privatësia heq të dhënat personale; asnjë ndryshim automatik | `Src/AC/CommandsV10.inc` (`aiContext`, `viewImage`), paleta | – → 1.0.0 | Playwright me API të simuluar | Awaiting Approval |
+| CHG-1003 | Eksporti (15.3, 15.4) | PDF dhe DOCX të vërteta nga HTML-ja e ARBS pa programe të jashtme (tituj, paragrafë, tabela me kokë që përsëritet, lista, SVG në PDF me Helvetica + Symbol); eksporti automatik me çdo gjenerim; regjistri i dokumenteve të projektit | `Src/Core/Export.*`, `Src/Core/Xlsx.*` (`ZipStore`), `Src/AC/ArbsUtils.cpp`, `Src/AC/CommandsV10.inc`, paleta | – → 1.0.0 | `arbs_samples` (18 PDF/DOCX, `qpdf --check`, python-docx) | Awaiting Approval |
+| CHG-1004 | Skills | 17 Claude Skills të ARBS Studio (projekti, template, kompozitat, përshkrimi, fizika, izolimi, skemat, plani, dimensionimi, detajet, paramasa, QA/QC, ligjet, analiza e modelit, dokumentacioni, përkthimi en-US dhe de-DE) | `Skills/*` | 2 → 17 | – | Awaiting Approval |
+| CHG-1005 | Menyja | Të 85 artikujt e menysë janë aktivë (0 «në zhvillim») | `Data/menu.json` | 71 → 85 | `TestMenu` | Awaiting Approval |
+| CHG-1006 | Dokumentimi | Udhëzuesi i përdorimit, README, plani v0.7–v1.0, testimi në Archicad | `Docs/Udhezuesi.md`, `README.md`, `Docs/Plani-v07-v10.md`, `Docs/Testimi.md` | – → 1.0.0 | – | Awaiting Approval |
 
 ## v0.9.0 – Fazat 11–12: dimensionimi, detajet
 

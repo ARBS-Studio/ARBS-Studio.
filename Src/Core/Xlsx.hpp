@@ -93,5 +93,8 @@ bool ImageSize (const std::string& bytes, const std::string& ext, int* w, int* h
 bool DecodeDataUri (const std::string& uri, std::string* bytes, std::string* ext);
 double EstimateRowHeight (const std::string& text, double colWidth, double minHeight = 15.0);
 
+// Arkiv ZIP (metoda store) - perdoret edhe per DOCX
+std::string ZipStore (const std::vector<std::pair<std::string, std::string>>& files);
+
 }	// namespace Xlsx
 }	// namespace ARBS

@@ -469,5 +469,10 @@ std::string Workbook::Save () const
 	return Zip (files);
 }
 
+std::string ZipStore (const std::vector<std::pair<std::string, std::string>>& files)
+{
+	return Zip (files);
+}
+
 }	// namespace Xlsx
 }	// namespace ARBS

@@ -53,7 +53,19 @@ const MOCK = {
   insulation: { ok: true, umax: 0.35, umaxLabel: 'Muri i jashtëm', result: { code: 'MJ-01', targetU: 0.3, currentU: 0.32, area: 120, options: [{ material: 'EPS-F', name: 'EPS-F', lambda: 0.038, thickness: 0.12, u: 0.29, volume: 14.4, hasPrice: true, priceM2: 40.4, cost: 4848 }, { material: 'EPS-G', name: 'EPS-G', lambda: 0.031, thickness: 0.1, u: 0.28, volume: 12, hasPrice: false }] } },
   physicsExtras: { ok: true, climate: { thetaI: 20, thetaE: -10 }, phi: 0.5, mould: [{ code: 'MJ-01', name: 'Mur', u: 0.3, fRsi: 0.92, fRsiMin: 0.7, thetaSi: 17.6, ok: true }, { code: 'TH-02', name: 'x', u: 2.1, fRsi: 0.47, fRsiMin: 0.7, thetaSi: 4.2, ok: false }],
     junctions: [{ id: 'W', name: 'Dritare/derë – shpallet (korniza në rrafshin e izolimit)', psi: 0.05 }, { id: 'GF', name: 'Mur i jashtëm – pllakë mbi tokë / bodrum', psi: 0.3 }], defaults: { W: 20, GF: 40 }, lengths: { W: 20, GF: 40 }, psi: {}, bridges: { hTB: 13, envelopeArea: 400, deltaU: 0.033 } },
-  teamwork: { ok: true, teamwork: { teamwork: false } }
+  teamwork: { ok: true, teamwork: { teamwork: false } },
+  graphicStandard: { ok: true, name: 'ARBS Studio – ISO 128', changes: 2, pens: [{ index: 1, use: 'Vija ndihmëse, shrafura, mobilie', now: 0.1, new: 0.13, change: true }, { index: 5, use: 'Mure dhe pllaka në prerje', now: 0.5, new: 0.5, change: false }], changed: 1 },
+  favorites: { ok: true, composites: [{ code: 'MJ-01', name: 'MJ-01 Mur', usage: 'wall' }], created: 1, errors: [] },
+  standards: { ok: true, verify: 'x', items: [{ kind: 'law', code: 'Ligji Nr. 04/L-110', title: 'për Ndërtim', use: 'Përshkrimi teknik, fazat e dokumentimit, template' }], files: ['C:/a/T08.html'] },
+  compliance: { ok: true, files: ['C:/a/T09.html'] },
+  materialsSchedule: { ok: true, files: ['C:/a/A26.html'], rows: [{ id: 'EPS-F', name: 'EPS', volume: 1 }] },
+  finishes: { ok: true, zones: [{ name: 'Banjo', finish: { floor: 'Pllaka', wall: 'Pllaka', ceiling: 'Lyerje' }, custom: true }] },
+  progress: { ok: true, summary: { status: '2027-04-15', planned: 30, actual: 20, late: 1, rows: [{ id: 'a', wbs: '1.1', name: 'Fasada', planned: 50, actual: 20, delay: 2, critical: true }] } },
+  checks: { ok: true, rooms: [{ item: '1 Dhoma', value: '10 m²', limit: '≥ 12 m²', ok: false }], stairs: [{ item: 'SH-1 – lartësia e shkallës h', value: '20 cm', limit: '≤ 18 cm', ok: false }], ramps: [], access: [{ item: 'Dyert e brendshme (3)', value: 'të gjitha ≥ 80,0 cm', limit: '≥ 80,0 cm', ok: true, note: 'gjerësia nominale e hapjes' }], rampInput: [] },
+  details: { ok: true, details: [{ id: 'D01', name: 'Mur i jashtëm – pllakë ndërkatëshe', svg: '<svg width="10" height="10"></svg>' }], all: 9 },
+  qaqc: { ok: true, issues: [{ id: 'Q001', severity: 'error', category: 'geometry', element: 'Mur W1 / W2', location: 'Përdhesa', message: 'Mure të dyfishta në të njëjtin vend: sasitë dhe kostot dyfishohen.', fix: 'Fshini njërin nga muret.' }, { id: 'Q002', severity: 'warning', category: 'bim', element: 'Zona 1', location: 'x', message: 'Zona nuk ka numër.', fix: 'Numërojini zonat (Zone › Numri).' }] },
+  exportDocs: { ok: true, files: ['C:/a/T01.pdf'], errors: [] }, exportSettings: { ok: true, formats: ['pdf'] },
+  aiContext: { ok: true, context: {} }, viewImage: { ok: false, error: 'x' }
 };
 (async () => {
   const b = await chromium.launch();
@@ -76,7 +88,7 @@ const MOCK = {
     for (const k in m) miss[k] = (miss[k] || 0) + m[k];
     await pg.close();
   };
-  const sections = ['profile', 'template', 'composites', 'techdesc', 'boq', 'physics', 'insolation', 'schedules', 'plan', 'modules', 'history', 'settings', 'about', 'license', 'projects', 'compedit', 'insulation'];
+  const sections = ['profile', 'template', 'composites', 'techdesc', 'boq', 'physics', 'insolation', 'schedules', 'plan', 'modules', 'history', 'settings', 'about', 'license', 'projects', 'compedit', 'insulation', 'graphics', 'favorites', 'standards', 'dims', 'details', 'qaqc', 'ai', 'aicfg', 'exportdocs'];
   const groups = cat.menu;
   const actions = [];
   groups.forEach(g => g.items.forEach((it, i) => { if (it.name !== '-') actions.push(it.action === 'planned' ? 'planned:' + g.code + ':' + (i + 1) : it.action); }));

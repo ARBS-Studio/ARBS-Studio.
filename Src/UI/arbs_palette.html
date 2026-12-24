@@ -47,6 +47,7 @@
   button.b.s { background: transparent; color: var(--green); }
   button.b:disabled { opacity: .5; cursor: default; }
   .tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; } .tabs .b.on { background: var(--green); color: #fff; }
+  .aip { border-top: 1px solid var(--line); padding: 6px 0; } .aip p { margin: 3px 0; }
   .chips { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 4px 0; }
   .badge { display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 9px; background: var(--green-soft); color: var(--green); font-weight: 600; white-space: nowrap; }
   .badge.w { background: var(--warn-bg); color: var(--warn); }
@@ -1800,6 +1801,202 @@
     'details/window': function () { S.detGroup = 'window'; open('details'); },
     'details/bridge': function () { S.detGroup = 'bridge'; open('details'); }
   });
+  // ================================================================ modulet v1.0
+  // QA/QC (12), asistenti AI (14) me konfigurimin (16.3), eksporti PDF/DOCX (15.3/15.4).
+  const SEV = { error: ['Gabim', 'w'], warning: ['Paralajmërim', 'w'], info: ['Info', ''] };
+  Object.assign(RENDER, {
+    qaqc: function () {
+      const k = S.qaKind || '';
+      const tabs = [['', 'Të gjitha'], ['bim', 'Validimi BIM'], ['geometry', 'Kontrolli i gjeometrisë'], ['materials', 'Kontrolli i materialeve'], ['docs', 'Kontrolli i dokumentacionit']];
+      let h = '<h2>QA/QC</h2><p class="sub">Kontrolli i cilësisë së modelit dhe të dokumentacionit të fazës: gabimi, elementi, vendi, ashpërsia dhe korrigjimi.</p>';
+      h += '<div class="card"><div class="tabs">' + tabs.map(function (x) { return '<button class="b s' + (x[0] === k ? ' on' : '') + '" data-qk="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
+      h += '<label class="chk"><input type="checkbox" id="qaSel"><span>Vetëm elementet e selektuara</span></label><div class="btns"><button class="b" id="qaRun">Kontrollo</button><button class="b s" id="qaDoc">Raporti i gabimeve (HTML + CSV)</button></div></div><div id="qaOut"></div>';
+      return h;
+    },
+    exportdocs: function () {
+      const f = (S.office.eksporti || []);
+      let h = '<h2>Eksporti i dokumenteve</h2><p class="sub">PDF dhe DOCX të vërteta nga dokumentet e ARBS, pa programe të tjera. Dokumentet për leje mbeten në shqip.</p>';
+      h += '<div class="card"><h3>Konverto dokumentet e gjeneruara të projektit</h3><div class="btns"><button class="b" data-ex="pdf">Eksporto në PDF</button><button class="b s" data-ex="docx">Eksporto në DOCX</button></div><div id="exOut"></div></div>';
+      h += '<div class="card"><h3>Eksporti automatik</h3><p class="note">Me çdo gjenerim, krahas HTML-së krijohen edhe:</p><label class="chk"><input type="checkbox" data-ef="pdf"' + (f.indexOf('pdf') >= 0 ? ' checked' : '') + '><span>PDF</span></label><label class="chk"><input type="checkbox" data-ef="docx"' + (f.indexOf('docx') >= 0 ? ' checked' : '') + '><span>DOCX</span></label><div class="btns"><button class="b s" id="exSave">Ruaj</button></div></div>';
+      return h;
+    },
+    ai: function () {
+      const A = S.office.ai || {};
+      const k = S.aiKind || 'analyze';
+      const tabs = [['analyze', 'Analizo projektin'], ['plans', 'Lexo planet arkitektonike'], ['selection', 'Analizo elementet e zgjedhura'], ['errors', 'Gjej gabimet'], ['suggest', 'Sugjero përmirësime'], ['reports', 'Gjenero raporte']];
+      let h = '<h2>Asistenti AI</h2><p class="sub">Claude analizon të dhënat e modelit dhe propozon; ju vendosni. Asnjë ndryshim në model pa konfirmimin tuaj.</p>';
+      if (!A.key) h += '<div class="card"><p class="note">Asistenti kërkon çelësin e Claude API të zyrës.</p><div class="btns"><button class="b" id="aiToCfg">Konfigurimi i AI</button></div></div>';
+      h += '<div class="card"><div class="tabs">' + tabs.map(function (x) { return '<button class="b s' + (x[0] === k ? ' on' : '') + '" data-ak="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
+      h += '<label class="f"><span>Pyetje ose udhëzim shtesë (opsionale)</span><textarea id="aiQ" rows="2"></textarea></label><div class="btns"><button class="b" id="aiRun"' + (A.key ? '' : ' disabled') + '>Dërgo te Claude</button></div><p class="note">' + (A.privacy === false ? 'Privatësia: e fikur – dërgohen edhe të dhënat e investitorit.' : 'Privatësia: dërgohet përmbledhja e modelit pa të dhëna personale (investitori, adresa, parcela).') + '</p></div><div id="aiOut"></div>';
+      return h;
+    },
+    aicfg: function () {
+      const A = S.office.ai || {};
+      let h = '<h2>Konfigurimi i AI</h2><p class="sub">Çelësi i Claude API ruhet vetëm në preferencat e Archicad-it në këtë kompjuter; nuk ruhet në projekt dhe nuk shfaqet i plotë.</p><div class="card">';
+      h += '<label class="f"><span>Çelësi i Claude API' + (A.key ? ' (i ruajtur: ••••' + esc(String(A.key).slice(-4)) + ')' : '') + '</span><input type="password" id="aiKey" placeholder="sk-ant-…" autocomplete="off"></label>';
+      h += '<label class="f"><span>Modeli</span><select id="aiModel">' + [['claude-sonnet-5-5', 'Claude Sonnet 5.5'], ['claude-opus-5-5', 'Claude Opus 5.5'], ['claude-haiku-5-5', 'Claude Haiku 5.5']].map(function (m) { return '<option data-raw value="' + m[0] + '"' + ((A.model || 'claude-sonnet-5-5') === m[0] ? ' selected' : '') + '>' + m[1] + '</option>'; }).join('') + '</select></label>';
+      h += '<label class="chk"><input type="checkbox" id="aiPriv"' + (A.privacy === false ? '' : ' checked') + '><span>Privatësia: mos dërgo të dhënat personale (investitori, adresa, parcela)</span></label>';
+      h += '<div class="btns"><button class="b" id="aiSave">Ruaj</button><button class="b s" id="aiTest">Provo lidhjen</button>' + (A.key ? '<button class="b s" id="aiDel">Fshi çelësin</button>' : '') + '</div><div id="aiCfgOut"></div></div>';
+      h += '<div class="card"><p class="note">Të dhënat dërgohen te Anthropic (api.anthropic.com) vetëm kur shtypni «Dërgo te Claude». Kushtet e përdorimit dhe të privatësisë i pranon zyra me llogarinë e saj të API-së.</p></div>';
+      return h;
+    }
+  });
+
+  function md (t) {
+    const lines = esc(String(t || '')).split('\n');
+    let h = '', list = false;
+    lines.forEach(function (l) {
+      const b = l.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
+      if (/^\s*[-*] /.test(l)) { if (!list) { h += '<ul>'; list = true; } h += '<li>' + b.replace(/^\s*[-*] /, '') + '</li>'; return; }
+      if (list) { h += '</ul>'; list = false; }
+      if (/^#{1,4} /.test(l)) h += '<h3>' + b.replace(/^#{1,4} /, '') + '</h3>';
+      else if (l.trim()) h += '<p>' + b + '</p>';
+    });
+    if (list) h += '</ul>';
+    return h;
+  }
+  // thirrja e Claude API nga paleta (celesi i zyres; pa ndermjetes)
+  function claude (system, content, maxTokens) {
+    const A = S.office.ai || {};
+    if (!A.key) return Promise.reject(new Error('Mungon çelësi i Claude API.'));
+    return fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-api-key': A.key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+      body: JSON.stringify({ model: A.model || 'claude-sonnet-5-5', max_tokens: maxTokens || 2000, system: system, messages: [{ role: 'user', content: content }] })
+    }).then(function (r) {
+      return r.json().then(function (j) {
+        if (!r.ok) throw new Error((j && j.error && j.error.message) || ('HTTP ' + r.status));
+        return (j.content || []).filter(function (c) { return c.type === 'text'; }).map(function (c) { return c.text; }).join('\n');
+      });
+    });
+  }
+  function aiSystem () {
+    const lang = { 'sq-AL': 'shqip', 'en-US': 'English (US)', 'de-DE': 'Deutsch' }[L10N.lang] || 'shqip';
+    return 'Je asistent teknik i ARBS Studio për arkitektë në Republikën e Kosovës, brenda Archicad. Përgjigju në ' + lang + ', shkurt dhe i strukturuar me tituj dhe lista. ' +
+      'Bazohu vetëm në të dhënat që të jepen (përmbledhja e modelit, kontrollet e ARBS). Mos shpik çmime, ligje, nene, vlera ose rezultate; kur mungojnë të dhënat, thuaje qartë. ' +
+      'Kur përmend kërkesa ligjore, shëno që duhen verifikuar me aktet në fuqi. Mos propozo ndryshime automatike: projektuesi vendos.';
+  }
+  const AITASK = {
+    analyze: 'Analizo projektin: përmbledhje e modelit, përputhja e mbështjellësit (U kundrejt Umax), mungesat në të dhëna dhe në model, rreziqet kryesore dhe 5 hapat e radhës sipas prioritetit.',
+    selection: 'Analizo elementet e zgjedhura: çfarë janë, sasitë, kompozitat, problemet e mundshme dhe çfarë duhet kontrolluar.',
+    errors: 'Gjej gabimet: shpjego gabimet e QA/QC sipas prioritetit (fillimisht gabimet, pastaj paralajmërimet), shkakun e mundshëm dhe korrigjimin konkret në Archicad.',
+    suggest: 'Sugjero përmirësime të projektit. Kthe VETËM JSON: [{"title":"...","why":"...","impact":"i lartë|mesatar|i ulët","module":"..."}], 5 deri 8 propozime, pa tekst tjetër.',
+    reports: 'Shkruaj në shqip tekstet për përshkrimin teknik. Kthe VETËM JSON: {"arkitektonik":"paragrafë të ndarë me \\n","konstruksioni":"paragrafë të ndarë me \\n"}. Përshkruaj vetëm atë që del nga të dhënat; mos shpik materiale, dimensione ose sisteme.',
+    plans: 'Interpreto pamjen aktive të Archicad-it (plan, prerje ose fasadë): çfarë tregon, hapësirat dhe qarkullimi, problemet e dukshme (dimensione, qasje, ndriçim) dhe çfarë duhet kontrolluar. Mos supozo atë që nuk duket.'
+  };
+  Object.assign(BIND, {
+    qaqc: function () {
+      document.querySelectorAll('[data-qk]').forEach(function (b) { b.onclick = function () { S.qaKind = b.getAttribute('data-qk'); open('qaqc'); }; });
+      const show = function (r) {
+        if (!r || !r.ok) return;
+        const is = r.issues || [];
+        $('qaOut').innerHTML = filesHtml(r) + '<div class="card"><div class="kv"><b>Gabime</b><span>' + is.filter(function (i) { return i.severity === 'error'; }).length + '</span><b>Paralajmërime</b><span>' + is.filter(function (i) { return i.severity === 'warning'; }).length + '</span><b>Info</b><span>' + is.filter(function (i) { return i.severity === 'info'; }).length + '</span></div>' +
+          (is.length ? '<table class="t"><tr><th>ID</th><th></th><th>Elementi</th><th>Përshkrimi</th><th>Korrigjimi</th></tr>' + is.map(function (i) {
+            return '<tr><td>' + esc(i.id) + '</td><td><span class="badge ' + SEV[i.severity][1] + '">' + SEV[i.severity][0] + '</span></td><td data-raw>' + esc(i.element) + '<br><span class="note">' + esc(i.location) + '</span></td><td>' + i.message + '</td><td>' + esc(i.fix) + '</td></tr>';
+          }).join('') + '</table>' : '<p class="note">Nuk u gjetën gabime.</p>') + '</div>';
+      };
+      const req = function (exp) { return { category: S.qaKind || '', selectionOnly: $('qaSel').checked, export: exp }; };
+      $('qaRun').onclick = function () { run('qaqc', req(false), 'Kontrolli QA/QC u krye').then(show); };
+      $('qaDoc').onclick = function () { run('qaqc', req(true), 'Raporti i gabimeve u gjenerua').then(show); };
+    },
+    exportdocs: function () {
+      document.querySelectorAll('[data-ex]').forEach(function (b) { b.onclick = function () {
+        const f = b.getAttribute('data-ex');
+        run('exportDocs', { format: f }, f === 'pdf' ? 'Dokumentet u eksportuan në PDF' : 'Dokumentet u eksportuan në DOCX').then(function (r) { if (r && r.ok) $('exOut').innerHTML = filesHtml(r) + ((r.errors || []).length ? '<p class="note">' + r.errors.map(esc).join('<br>') + '</p>' : ''); });
+      }; });
+      $('exSave').onclick = function () {
+        const f = []; document.querySelectorAll('[data-ef]').forEach(function (c) { if (c.checked) f.push(c.getAttribute('data-ef')); });
+        run('exportSettings', { formats: f }, 'Eksporti automatik u ruajt').then(function (r) { if (r && r.ok) S.office = Object.assign({}, S.office, { eksporti: r.formats }); });
+      };
+    },
+    ai: function () {
+      if ($('aiToCfg')) $('aiToCfg').onclick = function () { open('aicfg'); };
+      document.querySelectorAll('[data-ak]').forEach(function (b) { b.onclick = function () { S.aiKind = b.getAttribute('data-ak'); open('ai'); }; });
+      const k = S.aiKind || 'analyze';
+      $('aiRun').onclick = function () {
+        const A = S.office.ai || {};
+        const extra = $('aiQ').value.trim();
+        const out = $('aiOut');
+        out.innerHTML = '<div class="card"><p class="note"><span class="spin"></span> Claude po analizon…</p></div>';
+        const ctxP = k === 'plans' ? call('viewImage', {}) : call('aiContext', { selectionOnly: k === 'selection', privacy: A.privacy !== false });
+        ctxP.then(function (c) {
+          if (!c || !c.ok) throw new Error((c && c.error) || 'Të dhënat e modelit nuk u lexuan.');
+          const content = k === 'plans'
+            ? [{ type: 'image', source: { type: 'base64', media_type: 'image/png', data: c.png } }, { type: 'text', text: AITASK.plans + (extra ? '\n\nUdhëzim shtesë: ' + extra : '') }]
+            : [{ type: 'text', text: AITASK[k] + (extra ? '\n\nUdhëzim shtesë: ' + extra : '') + '\n\nTë dhënat e ARBS (JSON):\n' + JSON.stringify(c.context) }];
+          return claude(aiSystem(), content, k === 'reports' ? 3000 : 2000);
+        }).then(function (text) {
+          if (k === 'suggest' || k === 'reports') {
+            let data = null;
+            try { data = JSON.parse(text.slice(text.indexOf(k === 'suggest' ? '[' : '{'), text.lastIndexOf(k === 'suggest' ? ']' : '}') + 1)); } catch (e) { data = null; }
+            if (!data) { out.innerHTML = '<div class="card">' + md(text) + '</div>'; return; }
+            if (k === 'suggest') {
+              S.aiProps = data;
+              const saved = S.project.ai_propozimet || [];
+              out.innerHTML = '<div class="card"><h3>Propozimet</h3>' + data.map(function (p, i) {
+                return '<div class="aip"><b>' + esc(p.title) + '</b> <span class="badge">' + esc(p.impact || '') + '</span><p>' + esc(p.why || '') + '</p><p class="note">' + esc(p.module || '') + '</p><div class="btns"><button class="b s" data-pa="' + i + '">Prano</button><button class="b s" data-pr="' + i + '">Refuzo</button></div></div>';
+              }).join('') + '<p class="note">Të pranuarat ruhen në projekt: ' + saved.length + '.</p></div>';
+              out.onclick = function (e) {
+                const a = e.target.closest('[data-pa],[data-pr]'); if (!a) return;
+                const accept = a.hasAttribute('data-pa'), p = S.aiProps[Number(a.getAttribute(accept ? 'data-pa' : 'data-pr'))];
+                a.closest('.aip').style.opacity = 0.5;
+                if (!accept) return;
+                const list = (S.project.ai_propozimet || []).concat([{ title: p.title, why: p.why, impact: p.impact, module: p.module, date: new Date().toISOString().slice(0, 10) }]);
+                const pr = Object.assign({}, S.project, { ai_propozimet: list });
+                run('saveProject', { project: pr, reason: 'Propozim i pranuar (AI)', pushProjectInfo: false }, 'Propozimi u ruajt').then(function (r) { if (r && r.ok) S.project = pr; });
+              };
+            } else {
+              out.innerHTML = '<div class="card"><h3>Përshkrimi arkitektonik</h3><p data-raw style="white-space:pre-wrap">' + esc(data.arkitektonik || '') + '</p><div class="btns"><button class="b s" id="aiUseA">Fut në përshkrimin arkitektonik</button></div></div>' +
+                '<div class="card"><h3>Përshkrimi i konstruksionit</h3><p data-raw style="white-space:pre-wrap">' + esc(data.konstruksioni || '') + '</p><div class="btns"><button class="b s" id="aiUseS">Fut në përshkrimin e konstruksionit</button></div></div>';
+              const use = function (field, text) {
+                confirmDialog('Fut tekstin në përshkrimin teknik?', '<p>Teksti i propozuar zëvendëson tekstin aktual të seksionit. Mund ta ndryshoni më pas te «Përshkrimi teknik».</p>', 'Fut tekstin').then(function (ok) {
+                  if (!ok) return;
+                  const pr = Object.assign({}, S.project); pr[field] = text;
+                  run('saveProject', { project: pr, reason: 'Tekst nga asistenti AI', pushProjectInfo: false }, 'Teksti u fut në përshkrim').then(function (r) { if (r && r.ok) S.project = pr; });
+                });
+              };
+              $('aiUseA').onclick = function () { use('pershkrimi_arkitektonik', data.arkitektonik || ''); };
+              $('aiUseS').onclick = function () { use('pershkrimi_konstruksionit', data.konstruksioni || ''); };
+            }
+            return;
+          }
+          out.innerHTML = '<div class="card" data-raw>' + md(text) + '</div>';
+        }).catch(function (e) { out.innerHTML = '<div class="card"><p class="note" style="color:var(--err)">' + esc(e.message || String(e)) + '</p><p class="note">Kontrolloni çelësin dhe lidhjen me internetin (Konfigurimi i AI).</p></div>'; });
+      };
+    },
+    aicfg: function () {
+      const save = function (ai) {
+        const o = Object.assign({}, S.office, { ai: ai });
+        return call('saveOffice', { office: o }).then(function (r) { if (r && r.ok) S.office = o; return r; });
+      };
+      const cur = function () { const A = Object.assign({}, S.office.ai || {}); const k = $('aiKey').value.trim(); if (k) A.key = k; A.model = $('aiModel').value; A.privacy = $('aiPriv').checked; return A; };
+      $('aiSave').onclick = function () { save(cur()).then(function (r) { status(r && r.ok ? 'Konfigurimi i AI u ruajt' : 'Konfigurimi nuk u ruajt.', r && r.ok ? 'ok' : 'err'); open('aicfg'); }); };
+      $('aiTest').onclick = function () {
+        const A = cur(); const prev = S.office.ai; S.office.ai = A;
+        $('aiCfgOut').innerHTML = '<p class="note"><span class="spin"></span></p>';
+        claude('Përgjigju vetëm me fjalën OK.', 'Test', 10).then(function (t) { $('aiCfgOut').innerHTML = '<p class="badge">Lidhja funksionon: ' + esc(t.slice(0, 20)) + '</p>'; })
+          .catch(function (e) { $('aiCfgOut').innerHTML = '<p class="note" style="color:var(--err)">' + esc(e.message) + '</p>'; })
+          .then(function () { S.office.ai = prev; });
+      };
+      if ($('aiDel')) $('aiDel').onclick = function () { const A = Object.assign({}, S.office.ai || {}); delete A.key; save(A).then(function () { open('aicfg'); }); };
+    }
+  });
+  Object.assign(ACTION, {
+    'qaqc/bim': function () { S.qaKind = 'bim'; open('qaqc'); click('qaRun'); },
+    'qaqc/geometry': function () { S.qaKind = 'geometry'; open('qaqc'); click('qaRun'); },
+    'qaqc/materials': function () { S.qaKind = 'materials'; open('qaqc'); click('qaRun'); },
+    'qaqc/docs': function () { S.qaKind = 'docs'; open('qaqc'); click('qaRun'); },
+    'qaqc/report': function () { S.qaKind = ''; open('qaqc'); click('qaDoc'); },
+    'ai/analyze': function () { S.aiKind = 'analyze'; open('ai'); },
+    'ai/plans': function () { S.aiKind = 'plans'; open('ai'); },
+    'ai/selection': function () { S.aiKind = 'selection'; open('ai'); },
+    'ai/errors': function () { S.aiKind = 'errors'; open('ai'); },
+    'ai/suggest': function () { S.aiKind = 'suggest'; open('ai'); },
+    'ai/reports': function () { S.aiKind = 'reports'; open('ai'); },
+    'exportdocs/pdf': function () { click_ex('pdf'); },
+    'exportdocs/docx': function () { click_ex('docx'); }
+  });
+  function click_ex (f) { const b = document.querySelector('[data-ex="' + f + '"]'); if (b) b.click(); }
 
   function doPending () {
     if (!S.ready) return Promise.resolve(false);

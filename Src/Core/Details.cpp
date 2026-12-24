@@ -260,7 +260,7 @@ std::vector<ReportOutput> Details::Library (const Catalog& cat, const Json::Valu
 		b << "<div class=\"detail\">" << Svg (cat, d, model) << "</div>";
 		if (!psiName.empty ()) b << "<p class=\"note\">Ura termike: " << Html::Esc (psiName) << ", \xCF\x88 = " << Html::Num (psi, 2) << " W/mK.</p>";
 	}
-	const std::string base = Html::Slug (project.GetString ("nr", "ARBS")) + "_" + Html::Slug (project.GetString ("faza_kodi", "PZ")) + "_A30_Detajet" + (group.empty () ? std::string () : "-" + group);
+	const std::string base = Html::Slug (project.GetString ("nr", "ARBS")) + "_" + Html::Slug (project.GetString ("faza_kodi", "PZ")) + "_A40_Detajet" + (group.empty () ? std::string () : "-" + group);
 	return { { base + ".html", Reports::Document ("BIBLIOTEKA E DETAJEVE", b.str (), project, office, false), "text/html" } };
 }
 

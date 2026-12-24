@@ -349,6 +349,7 @@ Json::Value ModelReader::Read (bool selectionOnly)
 	std::map<std::string, std::map<int, std::pair<double, double>>> slabByStory;	// pjesa -> kati -> (v, a)
 	const API_ElemTypeID structTypes[] = { API_WallID, API_SlabID, API_RoofID, API_ColumnID, API_BeamID };
 	long long structCount = 0;
+	Json::Value wallsJson = Json::Value::MakeArray ();
 	for (API_ElemTypeID t : structTypes) {
 		for (const API_Guid& g : Elements (t, false, selection)) {
 			API_Element el {};
@@ -366,6 +367,16 @@ Json::Value ModelReader::Read (bool selectionOnly)
 			curPart = block + (el.header.floorInd < 0 ? "|1" : "|0");
 			if (t == API_WallID) {
 				const double area = std::max (q.wall.surface1, q.wall.surface2);
+				{
+					Json::Value wj = Json::Value::MakeObject ();
+					wj.Set ("id", ElementId (g));
+					wj.Set ("story", static_cast<int> (el.header.floorInd));
+					wj.Set ("x1", el.wall.begC.x); wj.Set ("y1", el.wall.begC.y);
+					wj.Set ("x2", el.wall.endC.x); wj.Set ("y2", el.wall.endC.y);
+					wj.Set ("t", el.wall.thickness);
+					wj.Set ("h", el.wall.height);
+					wallsJson.Push (wj);
+				}
 				const bool parapet = isParapet (ElementId (g));
 				if (el.wall.modelElemStructureType == API_CompositeStructure) addComposite (el.wall.composite, area, "wall");
 				else if (el.wall.modelElemStructureType == API_BasicStructure) {
@@ -436,6 +447,7 @@ Json::Value ModelReader::Read (bool selectionOnly)
 		stairsJson.Push (st);
 	}
 	model.Set ("stairs", stairsJson);
+	model.Set ("walls", wallsJson);
 	// pllakat bazike b/a: kati me i ulet = pllake ne toke, kati me i larte = pllake kulmi, tjerat = meskat
 	{
 		int lowest = 1000, highest = -1000;
