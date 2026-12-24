@@ -22,6 +22,7 @@
 #include "Core/Structure.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <cctype>
 #include <ctime>
 #include <exception>
@@ -759,6 +760,8 @@ Json::Value CmdOpen (const Json::Value& req)
 }
 
 #include "AC/CommandsV07.inc"
+#include "AC/CommandsV08.inc"
+#include "AC/CommandsV09.inc"
 
 }	// namespace
 
@@ -804,6 +807,13 @@ std::string Commands::Handle (const std::string& request)
 		{ "deleteOfficeComposite", CmdDeleteOfficeComposite },
 		{ "insulation", CmdInsulation },
 		{ "physicsExtras", CmdPhysicsExtras },
+		{ "graphicStandard", CmdGraphicStandard },
+		{ "favorites", CmdFavorites },
+		{ "materialsSchedule", CmdMaterialsSchedule },
+		{ "finishes", CmdFinishes },
+		{ "progress", CmdProgress },
+		{ "standards", CmdStandards },
+		{ "compliance", CmdCompliance },
 		{ "restoreRevision", CmdRestoreRevision },
 		{ "license", CmdLicense },
 		{ "activateLicense", CmdActivateLicense },

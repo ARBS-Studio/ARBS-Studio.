@@ -1551,6 +1551,180 @@
     'physics/bridges': function () { loadPhysicsExtras(); setTimeout(function () { scrollToCard($('tbCard')); }, 400); },
     'physics/mould': function () { loadPhysicsExtras(); setTimeout(function () { scrollToCard($('mouldCard')); }, 400); }
   });
+  // ================================================================ modulet v0.8
+  // Standardi grafik (02.3), Favorites (02.4), seksionet e pershkrimit (04.3/04.4), specifikimi i materialeve (04.5),
+  // skema e materialeve dhe e finimeve (07.4/07.5), progresi (08.4), ligjet dhe standardet (13).
+  Object.assign(RENDER, {
+    graphics: function () {
+      return '<h2>Standardet grafike</h2><p class="sub">Trashësitë e lapsave 1–8 të tabelës aktive sipas ISO 128. Ngjyrat nuk ndryshohen; zbatohet pas konfirmimit dhe zhbëhet me Undo.</p><div class="card" id="gsBox"><p class="note"><span class="spin"></span> Duke lexuar lapsat…</p></div>';
+    },
+    favorites: function () {
+      return '<h2>Favorites me kompozitat ARBS</h2><p class="sub">Krijon Favorites për muret, pllakat dhe kulmet me kompozitat ARBS që ekzistojnë në projekt, në dosjen «ARBS Studio».</p><div class="card" id="favBox"><p class="note"><span class="spin"></span> Duke lexuar kompozitat…</p></div>';
+    },
+    standards: function () {
+      const k = S.stdKind || 'kosovo';
+      const kinds = [['kosovo', 'Rregulloret e Kosovës'], ['en', 'Standardet EN'], ['sken', 'Standardet SK EN'], ['eurocode', 'Eurokodet']];
+      let h = '<h2>Ligjet dhe standardet</h2><p class="sub">Aktet dhe standardet që ARBS Studio i referon ose i përdor në llogaritje, me vendin ku përdoren.</p>';
+      h += '<div class="card"><div class="tabs">' + kinds.map(function (x) { return '<button class="b s' + (x[0] === k ? ' on' : '') + '" data-sk="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div><div id="stdList"><p class="note"><span class="spin"></span></p></div>';
+      h += '<div class="btns"><button class="b s" id="stdDoc">Eksporto listën (HTML)</button></div></div>';
+      h += '<div class="card"><h3>Raporti i përputhshmërisë</h3><p class="note">Vetëm kontrollet që ARBS i llogarit nga modeli (U, kondensimi, myku, dimensionet, shkallët, rampat, qasshmëria), me vlerën dhe burimin e kriterit. Asnjë pretendim pa dëshmi.</p><div class="btns"><button class="b" id="stdComp">Gjenero raportin e përputhshmërisë</button></div><div id="compOut"></div></div>';
+      return h;
+    }
+  });
+  Object.assign(BIND, {
+    graphics: function () {
+      const show = function (r) {
+        if (!r || !r.ok) return;
+        $('gsBox').innerHTML = '<h3 data-raw>' + esc(r.name) + '</h3><table class="t"><tr><th>Lapsi</th><th>Përdorimi</th><th class="r">Tani (mm)</th><th class="r">ARBS (mm)</th></tr>' + r.pens.map(function (p) {
+          return '<tr><td>' + p.index + '</td><td>' + esc(p.use) + '</td><td class="r">' + (p.now < 0 ? '–' : num(p.now, 2)) + '</td><td class="r">' + (p.change ? '<b>' + num(p.new, 2) + '</b>' : num(p.new, 2)) + '</td></tr>';
+        }).join('') + '</table><div class="btns"><button class="b" id="gsApply"' + (r.changes ? '' : ' disabled') + '>Zbato standardin grafik</button></div>';
+        if ($('gsApply')) $('gsApply').onclick = function () {
+          confirmDialog('Zbato standardin grafik?', '<p>Në tabelën aktive të lapsave ndryshojnë trashësitë e <b>' + r.changes + '</b> lapsave.</p><p class="note">Ndryshimet mund të zhbëhen me Undo të Archicad-it.</p>', 'Zbato').then(function (ok) {
+            if (ok) run('graphicStandard', { confirmed: true }, 'Standardi grafik u zbatua').then(show);
+          });
+        };
+      };
+      call('graphicStandard', {}).then(show);
+    },
+    favorites: function () {
+      call('favorites', {}).then(function (r) {
+        const list = (r && r.composites) || [];
+        $('favBox').innerHTML = list.length ? '<p>Kompozita ARBS në projekt: <b>' + list.length + '</b></p><ul>' + list.map(function (c) { return '<li data-raw>' + esc(c.name) + '</li>'; }).join('') + '</ul><div class="btns"><button class="b" id="favMake">Krijo Favorites</button></div><div id="favOut"></div>'
+          : '<p class="note">Në projekt nuk ka kompozita ARBS. Krijojini te «Kompozitat», pastaj kthehuni këtu.</p>';
+        if ($('favMake')) $('favMake').onclick = function () {
+          confirmDialog('Krijo Favorites?', '<p>Krijohen <b>' + list.length + '</b> Favorites në dosjen «ARBS Studio». Favorites ekzistuese nuk mbishkruhen.</p>', 'Krijo').then(function (ok) {
+            if (ok) run('favorites', { confirmed: true }, 'Favorites u krijuan').then(function (x) { if (x && x.ok) $('favOut').innerHTML = '<p class="note">Të krijuara: <b>' + x.created + '</b>' + (x.errors.length ? '<br>' + x.errors.map(esc).join('<br>') : '') + '</p>'; });
+          });
+        };
+      });
+    },
+    standards: function () {
+      document.querySelectorAll('[data-sk]').forEach(function (b) { b.onclick = function () { S.stdKind = b.getAttribute('data-sk'); open('standards'); }; });
+      const k = S.stdKind || 'kosovo';
+      const kinds = k === 'kosovo' ? ['law', 'ai', 'regulation'] : [k];
+      call('standards', { export: false }).then(function (r) {
+        if (!r || !r.ok) return;
+        $('stdList').innerHTML = '<table class="t"><tr><th>Akti / standardi</th><th>Titulli</th><th>Përdorimi në ARBS</th></tr>' + r.items.filter(function (x) { return kinds.indexOf(x.kind) >= 0; }).map(function (x) {
+          return '<tr><td data-raw><b>' + esc(x.code) + '</b></td><td data-raw>' + esc(x.title) + '</td><td>' + esc(x.use) + '</td></tr>';
+        }).join('') + '</table><p class="note" data-raw>' + esc(r.verify) + '</p>';
+      });
+      $('stdDoc').onclick = function () { run('standards', { kind: k === 'kosovo' ? 'kosovo' : k }, 'Lista e standardeve u gjenerua'); };
+      $('stdComp').onclick = function () { run('compliance', {}, 'Raporti i përputhshmërisë u gjenerua').then(function (r) { if (r && r.ok) $('compOut').innerHTML = filesHtml(r); }); };
+    }
+  });
+
+  // pershkrimi teknik: seksionet e redaktueshme dhe specifikimi i materialeve
+  (function () {
+    const r0 = RENDER.techdesc, b0 = BIND.techdesc;
+    RENDER.techdesc = function () {
+      const p = S.project || {};
+      let h = r0();
+      h += '<div class="card" id="tdArch"><h3>Përshkrimi arkitektonik</h3><p class="note">Teksti zëvendëson paragrafët e shabllonit në kapitullin 4 (tabela e sipërfaqeve mbetet). Një paragraf për rresht; bosh = teksti i shabllonit.</p><textarea id="tdArchT" rows="6">' + esc(p.pershkrimi_arkitektonik || '') + '</textarea></div>';
+      h += '<div class="card" id="tdStruct"><h3>Përshkrimi i konstruksionit</h3><p class="note">Teksti zëvendëson paragrafët e shabllonit në kapitullin 5.</p><textarea id="tdStructT" rows="6">' + esc(p.pershkrimi_konstruksionit || '') + '</textarea><div class="btns"><button class="b s" id="tdSave">Ruaj seksionet</button></div></div>';
+      h += '<div class="card" id="tdSpec"><h3>Specifikimi i materialeve</h3><p class="note">Materialet e kompozitave ARBS të modelit me λ, ρ, μ dhe standardin e produktit. Prodhuesin e shkruan zyra (ARBS nuk propozon prodhues).</p><div class="btns"><button class="b s" id="tdSpecMk">Gjenero specifikimin</button></div><div id="tdSpecOut"></div></div>';
+      return h;
+    };
+    BIND.techdesc = function () {
+      b0();
+      $('tdSave').onclick = function () {
+        const p = Object.assign({}, S.project, { pershkrimi_arkitektonik: $('tdArchT').value.trim(), pershkrimi_konstruksionit: $('tdStructT').value.trim() });
+        run('saveProject', { project: p, reason: 'Seksionet e përshkrimit', pushProjectInfo: false }, 'Seksionet e përshkrimit u ruajtën').then(function (r) { if (r && r.ok) S.project = p; });
+      };
+      $('tdSpecMk').onclick = function () {
+        run('materialsSchedule', { kind: 'spec' }, 'Specifikimi i materialeve u gjenerua').then(function (r) {
+          if (!r || !r.ok) return;
+          const mk = S.office.prodhuesit || {};
+          $('tdSpecOut').innerHTML = filesHtml(r) + ((r.rows || []).filter(function (x) { return !x.basic; }).length ? '<table class="t"><tr><th>Materiali</th><th>Prodhuesi / produkti</th></tr>' + r.rows.filter(function (x) { return !x.basic; }).map(function (x) {
+            return '<tr><td data-raw>' + esc(x.name) + '</td><td><input type="text" data-mk="' + esc(x.id) + '" value="' + esc(mk[x.id] || '') + '"></td></tr>';
+          }).join('') + '</table><div class="btns"><button class="b s" id="tdMkSave">Ruaj prodhuesit</button></div>' : '');
+          if ($('tdMkSave')) $('tdMkSave').onclick = function () {
+            const m = Object.assign({}, S.office.prodhuesit || {}); document.querySelectorAll('[data-mk]').forEach(function (i) { if (i.value.trim()) m[i.getAttribute('data-mk')] = i.value.trim(); else delete m[i.getAttribute('data-mk')]; });
+            const o = Object.assign({}, S.office, { prodhuesit: m });
+            run('saveOffice', { office: o }, 'Prodhuesit u ruajtën').then(function (x) { if (x && x.ok) S.office = o; });
+          };
+        });
+      };
+    };
+  })();
+
+  // skemat: materialet dhe finimet
+  (function () {
+    const r0 = RENDER.schedules, b0 = BIND.schedules;
+    RENDER.schedules = function () {
+      let h = r0();
+      h += '<div class="card" id="schMat"><h3>Skema e materialeve</h3><p class="note">Materialet e modelit me sipërfaqet, vëllimet dhe masat (kompozitat ARBS × trashësia e shtresave, plus elementet bazike).</p><div class="btns"><button class="b s" id="schMatMk">Gjenero skemën e materialeve</button></div><div id="schMatOut"></div></div>';
+      h += '<div class="card" id="schFin"><h3>Skema e finimeve</h3><p class="note">Dyshemetë, muret dhe tavanet sipas hapësirave të modelit; finimi caktohet sipas emrit të hapësirës dhe mund të ndryshohet këtu.</p><div class="btns"><button class="b s" id="schFinEd">Redakto finimet</button><button class="b s" id="schFinMk">Gjenero skemën e finimeve</button></div><div id="schFinOut"></div></div>';
+      return h;
+    };
+    BIND.schedules = function () {
+      b0();
+      $('schMatMk').onclick = function () { run('materialsSchedule', { kind: 'schedule' }, 'Skema e materialeve u gjenerua').then(function (r) { if (r && r.ok) $('schMatOut').innerHTML = filesHtml(r); }); };
+      $('schFinMk').onclick = function () { run('materialsSchedule', { kind: 'finishes' }, 'Skema e finimeve u gjenerua').then(function (r) { if (r && r.ok) $('schFinOut').innerHTML = filesHtml(r); }); };
+      $('schFinEd').onclick = function () {
+        run('finishes', {}, 'Hapësirat u lexuan').then(function (r) {
+          if (!r || !r.ok) return;
+          $('schFinOut').innerHTML = (r.zones || []).length ? '<table class="t"><tr><th>Hapësira</th><th>Dyshemeja</th><th>Muret</th><th>Tavani</th></tr>' + r.zones.map(function (z, i) {
+            const f = z.finish || {};
+            return '<tr><td data-raw><b>' + esc(z.name) + '</b>' + (z.custom ? ' •' : '') + '</td>' + ['floor', 'wall', 'ceiling'].map(function (k) { return '<td><input type="text" data-fz="' + i + '" data-fk="' + k + '" value="' + esc(f[k] || '') + '"></td>'; }).join('') + '</tr>';
+          }).join('') + '</table><div class="btns"><button class="b s" id="schFinSave">Ruaj finimet</button></div>' : '<p class="note">Në model nuk ka zona (hapësira).</p>';
+          if ($('schFinSave')) $('schFinSave').onclick = function () {
+            const fin = Object.assign({}, S.project.finimet || {});
+            r.zones.forEach(function (z, i) {
+              const o = {}; document.querySelectorAll('[data-fz="' + i + '"]').forEach(function (inp) { o[inp.getAttribute('data-fk')] = inp.value.trim(); });
+              const d = z.finish || {};
+              if (o.floor !== d.floor || o.wall !== d.wall || o.ceiling !== d.ceiling || z.custom) fin[z.name] = o;
+            });
+            const p = Object.assign({}, S.project, { finimet: fin });
+            run('saveProject', { project: p, reason: 'Finimet', pushProjectInfo: false }, 'Finimet u ruajtën').then(function (x) { if (x && x.ok) S.project = p; });
+          };
+        });
+      };
+    };
+  })();
+
+  // plani dinamik: ndjekja e progresit
+  (function () {
+    const r0 = RENDER.plan, b0 = BIND.plan;
+    RENDER.plan = function () {
+      return r0() + '<div class="card" id="prgCard"><h3>Ndjekja e progresit</h3><p class="note">Planifikuar kundrejt realizuar për planin e ruajtur: shënoni përqindjen e realizuar dhe datat reale; vonesat llogariten në ditë pune.</p><div class="row"><label class="f"><span>Data e gjendjes</span><input type="date" id="prgDate"></label></div><div class="btns"><button class="b s" id="prgLoad">Hap progresin</button></div><div id="prgOut"></div></div>';
+    };
+    BIND.plan = function () {
+      b0();
+      const read = function () {
+        const P = {};
+        document.querySelectorAll('[data-pp]').forEach(function (i) { const id = i.getAttribute('data-pp'); P[id] = P[id] || {}; if (i.value !== '') P[id].pct = Number(i.value); });
+        document.querySelectorAll('[data-ps]').forEach(function (i) { const id = i.getAttribute('data-ps'); if (i.value) { P[id] = P[id] || {}; P[id].start = i.value; } });
+        document.querySelectorAll('[data-pf]').forEach(function (i) { const id = i.getAttribute('data-pf'); if (i.value) { P[id] = P[id] || {}; P[id].finish = i.value; } });
+        return P;
+      };
+      const show = function (r) {
+        if (!r || !r.ok) return;
+        const s = r.summary;
+        if (!$('prgDate').value) $('prgDate').value = s.status;
+        $('prgOut').innerHTML = '<div class="kv"><b>Planifikuar</b><span>' + num(s.planned, 1) + ' %</span><b>Realizuar</b><span>' + num(s.actual, 1) + ' %</span><b>Me vonesë</b><span>' + s.late + '</span></div>' + filesHtml(r) +
+          '<table class="t"><tr><th>WBS</th><th>Pozicioni</th><th class="r">Plan. %</th><th class="r">Real. %</th><th>Fillimi real</th><th>Mbarimi real</th><th class="r">Vonesa</th></tr>' + s.rows.map(function (x) {
+            return '<tr' + (x.critical ? ' class="crit"' : '') + '><td>' + esc(x.wbs) + '</td><td>' + esc(x.name) + '</td><td class="r">' + num(x.planned, 0) + '</td><td class="r"><input type="number" min="0" max="100" step="5" data-pp="' + esc(x.id) + '" value="' + esc(x.actual || '') + '" style="width:52px"></td><td><input type="date" data-ps="' + esc(x.id) + '" value="' + esc(x.actualStart || '') + '"></td><td><input type="date" data-pf="' + esc(x.id) + '" value="' + esc(x.actualFinish || '') + '"></td><td class="r">' + (x.delay > 0 ? '<span class="badge w">' + x.delay + '</span>' : '–') + '</td></tr>';
+          }).join('') + '</table><div class="btns"><button class="b s" id="prgSave">Ruaj progresin</button><button class="b s" id="prgExp">Eksporto raportin</button></div>';
+        $('prgSave').onclick = function () { run('progress', { progress: read(), status: $('prgDate').value, save: true }, 'Progresi u ruajt').then(show); };
+        $('prgExp').onclick = function () { run('progress', { progress: read(), status: $('prgDate').value, save: true, export: true }, 'Raporti i progresit u gjenerua').then(show); };
+      };
+      $('prgLoad').onclick = function () { run('progress', { status: $('prgDate').value }, 'Progresi u lexua').then(show); };
+    };
+  })();
+
+  Object.assign(ACTION, {
+    'techdesc/arch': function () { scrollToCard($('tdArch')); $('tdArchT').focus(); },
+    'techdesc/struct': function () { scrollToCard($('tdStruct')); $('tdStructT').focus(); },
+    'techdesc/spec': function () { scrollToCard($('tdSpec')); click('tdSpecMk'); },
+    'schedules/materials': function () { scrollToCard($('schMat')); click('schMatMk'); },
+    'schedules/finishes': function () { scrollToCard($('schFin')); click('schFinEd'); },
+    'plan/progress': function () { scrollToCard($('prgCard')); click('prgLoad'); },
+    'standards/kosovo': function () { S.stdKind = 'kosovo'; open('standards'); },
+    'standards/en': function () { S.stdKind = 'en'; open('standards'); },
+    'standards/sken': function () { S.stdKind = 'sken'; open('standards'); },
+    'standards/eurocode': function () { S.stdKind = 'eurocode'; open('standards'); },
+    'standards/compliance': function () { scrollToCard($('stdComp')); click('stdComp'); }
+  });
 
   function doPending () {
     if (!S.ready) return Promise.resolve(false);

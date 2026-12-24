@@ -348,8 +348,17 @@ ReportOutput Reports::TechnicalDescription (const Catalog& cat, const Json::Valu
 
 	for (const Json::Value& sec : td["sections"].AsArray ()) {
 		b << "<h2>" << Html::Esc (sec.GetString ("id")) << ". " << Html::Esc (sec.GetString ("title")) << "</h2>";
+		// seksionet e redaktueshme (04.3 pershkrimi arkitektonik, 04.4 pershkrimi i konstruksionit)
+		const std::string customKey = sec.GetString ("id") == "4" ? "pershkrimi_arkitektonik" : (sec.GetString ("id") == "5" ? "pershkrimi_konstruksionit" : "");
+		const std::string custom = customKey.empty () ? std::string () : project.GetString (customKey);
+		if (!custom.empty ()) {
+			std::istringstream in (custom);
+			std::string para;
+			while (std::getline (in, para)) if (!para.empty () && para != "\r") b << "<p>" << Html::Esc (para) << "</p>";
+		}
 		for (const Json::Value& line : sec["body"].AsArray ()) {
 			const std::string t = line.AsString ();
+			if (!custom.empty () && t.rfind ("[[", 0) != 0) continue;	// teksti i shabllonit zevendesohet, tabelat mbeten
 			// kapitulli i hapjeve vetem kur modeli ka dyer/dritare
 			if (sec.GetString ("id") == "7" && model["openings"].Size () == 0 && t != "[[TABELA_HAPJEVE]]") continue;
 			if (t == "[[LEGJISLACIONI]]") {

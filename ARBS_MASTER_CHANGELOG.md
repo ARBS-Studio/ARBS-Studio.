@@ -11,12 +11,26 @@ Një ndryshim bëhet **Completed** vetëm pasi ARBS Studio e konfirmon në Archi
 
 | Versioni | Data | Fazat | Statusi |
 | --- | --- | --- | --- |
+| v0.8.0 | 2026-12-24 | 08–10 | Awaiting Approval |
 | v0.7.0 | 2026-12-24 | 05–07 | Awaiting Approval |
 | v0.6.1 | 2026-12-24 | 04 (anglishtja amerikane) | Awaiting Approval |
 | v0.6.0 | 2026-12-24 | 04 | de-DE: Approved; en-GB → en-US në v0.6.1 |
 | v0.5.1 | 2026-12-24 | 01–03 (rregullim) | Awaiting Approval |
 | v0.5.0 | 2026-12-24 | 01–03 | Awaiting Approval |
 | v0.4.3 | 2026-12-05 | – (baseline) | Completed |
+
+## v0.8.0 – Fazat 08–10: standardet, përshkrimi, skemat, plani
+
+| ID | Moduli | Përshkrimi | Skedarët | Para → pas | Testet | Statusi |
+| --- | --- | --- | --- | --- | --- | --- |
+| CHG-0801 | Template (02.3) | Standardi grafik: trashësitë e lapsave 1–8 sipas ISO 128 në tabelën aktive, preview tani/ARBS, zbatim pas konfirmimit (Undo); Teamwork: Pen Tables | `Data/graphic_standard.json`, `Src/AC/CommandsV08.inc`, paleta | – → 0.8.0 | CI | Awaiting Approval |
+| CHG-0802 | Template (02.4) | Favorites për muret, pllakat dhe kulmet me kompozitat ARBS që ekzistojnë në projekt (dosja «ARBS Studio»), pa mbishkrim | `Src/AC/CommandsV08.inc`, paleta | – → 0.8.0 | CI | Awaiting Approval |
+| CHG-0803 | Përshkrimi (04.3, 04.4) | Seksionet e redaktueshme: përshkrimi arkitektonik (kap. 4) dhe i konstruksionit (kap. 5) zëvendësojnë tekstin e shabllonit, tabelat mbeten | `Src/Core/Reports.cpp`, paleta | – → 0.8.0 | `TestV08` | Awaiting Approval |
+| CHG-0804 | Përshkrimi (04.5) | Specifikimi i materialeve të modelit me λ, ρ, μ, standardin e produktit dhe prodhuesin që e shkruan zyra | `Src/Core/ReportsV08.cpp`, paleta | – → 0.8.0 | `TestV08` | Awaiting Approval |
+| CHG-0805 | Skemat (07.4, 07.5) | Skema e materialeve (m², m³, t nga kompozitat dhe elementet bazike) dhe skema e finimeve sipas hapësirave (rregulla të zyrës sipas emrit, të redaktueshme; muret nga sipërfaqja e zonës) | `Data/finishes.json`, `Src/Core/ReportsV08.cpp`, `Src/AC/ModelReader.cpp` (perimetri, muret, lartësia e zonës) | – → 0.8.0 | `TestV08` | Awaiting Approval |
+| CHG-0806 | Plani (08.4) | Ndjekja e progresit: % e realizuar, datat reale, planifikuar kundrejt realizuar (peshuar me kohëzgjatjen), vonesat në ditë pune, raporti me shiritat e progresit | `Src/Core/ReportsV08.cpp`, `Src/AC/CommandsV08.inc`, paleta | – → 0.8.0 | `TestV08` | Awaiting Approval |
+| CHG-0807 | Ligjet dhe standardet (13.1–13.5) | Lista e akteve dhe standardeve që ARBS i referon, me përdorimin; statusi ligjor verifikohet nga projektuesi. Raporti i përputhshmërisë vetëm me kontrollet e llogaritura (U, Glaser, myku; v0.9 shton dimensionet) | `Data/standards.json`, `Src/Core/ReportsV08.cpp` | – → 0.8.0 | `TestV08` | Awaiting Approval |
+| CHG-0808 | Gjuhët | 101 tekste të reja | `Data/i18n_*.json` | – | `check_i18n.py` | Awaiting Approval |
 
 ## v0.7.0 – Fazat 05–07: Teamwork, modeli, kompozitat, fizika, izolimi
 

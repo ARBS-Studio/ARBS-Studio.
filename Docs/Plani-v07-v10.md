@@ -19,13 +19,13 @@ Vendimet e marra pa pyetje (mund të ndryshohen në rishikim):
 - [x] 06.1–06.5 Kalkulatori i izolimit dhe krahasimi EPS/XPS/lesh mineral
 
 ## v0.8 – fazat 08–10
-- [ ] 02.3 Standardet grafike (Pen Set ARBS)
-- [ ] 02.4 Favorites me kompozitat ARBS
-- [ ] 04.3–04.4 Seksionet e redaktueshme të përshkrimit (arkitektonik, konstruksioni)
-- [ ] 04.5 Specifikimi i materialeve
-- [ ] 07.4 Skema e materialeve, 07.5 Skema e finimeve
-- [ ] 08.4 Ndjekja e progresit (planifikuar / realizuar)
-- [ ] 13.1–13.5 Ligjet, standardet dhe raporti i përputhshmërisë (vetëm me dëshmi)
+- [x] 02.3 Standardet grafike (Pen Set ARBS)
+- [x] 02.4 Favorites me kompozitat ARBS
+- [x] 04.3–04.4 Seksionet e redaktueshme të përshkrimit (arkitektonik, konstruksioni)
+- [x] 04.5 Specifikimi i materialeve
+- [x] 07.4 Skema e materialeve, 07.5 Skema e finimeve
+- [x] 08.4 Ndjekja e progresit (planifikuar / realizuar)
+- [x] 13.1–13.5 Ligjet, standardet dhe raporti i përputhshmërisë (vetëm me dëshmi)
 
 ## v0.9 – fazat 11–12
 - [ ] 09.1–09.4 Dimensionet, shkallët, rampat, qasshmëria

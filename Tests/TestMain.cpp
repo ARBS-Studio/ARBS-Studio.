@@ -665,6 +665,15 @@ static void TestV08 (const Catalog& cat)
 	CHECK (Reports::ProgressSummary (ts, prog, Date (2026, 1, 1), cal).GetNumber ("planned") == 0.0);
 	CHECK (Reports::ProgressReport (Json::Value::MakeObject (), Json::Value::MakeObject (), ts, prog, Date (2027, 4, 15), cal).size () == 2);
 
+	// seksionet e redaktueshme te pershkrimit teknik
+	{
+		Json::Value pr = Json::Value::Parse (R"({ "pershkrimi_arkitektonik": "Objekti ka hyrje nga veriu.\nDhomat orientohen nga jugu.", "pershkrimi_konstruksionit": "Skelet b/a me themele shirit." })");
+		const ReportOutput td = Reports::TechnicalDescription (cat, pr, Json::Value::MakeObject (), model);
+		CHECK (td.content.find ("Objekti ka hyrje nga veriu.") != std::string::npos && td.content.find ("Dhomat orientohen nga jugu.") != std::string::npos);
+		CHECK (td.content.find ("Skelet b/a me themele shirit.") != std::string::npos);
+		CHECK (td.content.find ("C25/30") == std::string::npos);	// teksti i shabllonit te kap. 5 zevendesohet
+	}
+
 	// standardet dhe perputhshmeria
 	const auto sl = Reports::StandardsList (cat, Json::Value::MakeObject (), Json::Value::MakeObject (), "");
 	CHECK (sl[0].content.find ("EN ISO 13788") != std::string::npos && sl[0].content.find ("Ligji Nr. 04/L-110") != std::string::npos);
@@ -680,7 +689,7 @@ static void TestMenu (const Catalog& cat)
 	const Json::Value& groups = cat.Menu ()["groups"];
 	CHECK (groups.Size () == 17);
 	static const std::set<std::string> sections = { "profile", "template", "composites", "techdesc", "boq", "physics", "insolation",
-		"schedules", "plan", "license", "history", "settings", "about", "docs", "planned", "projects", "compedit", "insulation" };
+		"schedules", "plan", "license", "history", "settings", "about", "docs", "planned", "projects", "compedit", "insulation", "graphics", "favorites", "standards" };
 	int planned = 0, live = 0;
 	for (size_t g = 0; g < groups.Size (); ++g) {
 		const Json::Value& grp = groups[g];
@@ -701,7 +710,7 @@ static void TestMenu (const Catalog& cat)
 		}
 	}
 	CHECK (groups[static_cast<size_t> (16)].GetBool ("single"));
-	CHECK (live == 49 && planned == 36);		// nderrohet kur nje modul i planifikuar implementohet
+	CHECK (live == 62 && planned == 23);		// nderrohet kur nje modul i planifikuar implementohet
 }
 
 static void TestLicense ()

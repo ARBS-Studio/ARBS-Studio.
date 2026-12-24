@@ -18,8 +18,8 @@
     { "code": "02", "name": "Template-t dhe standardet", "items": [
       { "name": "Template arkitektonike...", "action": "template", "prompt": "Shtresat, kombinimet, View Map dhe Layout Book sipas fazave PK / PI / PKR / PZ" },
       { "name": "Standardet BIM (shtresat dhe emërtimi)...", "action": "template/standards", "prompt": "Shtresat ARBS dhe rregullat e emërtimit të fletëve, pamjeve dhe skedarëve" },
-      { "name": "Standardet grafike", "action": "planned", "since": "0.8", "prompt": "Graphic Overrides dhe Pen Sets" },
-      { "name": "Favorites", "action": "planned", "since": "0.8", "prompt": "Favorites për muret, pllakat dhe kulmet me kompozitat ARBS" },
+      { "name": "Standardet grafike", "action": "graphics", "prompt": "Graphic Overrides dhe Pen Sets" },
+      { "name": "Favorites", "action": "favorites", "prompt": "Favorites për muret, pllakat dhe kulmet me kompozitat ARBS" },
       { "name": "Kombinimet e shtresave...", "action": "template/combinations", "prompt": "12 kombinimet e shtresave sipas fazave dhe disiplinave" }
     ]},
     { "code": "03", "name": "Kompozitat", "items": [
@@ -33,9 +33,9 @@
     { "code": "04", "name": "Përshkrimi teknik", "items": [
       { "name": "Gjenero përshkrimin teknik", "action": "techdesc", "prompt": "Gjeneron përshkrimin teknik (Word) nga modeli dhe të dhënat e projektit" },
       { "name": "Të dhënat e përgjithshme...", "action": "profile", "prompt": "Të dhënat e projektit që hyjnë në përshkrim" },
-      { "name": "Përshkrimi arkitektonik", "action": "planned", "since": "0.8", "prompt": "Seksionet e redaktueshme të përshkrimit arkitektonik" },
-      { "name": "Përshkrimi i konstruksionit", "action": "planned", "since": "0.8", "prompt": "Seksionet e redaktueshme të përshkrimit të konstruksionit" },
-      { "name": "Specifikimi i materialeve", "action": "planned", "since": "0.8", "prompt": "Specifikimi i materialeve me standardet dhe prodhuesit" }
+      { "name": "Përshkrimi arkitektonik", "action": "techdesc/arch", "prompt": "Seksionet e redaktueshme të përshkrimit arkitektonik" },
+      { "name": "Përshkrimi i konstruksionit", "action": "techdesc/struct", "prompt": "Seksionet e redaktueshme të përshkrimit të konstruksionit" },
+      { "name": "Specifikimi i materialeve", "action": "techdesc/spec", "prompt": "Specifikimi i materialeve me standardet dhe prodhuesit" }
     ]},
     { "code": "05", "name": "Fizika ndërtimore", "items": [
       { "name": "Rezistenca termike dhe U", "action": "physics", "prompt": "R dhe U sipas SK EN ISO 6946, kontrolli sipas Rregullores MMPH Nr. 04/18" },
@@ -56,15 +56,15 @@
       { "name": "Skema e dyerve", "action": "schedules", "prompt": "Gjeneron nga modeli skemat e dyerve, dritareve, inventarit dhe sipërfaqeve" },
       { "name": "Skema e dritareve", "action": "schedules", "prompt": "Gjeneron nga modeli skemat e dyerve, dritareve, inventarit dhe sipërfaqeve" },
       { "name": "Skema e hapësirave", "action": "schedules", "prompt": "Tabela e sipërfaqeve sipas zonave" },
-      { "name": "Skema e materialeve", "action": "planned", "since": "0.8", "prompt": "Materialet e modelit me sasitë" },
-      { "name": "Skema e finimeve", "action": "planned", "since": "0.8", "prompt": "Dyshemetë, muret dhe tavanet sipas hapësirave" },
+      { "name": "Skema e materialeve", "action": "schedules/materials", "prompt": "Materialet e modelit me sasitë" },
+      { "name": "Skema e finimeve", "action": "schedules/finishes", "prompt": "Dyshemetë, muret dhe tavanet sipas hapësirave" },
       { "name": "Skema e sipërfaqeve", "action": "schedules", "prompt": "Tabela e sipërfaqeve sipas kateve dhe njësive" }
     ]},
     { "code": "08", "name": "Plani dinamik", "items": [
       { "name": "Aktivitetet e ndërtimit", "action": "plan", "prompt": "Plani dinamik me sipërfaqet dhe katet e modelit" },
       { "name": "Kalendari i punës", "action": "plan/calendar", "prompt": "Festat zyrtare të Kosovës dhe ditët jopunuese" },
       { "name": "Grafiku Gantt dhe rruga kritike", "action": "plan", "prompt": "Gantt me rrugën kritike (CPM)" },
-      { "name": "Ndjekja e progresit", "action": "planned", "since": "0.8", "prompt": "Planifikuar kundrejt realizuar" }
+      { "name": "Ndjekja e progresit", "action": "plan/progress", "prompt": "Planifikuar kundrejt realizuar" }
     ]},
     { "code": "09", "name": "Dimensionimi", "items": [
       { "name": "Dimensionet e hapësirave", "action": "planned", "since": "0.9", "prompt": "Sipërfaqet dhe gjerësitë minimale" },
@@ -96,11 +96,11 @@
       { "name": "Raporti i gabimeve", "action": "planned", "since": "1.0", "prompt": "Gabimi, elementi, vendi, ashpërsia dhe korrigjimi" }
     ]},
     { "code": "13", "name": "Ligjet dhe standardet", "items": [
-      { "name": "Rregulloret e Kosovës", "action": "planned", "since": "0.8", "prompt": "Ligjet dhe udhëzimet administrative me burimin dhe statusin" },
-      { "name": "Standardet EN", "action": "planned", "since": "0.8", "prompt": "Referencat e standardeve" },
-      { "name": "Standardet SK EN", "action": "planned", "since": "0.8", "prompt": "Referencat e standardeve" },
-      { "name": "Eurokodet", "action": "planned", "since": "0.8", "prompt": "Referencat e standardeve" },
-      { "name": "Raporti i përputhshmërisë", "action": "planned", "since": "0.8", "prompt": "Vetëm me dëshmi; pa pretendime të paverifikuara" }
+      { "name": "Rregulloret e Kosovës", "action": "standards/kosovo", "prompt": "Ligjet dhe udhëzimet administrative me burimin dhe statusin" },
+      { "name": "Standardet EN", "action": "standards/en", "prompt": "Referencat e standardeve" },
+      { "name": "Standardet SK EN", "action": "standards/sken", "prompt": "Referencat e standardeve" },
+      { "name": "Eurokodet", "action": "standards/eurocode", "prompt": "Referencat e standardeve" },
+      { "name": "Raporti i përputhshmërisë", "action": "standards/compliance", "prompt": "Vetëm me dëshmi; pa pretendime të paverifikuara" }
     ]},
     { "code": "14", "name": "Asistenti AI", "items": [
       { "name": "Analizo projektin", "action": "planned", "since": "1.0", "prompt": "Claude analizon të dhënat e modelit" },

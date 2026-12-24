@@ -4,6 +4,18 @@ Testet automatike (CI) mbulojnë motorin Core. Ky është testimi që ARBS Studi
 
 Përdorni një kopje të një projekti real dhe, kur kërkohet, një projekt testues.
 
+## v0.8.0 – standardet, përshkrimi, skemat, progresi
+
+| Nr. | Hapi | Rezultati i pritur | OK |
+| --- | --- | --- | --- |
+| 1 | 02 › Standardet grafike | Tabela tani/ARBS; «Zbato» pas konfirmimit; Undo i kthen lapsat | |
+| 2 | 02 › Favorites | Favorites «ARBS · …» në dosjen ARBS Studio për kompozitat e projektit | |
+| 3 | 04 › Përshkrimi arkitektonik/konstruksionit: shkruani tekst, ruajeni, gjeneroni përshkrimin | Teksti juaj në kap. 4 dhe 5, tabelat mbeten | |
+| 4 | 04 › Specifikimi i materialeve | Dokument me λ, ρ, μ, standardin; prodhuesit që shkruani ruhen | |
+| 5 | 07 › Skema e materialeve / e finimeve | m², m³, t; finimet sipas hapësirave, të redaktueshme | |
+| 6 | 08 › Ndjekja e progresit | Plan. % sipas datës; vonesat; raporti me shiritat | |
+| 7 | 13 › Rregulloret / Standardet / Raporti i përputhshmërisë | Listat; raporti vetëm me kontrollet e llogaritura | |
+
 ## v0.7.0 – Teamwork, kompozitat, fizika, izolimi
 
 | Nr. | Hapi | Rezultati i pritur | OK |
