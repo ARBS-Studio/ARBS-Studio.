@@ -11,8 +11,17 @@ Një ndryshim bëhet **Completed** vetëm pasi ARBS Studio e konfirmon në Archi
 
 | Versioni | Data | Fazat | Statusi |
 | --- | --- | --- | --- |
+| v0.5.1 | 2026-12-24 | 01–03 (rregullim) | Awaiting Approval |
 | v0.5.0 | 2026-12-24 | 01–03 | Awaiting Approval |
 | v0.4.3 | 2026-12-05 | – (baseline) | Completed |
+
+## v0.5.1 – Vetëm çfarë ka modeli
+
+| ID | Moduli | Përshkrimi | Skedarët | Para → pas | Testet | Statusi |
+| --- | --- | --- | --- | --- | --- | --- |
+| CHG-0506 | Fizika ndërtimore | Elaborati përfshin vetëm kompozitat ARBS të mbështjellësit që janë përdorur në model (jo më të gjithë katalogun kur modeli s'ka kompozita; jo ndarjet e brendshme MN-). Pa kompozita në model elaborati nuk gjenerohet dhe jepet arsyeja | `Src/Core/Reports.*`, `Src/AC/Commands.cpp`, paleta | 0.5.0 → 0.5.1 | `TestModelBased` | Awaiting Approval |
+| CHG-0507 | Përshkrimi teknik | Kompozitat dhe tabela U vetëm nga modeli; kapitulli i dyerve/dritareve vetëm kur modeli ka hapje | `Src/Core/Reports.cpp` | 0.5.0 → 0.5.1 | `TestModelBased` | Awaiting Approval |
+| CHG-0508 | Plani dinamik | Pozicionet sipas modelit: kulmi i pjerrët vetëm me kulm të pjerrët (KP-, element kulmi), mbulesa/llamarinat vetëm me kulm, shkallët vetëm me shkallë, dritaret dhe dyert e brendshme vetëm me hapje, fasada vetëm me mure të jashtme; emri sipas modelit (ETICS / e ventiluar, kulm i rrafshët / i gjelbër). Për blloqet sipas modelit të secilit bllok. Pozicionet e hequra me arsyen shfaqen në paletë dhe në plan. Pa model asgjë nuk hiqet | `Src/Core/DynamicPlan.*`, `Data/plan_template.json`, `Src/AC/ModelReader.cpp`, `Src/AC/Commands.cpp`, `Src/Core/Reports.cpp`, paleta | 0.5.0 → 0.5.1 | `TestModelBased` (36 kontrolle) | Awaiting Approval |
 
 ## v0.5.0 – Fazat 01–03
 

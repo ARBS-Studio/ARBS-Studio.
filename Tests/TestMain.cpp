@@ -17,6 +17,7 @@
 #include "ComplexModel.hpp"
 #include "LicenseVectors.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <map>
@@ -414,6 +415,109 @@ static void TestRevision ()
 	CHECK (Revision::ChangedKeys (a, a).empty ());
 }
 
+static bool HasTask (const std::vector<PlanTask>& ts, const std::string& id, std::string* name = nullptr)
+{
+	for (const PlanTask& t : ts) if (t.id == id) { if (name) *name = t.name; return true; }
+	return false;
+}
+
+static void TestModelBased (const Catalog& cat)
+{
+	std::printf ("Vetem cfare ka modeli (fizika, pershkrimi, plani)\n");
+	// modeli: mure MJ-01 (ETICS), pllake DY-02 (jo e mbeshtjellesit? ka umax), kulm i rrafshet KR-01, pa shkalle, pa kulm te pjerret
+	Json::Value model = Json::Value::Parse (R"({
+		"composites": [ { "code": "MJ-01", "name": "MJ-01 Mur", "area": 120.0 },
+		                { "code": "KR-01", "name": "KR-01 Kulm", "area": 80.0 },
+		                { "code": "MN-01", "name": "MN-01 Ndares", "area": 40.0 } ],
+		"elements": { "E:slab:conc:v": 12.0 },
+		"openings": [ { "kind": "window" } ],
+		"zones": [] })");
+	ModelFeatures f = ModelFeatures::FromModel (model);
+	CHECK (f.known);
+	CHECK (f.Has ("facade") && f.Has ("facade:etics") && !f.Has ("facade:vent"));
+	CHECK (f.Has ("roof:flat") && !f.Has ("roof:pitched"));
+	CHECK (!f.Has ("stairs") && f.Has ("windows") && !f.Has ("doors"));
+
+	// fizika: vetem kompozitat e mbeshtjellesit qe jane ne model (MN-01 jo, asgje nga katalogu)
+	const std::vector<std::string> phys = Reports::PhysicsComposites (cat, model, {});
+	CHECK (phys.size () == 2);
+	CHECK (std::find (phys.begin (), phys.end (), "MJ-01") != phys.end ());
+	CHECK (std::find (phys.begin (), phys.end (), "MN-01") == phys.end ());
+	// kod i zgjedhur qe nuk eshte ne model -> nuk merret
+	CHECK (Reports::PhysicsComposites (cat, model, { "MJ-05" }).empty ());
+	CHECK (Reports::PhysicsComposites (cat, model, { "KR-01" }).size () == 1);
+	// pa kompozita ne model -> asgje (jo i gjithe katalogu) dhe elaborati nuk krijohet
+	Json::Value empty = Json::Value::MakeObject ();
+	CHECK (Reports::PhysicsComposites (cat, empty, {}).empty ());
+	CHECK (Reports::BuildingPhysics (cat, Json::Value::MakeObject (), Json::Value::MakeObject (), empty, {}).empty ());
+	const auto ph = Reports::BuildingPhysics (cat, Json::Value::MakeObject (), Json::Value::MakeObject (), model, {});
+	CHECK (!ph.empty ());
+	if (!ph.empty ()) {
+		CHECK (ph[0].content.find ("MJ-01") != std::string::npos);
+		CHECK (ph[0].content.find ("MJ-05") == std::string::npos);
+		CHECK (ph[0].content.find ("KP-01") == std::string::npos);
+	}
+	// pershkrimi teknik: vetem kompozitat e modelit
+	const ReportOutput td = Reports::TechnicalDescription (cat, Json::Value::MakeObject (), Json::Value::MakeObject (), model);
+	CHECK (td.content.find ("MJ-01") != std::string::npos);
+	CHECK (td.content.find ("MJ-02") == std::string::npos);
+	CHECK (td.content.find ("KP-02") == std::string::npos);
+	Json::Value noOpen = model;
+	noOpen.Set ("openings", Json::Value::MakeArray ());
+	const ReportOutput td2 = Reports::TechnicalDescription (cat, Json::Value::MakeObject (), Json::Value::MakeObject (), noOpen);
+	CHECK (td2.content.find ("PVC/alumin") == std::string::npos);
+
+	// plani: pa kulm te pjerret, pa shkalle, pa dyer te brendshme; fasada ETICS; kulmi i rrafshet
+	PlanParameters p;
+	p.start = Date (2027, 3, 1);
+	p.floorsAbove = 2;
+	p.model = f;
+	std::vector<PlanTask> ts = DynamicPlan::FromTemplate (cat.PlanTemplate (), p);
+	std::string nm;
+	CHECK (!HasTask (ts, "kulmi"));
+	CHECK (!HasTask (ts, "shkallet"));
+	CHECK (!HasTask (ts, "dyert_b"));
+	CHECK (HasTask (ts, "fasada", &nm) && nm == u8"Fasada termike (ETICS)");
+	CHECK (HasTask (ts, "mbulesa", &nm) && nm.find (u8"rrafsh\u00ebt") != std::string::npos);
+	CHECK (HasTask (ts, "dritaret"));
+	// varesite e detyrave te hequra trashegohen (mbulesa -> konstr)
+	for (const PlanTask& t : ts) if (t.id == "mbulesa") { CHECK (t.links.size () == 1 && t.links[0].predecessor == "konstr"); }
+	KosovoCalendar cal;
+	cal.LoadRules (cat.Holidays ());
+	DynamicPlan::ConfigureCalendar (cal, p);
+	CHECK (DynamicPlan::Schedule (ts, cal, p.start).empty ());
+	const std::vector<PlanExclusion> ex = DynamicPlan::Excluded (cat.PlanTemplate (), p);
+	bool exRoof = false, exStairs = false;
+	for (const PlanExclusion& e : ex) { if (e.id == "kulmi") exRoof = !e.reason.empty (); if (e.id == "shkallet") exStairs = true; }
+	CHECK (exRoof && exStairs);
+	p.excluded = ex;
+	const auto rep = Reports::DynamicPlanReport (Json::Value::MakeObject (), Json::Value::MakeObject (), ts, cal, p);
+	CHECK (!rep.empty () && rep[0].content.find ("nuk ekzistojn") != std::string::npos);
+
+	// fasade e ventiluar + kulm i pjerret + shkalle
+	Json::Value m2 = Json::Value::Parse (R"({ "composites": [ { "code": "MJ-05", "area": 50 }, { "code": "KP-01", "area": 90 } ],
+		"elements": { "E:stair:n": 2, "E:slab:conc:roof:a": 100 }, "openings": [ { "kind": "door" } ] })");
+	PlanParameters p2 = p;
+	p2.model = ModelFeatures::FromModel (m2);
+	CHECK (p2.model.Has ("roof:pitched") && !p2.model.Has ("roof:flat"));
+	std::vector<PlanTask> t2 = DynamicPlan::FromTemplate (cat.PlanTemplate (), p2);
+	CHECK (HasTask (t2, "kulmi") && HasTask (t2, "shkallet") && HasTask (t2, "dyert_b"));
+	CHECK (HasTask (t2, "fasada", &nm) && nm == "Fasada e ventiluar");
+
+	// pa model (nuk eshte lexuar): asgje nuk hiqet
+	PlanParameters p3 = p;
+	p3.model = ModelFeatures ();
+	std::vector<PlanTask> t3 = DynamicPlan::FromTemplate (cat.PlanTemplate (), p3);
+	CHECK (HasTask (t3, "kulmi") && HasTask (t3, "shkallet") && HasTask (t3, "fasada", &nm));
+	CHECK (nm == u8"Fasada termike (ETICS) / fasada e ventiluar");
+	CHECK (DynamicPlan::Excluded (cat.PlanTemplate (), p3).empty ());
+
+	// kompozite jo-ARBS ne kulm: kulmi mbetet
+	Json::Value m4 = Json::Value::Parse (R"({ "unknownComposites": [ { "name": "Kulmi im", "area": 60, "usage": "roof" } ], "elements": { "E:wall:mas:a": 100 } })");
+	ModelFeatures f4 = ModelFeatures::FromModel (m4);
+	CHECK (f4.Has ("roof:pitched") && f4.Has ("facade") && !f4.Has ("openings"));
+}
+
 static void TestMenu (const Catalog& cat)
 {
 	std::printf ("Menyja\n");
@@ -522,6 +626,7 @@ int main (int argc, char** argv)
 	TestLicense ();
 	TestRevision ();
 	TestMenu (cat);
+	TestModelBased (cat);
 	std::printf ("\n%d kontrolle, %d deshtime\n", checks, failures);
 	return failures == 0 ? 0 : 1;
 }

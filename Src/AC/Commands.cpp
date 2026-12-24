@@ -337,6 +337,9 @@ Json::Value CmdBuildingPhysics (const Json::Value& req)
 	for (const Json::Value& c : req["codes"].AsArray ()) codes.push_back (c.AsString ());
 	const Json::Value project = ProjectForReports ();
 	const Json::Value model = ModelReader::Read (false);
+	if (Reports::PhysicsComposites (GetCatalog (), model, codes).empty ())
+		return Fail ("N\xC3\xAB model nuk u gjet asnj\xC3\xAB kompozit\xC3\xAB ARBS e mb\xC3\xABshtjell\xC3\xABsit (MJ-, MT-, MB-, DY-, KR-, KP-, TH-) e p\xC3\xABrdorur n\xC3\xAB mure, pllaka ose kulme. "
+					 "Elaborati i fizik\xC3\xABs p\xC3\xABrfshin vet\xC3\xABm kompozitat e modelit, prandaj nuk u gjenerua.");
 	return SaveAndOpen (project, Reports::BuildingPhysics (GetCatalog (), project, ProjectStore::OfficeForReports (), model, codes), true);
 }
 
@@ -552,7 +555,7 @@ PlanParameters PlanParamsFrom (const Json::Value& req)
 Json::Value CmdDynamicPlan (const Json::Value& req)
 {
 	const Catalog& cat = GetCatalog ();
-	const PlanParameters p = PlanParamsFrom (req);
+	PlanParameters p = PlanParamsFrom (req);
 	KosovoCalendar cal;
 	cal.LoadRules (cat.Holidays ());
 	DynamicPlan::ConfigureCalendar (cal, p);
@@ -561,9 +564,12 @@ Json::Value CmdDynamicPlan (const Json::Value& req)
 	std::vector<PlanTask> tasks;
 	std::vector<PlanBlock> blocks;
 	PlanParameters pp = p;
+	// vetem punimet qe i ka modeli arkitektonik (kulmi, fasada, shkallet, hapjet ...)
+	const bool useModel = !custom && req.GetBool ("useModel", true);
+	const Json::Value model = (useModel || (!custom && req.GetBool ("byBlocks", true))) ? ModelReader::Read (false) : Json::Value::MakeObject ();
+	if (useModel) { p.model = ModelFeatures::FromModel (model); pp.model = p.model; }
 	if (!custom && req.GetBool ("byBlocks", true)) {
 		// kompleks me blloqe: blloqet nga zonat "Blloku ..." te modelit
-		const Json::Value model = ModelReader::Read (false);
 		const Json::Value project = ProjectStore::LoadProject ();
 		const StructureOptions so = Structure::OptionsFromProject (project);
 		if (Structure::HasBlocks (model)) {
@@ -584,6 +590,12 @@ Json::Value CmdDynamicPlan (const Json::Value& req)
 				for (int x : st) if (x >= 0) ++above;
 				b.floorsAbove = std::max (1, above);
 				b.floorsBelow = below;
+				if (useModel) {
+					Json::Value pm = part.second;
+					pm.Set ("unknownComposites", model["unknownComposites"]);
+					b.model = ModelFeatures::FromModel (pm);
+					b.hasModel = b.model.known;
+				}
 				for (const Json::Value& bl : part.second["blocks"].AsArray ()) foot += bl.GetNumber ("area");
 				blocks.push_back (b);
 			}
@@ -596,6 +608,26 @@ Json::Value CmdDynamicPlan (const Json::Value& req)
 	if (custom) tasks = DynamicPlan::FromJson (req["tasks"]);
 	else if (!blocks.empty ()) tasks = DynamicPlan::FromTemplateMulti (cat.PlanTemplate (), pp, blocks, Structure::OptionsFromProject (ProjectStore::LoadProject ()).sharedBasement, offset);
 	else tasks = DynamicPlan::FromTemplate (cat.PlanTemplate (), p);
+	if (!custom) {
+		p.excluded = DynamicPlan::Excluded (cat.PlanTemplate (), blocks.empty () ? p : pp);
+		// per blloqet: perjashtimet qe vlejne per te gjitha blloqet
+		if (!blocks.empty ()) {
+			std::vector<PlanExclusion> common;
+			for (const PlanExclusion& e : p.excluded) {
+				bool all = true;
+				for (const PlanBlock& b : blocks) {
+					PlanParameters bp = pp;
+					bp.floorsAbove = b.floorsAbove;
+					if (b.hasModel) bp.model = b.model;
+					bool found = false;
+					for (const PlanExclusion& x : DynamicPlan::Excluded (cat.PlanTemplate (), bp)) if (x.id == e.id) found = true;
+					all = all && found;
+				}
+				if (all) common.push_back (e);
+			}
+			p.excluded = common;
+		}
+	}
 	const std::string err = DynamicPlan::Schedule (tasks, cal, p.start);
 	if (!err.empty ()) return Fail (err);
 
@@ -625,6 +657,16 @@ Json::Value CmdDynamicPlan (const Json::Value& req)
 	r.Set ("workingDays", cal.CountWorkingDays (p.start, finish));
 	r.Set ("calendarDays", static_cast<int> (finish.ToDays () - p.start.ToDays () + 1));
 	r.Set ("holidays", HolidaysJson (cal, p.start, finish));
+	r.Set ("modelFeatures", p.model.ToJson ());
+	Json::Value ex = Json::Value::MakeArray ();
+	for (const PlanExclusion& e : p.excluded) {
+		Json::Value o = Json::Value::MakeObject ();
+		o.Set ("id", e.id);
+		o.Set ("name", e.name);
+		o.Set ("reason", e.reason);
+		ex.Push (o);
+	}
+	r.Set ("excluded", ex);
 	Json::Value bl = Json::Value::MakeArray ();
 	for (const PlanBlock& b : blocks) {
 		Date a, z;

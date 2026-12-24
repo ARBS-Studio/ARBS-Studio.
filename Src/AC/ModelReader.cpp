@@ -280,15 +280,21 @@ Json::Value ModelReader::Read (bool selectionOnly)
 	std::map<std::string, double> areaByCode;
 	std::map<std::string, std::string> nameByCode;
 	std::map<std::string, double> unknownByName;
+	std::map<std::string, std::string> unknownUsage;
 	std::map<std::string, double> elems;
 	// ndarja sipas bllokut: celesi "<blloku>|<0/1 nentoke>"
 	std::map<std::string, std::map<std::string, double>> compParts, elemParts;
 	std::string curPart;
-	auto addComposite = [&] (const API_AttributeIndex& idx, double area) {
+	auto addComposite = [&] (const API_AttributeIndex& idx, double area, const char* usage) {
 		auto it = compNames.find (idx.ToInt32_Deprecated ());
 		if (it == compNames.end ()) return;
 		const std::string code = CompositeBuilder::CodeFromName (it->second);
-		if (code.empty ()) { unknownByName[it->second] += area; return; }
+		if (code.empty ()) {
+			unknownByName[it->second] += area;
+			std::string& u = unknownUsage[it->second];
+			if (u.empty ()) u = usage; else if (u != usage) u = "mixed";
+			return;
+		}
 		areaByCode[code] += area;
 		nameByCode[code] = it->second;
 		compParts[curPart][code] += area;
@@ -355,7 +361,7 @@ Json::Value ModelReader::Read (bool selectionOnly)
 			if (t == API_WallID) {
 				const double area = std::max (q.wall.surface1, q.wall.surface2);
 				const bool parapet = isParapet (ElementId (g));
-				if (el.wall.modelElemStructureType == API_CompositeStructure) addComposite (el.wall.composite, area);
+				if (el.wall.modelElemStructureType == API_CompositeStructure) addComposite (el.wall.composite, area, "wall");
 				else if (el.wall.modelElemStructureType == API_BasicStructure) {
 					const bool conc = isConcrete (el.wall.buildingMaterial);
 					if (parapet || isParapet (attrName (API_BuildingMaterialID, el.wall.buildingMaterial))) {
@@ -381,7 +387,7 @@ Json::Value ModelReader::Read (bool selectionOnly)
 					}
 				}
 			} else if (t == API_SlabID) {
-				if (el.slab.modelElemStructureType == API_CompositeStructure) addComposite (el.slab.composite, q.slab.topSurface);
+				if (el.slab.modelElemStructureType == API_CompositeStructure) addComposite (el.slab.composite, q.slab.topSurface, "slab");
 				else if (el.slab.modelElemStructureType == API_BasicStructure) {
 					if (isConcrete (el.slab.buildingMaterial)) {
 						addElem ("E:slab:conc:v", q.slab.volume);
@@ -395,7 +401,7 @@ Json::Value ModelReader::Read (bool selectionOnly)
 					}
 				}
 			} else if (t == API_RoofID) {
-				if (el.roof.shellBase.modelElemStructureType == API_CompositeStructure) addComposite (el.roof.shellBase.composite, q.roof.topSurface);
+				if (el.roof.shellBase.modelElemStructureType == API_CompositeStructure) addComposite (el.roof.shellBase.composite, q.roof.topSurface, "roof");
 				else addElem ("E:roof:a", q.roof.topSurface);
 				addElem ("E:roof:eaves:l", q.roof.eavesLength);
 				addElem ("E:roof:ridge:l", q.roof.ridgesLength + q.roof.hipsLength);
@@ -458,6 +464,7 @@ Json::Value ModelReader::Read (bool selectionOnly)
 		Json::Value u = Json::Value::MakeObject ();
 		u.Set ("name", kv.first);
 		u.Set ("area", std::round (kv.second * 10.0) / 10.0);
+		u.Set ("usage", unknownUsage[kv.first]);
 		unknown.Push (u);
 	}
 	model.Set ("unknownComposites", unknown);

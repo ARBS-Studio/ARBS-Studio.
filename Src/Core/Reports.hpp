@@ -59,6 +59,9 @@ public:
 	static ReportOutput TechnicalDescription (const Catalog& cat, const Json::Value& project,
 											  const Json::Value& office, const Json::Value& model);
 
+	// Kodet e kompozitave te mbeshtjellesit qe perdoren ne model (codes: nenbashkesi e zgjedhur; bosh = te gjitha)
+	static std::vector<std::string> PhysicsComposites (const Catalog& cat, const Json::Value& model, const std::vector<std::string>& codes);
+	// Kthen bosh kur modeli nuk ka asnje kompozite ARBS te mbeshtjellesit
 	static std::vector<ReportOutput> BuildingPhysics (const Catalog& cat, const Json::Value& project,
 													  const Json::Value& office, const Json::Value& model,
 													  const std::vector<std::string>& codes);

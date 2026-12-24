@@ -524,10 +524,12 @@
       return h;
     },
     physics: function () {
-      const used = (S.model && S.model.composites) || [];
+      const ENV = /^(MJ|MT|MB|DY-0[1-46]|KR|KP-0[13]|TH-0[13])/;
+      const used = ((S.model && S.model.composites) || []).filter(function (c) { return ENV.test(c.code); });
       let h = '<h2>Fizika ndërtimore nga modeli</h2><p class="sub">Koeficienti U (SK EN ISO 6946), kontrolli U<sub>max</sub> dhe difuzioni i avullit (Glaser) për kompozitat e përdorura.</p>';
       h += '<div class="card"><h3>Kompozitat në model</h3>';
-      if (!used.length) h += '<p class="note">Nuk u gjetën kompozita ARBS në model (ose modeli nuk është lexuar). Elaborati do të përfshijë të gjitha kompozitat e mbështjellësit.</p>';
+      if (!used.length) h += '<p class="note">Nuk u gjetën kompozita ARBS të mbështjellësit në model (ose modeli nuk është lexuar). Elaborati përfshin vetëm kompozitat e përdorura në model – përdorni kompozitat ARBS në mure, pllaka e kulme dhe lexoni modelin.</p>';
+      else h += '<p class="note">Përfshihen vetëm kompozitat e mbështjellësit që janë përdorur në model.</p>';
       used.forEach(function (c) { h += '<label class="chk"><input type="checkbox" data-phys="' + esc(c.code) + '" checked><span><b>' + esc(c.code) + '</b> ' + esc(c.name.replace(c.code + ' ', '')) + '<small>' + num(c.area, 1) + ' m²</small></span></label>'; });
       h += '<div class="btns"><button class="b s" id="readModel">Lexo modelin</button></div></div>';
       h += '<div class="btns"><button class="b" id="mkPhys">Gjenero elaboratin (HTML + Word)</button></div><div id="physOut"></div>';
@@ -926,6 +928,8 @@
         let h = '<div class="card"><h3>Rezultati</h3><div class="kv"><b>Fillimi</b><span>' + fmt(r.start) + '</span><b>Përfundimi</b><span>' + fmt(r.finish) + '</span><b>Ditë pune</b><span>' + r.workingDays + '</span><b>Ditë kalendarike</b><span>' + r.calendarDays + '</span></div>' + filesHtml(r) + '</div>';
         if (r.blocks && r.blocks.length) h += '<div class="card"><h3>Sipas blloqeve</h3><table class="t"><tr><th>Blloku</th><th class="r">Fillimi</th><th class="r">Mbarimi</th><th class="r">Ditë pune</th></tr>' +
           r.blocks.map(function (b) { return '<tr><td>' + esc(b.name) + '</td><td class="r">' + fmt(b.start) + '</td><td class="r">' + fmt(b.finish) + '</td><td class="r">' + b.workingDays + '</td></tr>'; }).join('') + '</table></div>';
+        if (r.excluded && r.excluded.length) h += '<div class="card"><h3>Pa u përfshirë (nuk janë në model)</h3><table class="t">' +
+          r.excluded.map(function (x) { return '<tr><td>' + esc(x.name) + '</td><td class="note">' + esc(x.reason) + '</td></tr>'; }).join('') + '</table></div>';
         h += '<div class="card"><h3>Pozicionet</h3><table class="t"><tr><th>WBS</th><th>Pozicioni</th><th class="r">Ditë</th><th class="r">Fillimi</th><th class="r">Mbarimi</th></tr>' +
           r.tasks.map(function (t) { return '<tr' + (t.critical ? ' class="crit"' : '') + '><td>' + esc(t.wbs) + '</td><td>' + esc(t.name) + '</td><td class="r">' + t.duration + '</td><td class="r">' + fmt(t.start) + '</td><td class="r">' + fmt(t.finish) + '</td></tr>'; }).join('') + '</table><p class="note">Vija e kuqe = rruga kritike.</p></div>';
         h += '<div class="card"><h3>Festat që zbriten</h3><table class="t"><tr><th>Festa</th><th class="r">Dita jo-pune</th></tr>' +

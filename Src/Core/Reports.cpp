@@ -259,20 +259,32 @@ static std::string ZonesTable (const Json::Value& model, double* totalOut = null
 	return h.str ();
 }
 
-static std::vector<const Composite*> SelectComposites (const Catalog& cat, const Json::Value& model, const std::vector<std::string>& codes, bool envelopeOnlyFallback)
+static std::vector<const Composite*> SelectComposites (const Catalog& cat, const Json::Value& model, const std::vector<std::string>& codes, bool envelopeOnly);
+
+std::vector<std::string> Reports::PhysicsComposites (const Catalog& cat, const Json::Value& model, const std::vector<std::string>& codes)
 {
+	std::vector<std::string> out;
+	for (const Composite* c : SelectComposites (cat, model, codes, true)) out.push_back (c->code);
+	return out;
+}
+
+static std::vector<const Composite*> SelectComposites (const Catalog& cat, const Json::Value& model, const std::vector<std::string>& codes, bool envelopeOnly)
+{
+	// vetem kompozitat qe jane perdorur ne model (asnjehere i gjithe katalogu)
+	std::set<std::string> inModel;
+	for (const Json::Value& c : model["composites"].AsArray ())
+		if (c.GetNumber ("area", 1.0) > 0.0) inModel.insert (c.GetString ("code"));
 	std::vector<const Composite*> out;
 	std::set<std::string> seen;
 	auto add = [&] (const std::string& code) {
+		if (inModel.count (code) == 0) return;
 		const Composite* c = cat.FindComposite (code);
-		if (c != nullptr && seen.insert (code).second) out.push_back (c);
+		if (c == nullptr || (envelopeOnly && c->umaxKey.empty ())) return;
+		if (seen.insert (code).second) out.push_back (c);
 	};
 	for (const std::string& code : codes) add (code);
-	if (out.empty ())
+	if (codes.empty ())
 		for (const Json::Value& c : model["composites"].AsArray ()) add (c.GetString ("code"));
-	if (out.empty () && envelopeOnlyFallback)
-		for (const Composite& c : cat.Composites ())
-			if (!c.umaxKey.empty ()) add (c.code);
 	return out;
 }
 
@@ -330,6 +342,8 @@ ReportOutput Reports::TechnicalDescription (const Catalog& cat, const Json::Valu
 		b << "<h2>" << Html::Esc (sec.GetString ("id")) << ". " << Html::Esc (sec.GetString ("title")) << "</h2>";
 		for (const Json::Value& line : sec["body"].AsArray ()) {
 			const std::string t = line.AsString ();
+			// kapitulli i hapjeve vetem kur modeli ka dyer/dritare
+			if (sec.GetString ("id") == "7" && model["openings"].Size () == 0 && t != "[[TABELA_HAPJEVE]]") continue;
 			if (t == "[[LEGJISLACIONI]]") {
 				b << "<ul>";
 				for (const Json::Value& l : cat.Documents ()["legislation"].AsArray ())
@@ -369,6 +383,7 @@ ReportOutput Reports::TechnicalDescription (const Catalog& cat, const Json::Valu
 					b << "</table>";
 				}
 			} else if (t == "[[TABELA_HAPJEVE]]") {
+				if (model["openings"].Size () == 0) { b << "<p class=\"note\">N\xC3\xAB model nuk ka dyer dhe dritare.</p>"; continue; }
 				int doors = 0, windows = 0;
 				for (const Json::Value& o : model["openings"].AsArray ())
 					(o.GetString ("kind") == "door" ? doors : windows)++;
@@ -514,6 +529,7 @@ std::vector<ReportOutput> Reports::BuildingPhysics (const Catalog& cat, const Js
 	project.Set ("_glaser", gl);
 
 	const std::vector<const Composite*> comps = SelectComposites (cat, model, codes, true);
+	if (comps.empty ()) return {};
 
 	auto build = [&] (bool forWord) {
 		std::ostringstream b;
@@ -959,6 +975,14 @@ std::vector<ReportOutput> Reports::DynamicPlanReport (const Json::Value& project
 	  << "<tr><td>" << first.ToAlb () << " (" << WeekdayNameAlb (first.Weekday ()) << ")</td><td>" << last.ToAlb () << " (" << WeekdayNameAlb (last.Weekday ()) << ")</td><td class=\"n\">" << workDays
 	  << "</td><td class=\"n\">" << (last.ToDays () - first.ToDays () + 1) << "</td><td class=\"n\">" << tasks.size () << "</td><td>"
 	  << (params.saturdayWorking ? "E h\xC3\xABn\xC3\xAB \xE2\x80\x93 e shtun\xC3\xAB" : "E h\xC3\xABn\xC3\xAB \xE2\x80\x93 e premte") << "</td></tr></table>";
+	if (params.model.known)
+		b << "<p class=\"note\">Pozicionet jan\xC3\xAB p\xC3\xABrzgjedhur sipas modelit arkitektonik: p\xC3\xABrfshihen vet\xC3\xABm punimet q\xC3\xAB modeli i p\xC3\xABrmban.</p>";
+	if (!params.excluded.empty ()) {
+		b << "<p class=\"note\">Pa u p\xC3\xABrfshir\xC3\xAB (nuk ekzistojn\xC3\xAB n\xC3\xAB model): ";
+		for (size_t i = 0; i < params.excluded.size (); ++i)
+			b << (i ? "; " : "") << Html::Esc (params.excluded[i].name) << " \xE2\x80\x93 " << Html::Esc (params.excluded[i].reason);
+		b << ".</p>";
+	}
 
 	// rekapitulimi sipas blloqeve (detyrat "B1:...")
 	{

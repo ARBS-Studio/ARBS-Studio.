@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cmath>
 #include <map>
+#include <set>
 
 namespace ARBS {
 
@@ -25,15 +26,67 @@ int EvalDuration (const Json::Value& d, const PlanParameters& p)
 	return std::max (0, r);
 }
 
-bool Condition (const Json::Value& t, const PlanParameters& p)
+bool Token (const std::string& c, const PlanParameters& p)
 {
-	const std::string cond = t.GetString ("when");
-	if (cond.empty ()) return true;
-	if (cond == "basement")   return p.floorsBelow > 0;
-	if (cond == "noBasement") return p.floorsBelow == 0;
-	if (cond == "multiStorey") return p.floorsAbove > 1;
+	if (c.empty ()) return true;
+	if (c == "basement")   return p.floorsBelow > 0;
+	if (c == "noBasement") return p.floorsBelow == 0;
+	if (c == "multiStorey") return p.floorsAbove > 1;
+	if (c[0] == '!') return !p.model.Has (c.substr (1));
+	return p.model.Allows (c);
+}
+
+// "when": "x" ose ["x", "y"] (te gjitha duhet te plotesohen)
+bool AllTokens (const Json::Value& w, const PlanParameters& p)
+{
+	if (w.IsString ()) return Token (w.AsString (), p);
+	for (const Json::Value& x : w.AsArray ()) if (!Token (x.AsString (), p)) return false;
 	return true;
 }
+
+bool Condition (const Json::Value& t, const PlanParameters& p)
+{
+	return AllTokens (t["when"], p);
+}
+
+// emri sipas modelit: "variants": [ { "if": ["facade:etics", "facade:vent"], "name": "..." }, ... ] (i pari qe vlen)
+std::string VariantName (const Json::Value& t, const PlanParameters& p)
+{
+	for (const Json::Value& v : t["variants"].AsArray ()) {
+		const Json::Value& cond = v["if"];
+		bool ok = p.model.known;
+		if (cond.IsString ()) ok = ok && (cond.AsString ()[0] == '!' ? !p.model.Has (cond.AsString ().substr (1)) : p.model.Has (cond.AsString ()));
+		else for (const Json::Value& x : cond.AsArray ()) {
+			const std::string c = x.AsString ();
+			ok = ok && (!c.empty () && c[0] == '!' ? !p.model.Has (c.substr (1)) : p.model.Has (c));
+		}
+		if (ok) return v.GetString ("name");
+	}
+	return t.GetString ("name");
+}
+
+std::string Reason (const Json::Value& t, const PlanParameters& p)
+{
+	std::vector<std::string> conds;
+	if (t["when"].IsString ()) conds.push_back (t["when"].AsString ());
+	else for (const Json::Value& x : t["when"].AsArray ()) conds.push_back (x.AsString ());
+	for (const std::string& c : conds) {
+		if (Token (c, p)) continue;
+		if (c == "basement" || c == "noBasement" || c == "multiStorey") return std::string ();	// parametra, jo modeli
+		if (c == "stairs") return "modeli nuk ka shkall\xC3\xAB";
+		if (c == "roof") return "modeli nuk ka kulm (kompozita KR/KP, element kulmi ose pllak\xC3\xAB e fundit)";
+		if (c == "roof:pitched") return "modeli nuk ka kulm t\xC3\xAB pjerr\xC3\xABt";
+		if (c == "roof:flat") return "modeli nuk ka kulm t\xC3\xAB rrafsh\xC3\xABt";
+		if (c == "facade") return "modeli nuk ka mure t\xC3\xAB jasht\xC3\xABm";
+		if (c == "openings") return "modeli nuk ka dyer/dritare";
+		if (c == "doors") return "modeli nuk ka dyer";
+		if (c == "windows") return "modeli nuk ka dritare";
+		return "modeli nuk e p\xC3\xABrmban (" + c + ")";
+	}
+	return std::string ();
+}
+
+bool StartsWith (const std::string& s, const char* p) { return s.rfind (p, 0) == 0; }
 
 }	// namespace
 
@@ -72,7 +125,7 @@ std::vector<PlanTask> DynamicPlan::FromTemplate (const Json::Value& tmpl, const 
 			task.id = t.GetString ("id");
 			task.wbs = std::to_string (groupNo) + "." + std::to_string (taskNo);
 			task.group = g.GetString ("name");
-			task.name = t.GetString ("name");
+			task.name = VariantName (t, p);
 			task.duration = EvalDuration (t["duration"], p);
 			task.weatherSensitive = t.GetBool ("weather", false);
 			task.crew = t.GetString ("crew");
@@ -116,6 +169,80 @@ std::vector<PlanTask> DynamicPlan::FromTemplate (const Json::Value& tmpl, const 
 	return tasks;
 }
 
+std::vector<PlanExclusion> DynamicPlan::Excluded (const Json::Value& tmpl, const PlanParameters& p)
+{
+	std::vector<PlanExclusion> out;
+	std::set<std::string> seen;
+	for (const Json::Value& g : tmpl["groups"].AsArray ())
+		for (const Json::Value& t : g["tasks"].AsArray ())
+			if (!Condition (t, p) && seen.insert (t.GetString ("id")).second) {
+				const std::string why = Reason (t, p);
+				if (!why.empty ()) out.push_back ({ t.GetString ("id"), t.GetString ("name"), why });
+			}
+	return out;
+}
+
+ModelFeatures ModelFeatures::FromModel (const Json::Value& model)
+{
+	ModelFeatures f;
+	auto add = [&] (const char* k) { f.has.insert (k); };
+	for (const Json::Value& c : model["composites"].AsArray ()) {
+		if (c.GetNumber ("area", 1.0) <= 0.0) continue;
+		const std::string code = c.GetString ("code");
+		f.known = true;
+		if (StartsWith (code, "MJ-")) { add ("facade"); add (code == "MJ-05" ? "facade:vent" : "facade:etics"); }
+		else if (StartsWith (code, "KR-") || code == "KP-03") { add ("roof"); add ("roof:flat"); if (code == "KR-03") add ("roof:green"); }
+		else if (StartsWith (code, "KP-")) { add ("roof"); add ("roof:pitched"); }
+		else if (StartsWith (code, "MT-") || code == "TH-03") add ("basementWalls");
+		else if (code == "DY-06") { add ("roof"); add ("roof:pitched"); }	// tavan nen nenkulm => kulm i pjerret mbi te
+	}
+	// kompozitat jo-ARBS: dihet vetem lloji i elementit
+	for (const Json::Value& u : model["unknownComposites"].AsArray ()) {
+		f.known = true;
+		const std::string use = u.GetString ("usage");
+		const bool any = use.empty () || use == "mixed";
+		if (use == "wall" || any) add ("facade");
+		if (use == "roof" || any) { add ("roof"); add ("roof:pitched"); }
+	}
+	const Json::Value& e = model["elements"];
+	bool pitchedElem = false, topSlab = false, parapet = false;
+	if (e.IsObject ()) {
+		for (const auto& kv : e.AsObject ()) {
+			const std::string& k = kv.first;
+			if (!kv.second.IsNumber () || kv.second.AsNumber () <= 0.0) continue;
+			if (StartsWith (k, "E:wall:")) { f.known = true; add ("facade"); }
+			else if (k == "E:roof:a") { f.known = true; pitchedElem = true; }
+			else if (StartsWith (k, "E:slab:conc:roof:")) { f.known = true; topSlab = true; }
+			else if (StartsWith (k, "E:atika:")) { f.known = true; parapet = true; }
+			else if (k == "E:stair:n") add ("stairs");
+			else if (StartsWith (k, "E:slab:") || StartsWith (k, "E:column:") || StartsWith (k, "E:beam:")) f.known = true;
+		}
+	}
+	if (pitchedElem) { add ("roof"); add ("roof:pitched"); }
+	// pllaka e katit te fundit ose atika = kulm i rrafshet, kur s'ka kulm te pjerret
+	if ((topSlab || parapet) && f.has.count ("roof:pitched") == 0) { add ("roof"); add ("roof:flat"); }
+	for (const Json::Value& o : model["openings"].AsArray ()) {
+		f.known = true;
+		add ("openings");
+		add (o.GetString ("kind") == "door" ? "doors" : "windows");
+	}
+	for (const Json::Value& m : model["misc"].AsArray ()) {
+		(void) m;
+		f.known = true;
+	}
+	return f;
+}
+
+Json::Value ModelFeatures::ToJson () const
+{
+	Json::Value o = Json::Value::MakeObject ();
+	o.Set ("known", known);
+	Json::Value a = Json::Value::MakeArray ();
+	for (const std::string& h : has) a.Push (Json::Value (h));
+	o.Set ("has", a);
+	return o;
+}
+
 std::string DynamicPlan::BlockOf (const PlanTask& t)
 {
 	const size_t c = t.id.find (':');
@@ -155,6 +282,7 @@ std::vector<PlanTask> DynamicPlan::FromTemplateMulti (const Json::Value& tmpl, c
 		bp.grossArea = bl.grossArea;
 		bp.floorsAbove = bl.floorsAbove;
 		bp.floorsBelow = sharedFoundation ? 0 : bl.floorsBelow;
+		if (bl.hasModel) bp.model = bl.model;
 		const std::vector<PlanTask> bt = FromTemplate (tmpl, bp);
 		std::map<std::string, bool> own;
 		for (const PlanTask& t : bt) if (!isCommon[t.id]) own[t.id] = true;

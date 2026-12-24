@@ -8,6 +8,7 @@
 #include "KosovoCalendar.hpp"
 #include "Json.hpp"
 
+#include <set>
 #include <string>
 #include <vector>
 
@@ -37,6 +38,25 @@ struct PlanTask {
 	int  calendarDays = 0;
 };
 
+// Cfare permban modeli arkitektonik (per te perfshire vetem punimet e nevojshme).
+// known = false: modeli nuk eshte lexuar / s'ka elemente -> nuk filtrohet asgje.
+struct ModelFeatures {
+	bool known = false;
+	std::set<std::string> has;		// "facade", "facade:etics", "facade:vent", "roof", "roof:flat", "roof:pitched", "roof:green",
+									// "stairs", "openings", "windows", "doors", "basementWalls"
+	bool Allows (const std::string& f) const { return !known || has.count (f) > 0; }
+	bool Has (const std::string& f) const { return known && has.count (f) > 0; }
+	static ModelFeatures FromModel (const Json::Value& model);
+	Json::Value ToJson () const;
+};
+
+// Pozicion i shabllonit qe u la jashte sepse modeli nuk e permban
+struct PlanExclusion {
+	std::string id;
+	std::string name;
+	std::string reason;
+};
+
 struct PlanParameters {
 	Date        start;
 	double      grossArea = 300.0;	// m2 BTS
@@ -48,6 +68,8 @@ struct PlanParameters {
 	int         winterToMonth = 2,  winterToDay = 28;
 	std::vector<DateRange> collectiveLeave;	// pushime kolektive
 	std::string projectName;
+	ModelFeatures model;					// vetem punimet qe i ka modeli
+	std::vector<PlanExclusion> excluded;	// plotesohet nga komanda, per raportin
 };
 
 // Blloku i nje kompleksi (plani sipas blloqeve)
@@ -57,6 +79,8 @@ struct PlanBlock {
 	double      grossArea = 300.0;
 	int         floorsAbove = 2;
 	int         floorsBelow = 0;
+	bool        hasModel = false;	// model.known vlen per bllokun
+	ModelFeatures model;
 };
 
 class DynamicPlan {
@@ -68,6 +92,8 @@ public:
 	// sharedFoundation: germimi, themelet dhe bodrumi jane te perbashketa (common.grossArea = siperfaqja e tyre).
 	static std::vector<PlanTask> FromTemplateMulti (const Json::Value& tmpl, const PlanParameters& common,
 													const std::vector<PlanBlock>& blocks, bool sharedFoundation, int offsetDays);
+	// Pozicionet e shabllonit qe modeli nuk i ka (jo bodrumi sipas parametrave) (p.sh. kulmi i pjerret kur modeli s'ka kulm)
+	static std::vector<PlanExclusion> Excluded (const Json::Value& tmpl, const PlanParameters& p);
 	static std::string BlockOf (const PlanTask& t);		// "B1" per "B1:konstr", "" per punimet e perbashketa
 
 	static std::vector<PlanTask> FromJson (const Json::Value& tasks);

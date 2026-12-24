@@ -26,10 +26,10 @@
     ]},
     { "name": "3. Konstruksioni dhe kulmi", "tasks": [
       { "id": "konstr", "name": "Konstruksioni b/a i kateve (kolona, mure, trarë, pllaka)", "duration": { "base": 0, "perFloor": 14, "per100m2": 1.5 }, "after": ["insp_themele", "muret_b"], "weather": true, "crew": "Betonierë, armatues, kallëpxhinj" },
-      { "id": "shkallet", "name": "Shkallët b/a", "duration": { "base": 2, "perFloor": 2 }, "after": [{ "id": "konstr", "type": "SS", "lag": 10 }], "weather": true },
+      { "id": "shkallet", "when": "stairs", "name": "Shkallët b/a", "duration": { "base": 2, "perFloor": 2 }, "after": [{ "id": "konstr", "type": "SS", "lag": 10 }], "weather": true },
       { "id": "murature", "name": "Muraturat e jashtme dhe ndarëse", "duration": { "base": 0, "perFloor": 7, "per100m2": 2.0 }, "after": [{ "id": "konstr", "type": "SS", "lag": 14 }], "crew": "Muratorë" },
-      { "id": "kulmi", "name": "Konstruksioni i kulmit", "duration": { "base": 6, "per100m2": 1.0 }, "after": ["konstr"], "weather": true, "crew": "Zdrukthëtarë / betonierë" },
-      { "id": "mbulesa", "name": "Mbulesa e kulmit dhe hidroizolimi", "duration": { "base": 5, "per100m2": 1.0 }, "after": ["kulmi"], "weather": true },
+      { "id": "kulmi", "when": "roof:pitched", "name": "Konstruksioni i kulmit", "duration": { "base": 6, "per100m2": 1.0 }, "after": ["konstr"], "weather": true, "crew": "Zdrukthëtarë / betonierë" },
+      { "id": "mbulesa", "when": "roof", "name": "Mbulesa e kulmit dhe hidroizolimi", "variants": [{ "if": ["roof:pitched", "roof:flat"], "name": "Mbulesa e kulmit të pjerrët dhe termo-/hidroizolimi i kulmit të rrafshët" }, { "if": "roof:green", "name": "Kulmi i gjelbër: termo-/hidroizolimi dhe shtresa vegjetative" }, { "if": "roof:flat", "name": "Kulmi i rrafshët: termo- dhe hidroizolimi" }, { "if": "roof:pitched", "name": "Mbulesa e kulmit të pjerrët dhe hidroizolimi" }], "duration": { "base": 5, "per100m2": 1.0 }, "after": ["kulmi"], "weather": true },
       { "id": "nen_kulm", "name": "Objekti nën kulm (vrazhdë)", "duration": 0, "after": ["mbulesa", "murature", "shkallet", "hid_bodrum"] },
       { "id": "insp_konstr", "name": "Inspektimi i fazës: konstruksioni", "duration": 0, "after": ["konstr"] }
     ]},
@@ -39,17 +39,17 @@
       { "id": "ngrohja", "name": "Ngrohja qendrore / ventilimi (shtrirja)", "duration": { "base": 2, "perFloor": 3, "per100m2": 0.6 }, "after": [{ "id": "hidro", "type": "SS", "lag": 2 }], "crew": "Instalues" }
     ]},
     { "name": "5. Zdrukthtaria e jashtme, suvatimi dhe fasada", "tasks": [
-      { "id": "dritaret", "name": "Dritaret dhe dyert e jashtme (PVC/alumin)", "duration": { "base": 3, "per100m2": 0.8 }, "after": ["nen_kulm"], "crew": "Montues" },
+      { "id": "dritaret", "when": "openings", "name": "Dritaret dhe dyert e jashtme (PVC/alumin)", "duration": { "base": 3, "per100m2": 0.8 }, "after": ["nen_kulm"], "crew": "Montues" },
       { "id": "suvatimi", "name": "Suvatimi i brendshëm", "duration": { "base": 2, "perFloor": 5, "per100m2": 1.5 }, "after": ["hidro", "elektro", "ngrohja", "dritaret"], "crew": "Suvatues" },
       { "id": "estrihi", "name": "Estrihi (dysheme lundruese) me termo/zë-izolim", "duration": { "base": 1, "perFloor": 3, "per100m2": 0.8 }, "after": ["suvatimi"] },
-      { "id": "fasada", "name": "Fasada termike (ETICS) / fasada e ventiluar", "duration": { "base": 6, "per100m2": 2.5 }, "after": [{ "id": "dritaret", "type": "FS", "lag": 2 }], "weather": true, "crew": "Fasaderë" },
-      { "id": "llamarinat", "name": "Llamarinat, ullukët dhe vertikalet", "duration": { "base": 3, "per100m2": 0.4 }, "after": [{ "id": "fasada", "type": "SS", "lag": 5 }], "weather": true }
+      { "id": "fasada", "when": "facade", "name": "Fasada termike (ETICS) / fasada e ventiluar", "variants": [{ "if": ["facade:etics", "facade:vent"], "name": "Fasada termike (ETICS) dhe fasada e ventiluar" }, { "if": "facade:vent", "name": "Fasada e ventiluar" }, { "if": "facade:etics", "name": "Fasada termike (ETICS)" }], "duration": { "base": 6, "per100m2": 2.5 }, "after": [{ "id": "dritaret", "type": "FS", "lag": 2 }], "weather": true, "crew": "Fasaderë" },
+      { "id": "llamarinat", "when": "roof", "name": "Llamarinat, ullukët dhe vertikalet", "duration": { "base": 3, "per100m2": 0.4 }, "after": [{ "id": "fasada", "type": "SS", "lag": 5 }], "weather": true }
     ]},
     { "name": "6. Punimet përfundimtare", "tasks": [
       { "id": "pllakat", "name": "Pllakat qeramike (banjo, kuzhinë, hyrje)", "duration": { "base": 2, "perFloor": 4, "per100m2": 1.0 }, "after": [{ "id": "estrihi", "type": "FS", "lag": 7 }], "crew": "Pllakaxhinj" },
       { "id": "lyerja", "name": "Patinimi dhe lyerja e mureve e tavaneve", "duration": { "base": 2, "perFloor": 5, "per100m2": 1.5 }, "after": [{ "id": "pllakat", "type": "SS", "lag": 3 }], "crew": "Ngjyrues" },
       { "id": "dyshemete", "name": "Dyshemetë (parket / laminat)", "duration": { "base": 1, "perFloor": 3, "per100m2": 0.8 }, "after": [{ "id": "estrihi", "type": "FS", "lag": 25 }, "lyerja"], "notes": "Pritet tharja e estrihit (lagështia sipas prodhuesit)" },
-      { "id": "dyert_b", "name": "Dyert e brendshme", "duration": { "base": 2, "perFloor": 1 }, "after": ["dyshemete"] },
+      { "id": "dyert_b", "when": "doors", "name": "Dyert e brendshme", "duration": { "base": 2, "perFloor": 1 }, "after": ["dyshemete"] },
       { "id": "montimi", "name": "Montimi i elementeve sanitare, ndriçimit dhe pajisjeve", "duration": { "base": 3, "perFloor": 2 }, "after": ["lyerja", "pllakat"] },
       { "id": "jashte", "scope": "common", "name": "Rregullimi i jashtëm (shtigje, parkingu, gjelbërimi, rrethoja)", "duration": { "base": 6, "per100m2": 1.0 }, "after": [{ "id": "fasada", "type": "FS", "lag": 0 }], "weather": true },
       { "id": "pastrimi", "scope": "common", "name": "Pastrimi përfundimtar dhe largimi i kantierit", "duration": 3, "after": ["dyert_b", "montimi", "jashte", "llamarinat"] }
