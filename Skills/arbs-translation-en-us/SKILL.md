@@ -31,6 +31,6 @@ Burimi është shqipja (sq-AL). Çdo tekst i ndërfaqes është çelës në `Dat
 ## Gabimet tipike që duhen kapur
 
 - Përkthim fjalë për fjalë që ndryshon kuptimin teknik (p.sh. "shtresa" = *layer* në Archicad, por *skin* te kompozitat).
-- "Kat" i përkthyer si *floor* kur bëhet fjalë për numërim katesh (*storeys*).
+- Drejtshkrim britanik i mbetur (licence, storey, analyse, colour, programme) ose terma britanikë (flat, car park, plot, bill of quantities, "at the weekend").
 - Emra ligjesh të përkthyer pa numrin zyrtar.
 - Vlera ose njësi të humbura (m², €, %, °).
