@@ -4,6 +4,17 @@ Testet automatike (CI) mbulojnë motorin Core. Ky është testimi që ARBS Studi
 
 Përdorni një kopje të një projekti real dhe, kur kërkohet, një projekt testues.
 
+## v0.9.0 – dimensionimi dhe detajet
+
+| Nr. | Hapi | Rezultati i pritur | OK |
+| --- | --- | --- | --- |
+| 1 | 09 › Dimensionet e hapësirave | Zonat me emra të njohur (dhoma e gjumit, kuzhina …) kundrejt sipërfaqes minimale | |
+| 2 | 09 › Verifikimi i shkallëve | h, b, 2h + b dhe gjerësia për çdo shkallë të modelit | |
+| 3 | 09 › Verifikimi i rampave: shtoni një rampë 6 m / 0,5 m | 8,33 % plotëson; ruani rampat | |
+| 4 | 09 › Qasshmëria | Dyert dhe vendparkingjet (plotësoni «Numri i vendparkingjeve» te Projekti) | |
+| 5 | 10 › Detajet e mureve / themeleve / kulmit / dritareve / urave termike | Vetëm detajet që modeli i ka, me shtresat reale të kompozitave | |
+| 6 | 13 › Raporti i përputhshmërisë | Përfshin edhe dimensionimin dhe qasshmërinë | |
+
 ## v0.8.0 – standardet, përshkrimi, skemat, progresi
 
 | Nr. | Hapi | Rezultati i pritur | OK |

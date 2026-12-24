@@ -8,6 +8,8 @@
 #include "Core/DynamicPlan.hpp"
 #include "Core/Json.hpp"
 #include "Core/KosovoCalendar.hpp"
+#include "Core/Checks.hpp"
+#include "Core/Details.hpp"
 #include "Core/Insulation.hpp"
 #include "Core/License.hpp"
 #include "Core/Revision.hpp"
@@ -683,13 +685,65 @@ static void TestV08 (const Catalog& cat)
 	CHECK (cr[0].content.find ("Plotëson") != std::string::npos && cr[0].content.find ("Nuk plotëson") != std::string::npos && cr[0].content.find ("EN ISO 13788") != std::string::npos);
 }
 
+static void TestV09 (const Catalog& cat)
+{
+	std::printf ("v0.9: dimensionimi, qasshmeria, detajet\n");
+	const Json::Value& cr = cat.Checks ();
+	Json::Value model = Json::Value::Parse (R"({
+		"zones": [ { "story": 0, "number": "1", "name": "Qëndrimi ditor", "area": 18.2 }, { "story": 0, "number": "2", "name": "Dhoma e gjumit", "area": 10.5 }, { "story": 0, "number": "3", "name": "Korridor", "area": 4 } ],
+		"stairs": [ { "id": "SH-1", "story": 0, "riser": 0.175, "tread": 0.28, "width": 1.10 }, { "id": "SH-2", "story": 1, "riser": 0.20, "tread": 0.24, "width": 0.90 } ],
+		"openings": [ { "kind": "door", "id": "D1", "story": 0, "width": 1.0 }, { "kind": "door", "id": "D2", "story": 1, "width": 0.7 }, { "kind": "window", "width": 1.2 } ],
+		"composites": [ { "code": "MJ-01", "area": 300 }, { "code": "MJ-05", "area": 20 }, { "code": "DY-02", "area": 200 }, { "code": "DY-01", "area": 100 }, { "code": "KR-01", "area": 100 } ] })");
+	const Json::Value rooms = Checks::Rooms (cr, model);
+	CHECK (rooms.Size () == 2);	// korridori nuk ka kriter
+	CHECK (rooms[static_cast<size_t> (0)].GetBool ("ok") && !rooms[static_cast<size_t> (1)].GetBool ("ok"));
+	const Json::Value st = Checks::Stairs (cr, model, false);
+	CHECK (st.Size () == 8);
+	int bad = 0;
+	for (const Json::Value& r : st.AsArray ()) if (!r.GetBool ("ok")) ++bad;
+	CHECK (bad == 3);	// SH-2: h 20 > 18, b 24 < 26, gjeresia 0,90 < 1,00 (2h+b = 64 ne rregull)
+	Json::Value ramps = Json::Value::Parse (R"([ { "name": "R1", "length": 6.0, "height": 0.5 }, { "name": "R2", "length": 12.0, "height": 0.6 }, { "name": "Garazhi", "kind": "vehicle", "length": 20, "height": 3.2 } ])");
+	const Json::Value rr = Checks::Ramps (cr, ramps);
+	CHECK (rr.Size () == 5);
+	CHECK (rr[static_cast<size_t> (0)].GetBool ("ok") && rr[static_cast<size_t> (1)].GetBool ("ok"));	// 8,33 % dhe 6 m
+	CHECK (rr[static_cast<size_t> (2)].GetBool ("ok") && !rr[static_cast<size_t> (3)].GetBool ("ok"));	// 5 %, por 12 m pa pushimore
+	CHECK (!rr[static_cast<size_t> (4)].GetBool ("ok"));	// 16 % > 15 %
+	Json::Value project = Json::Value::Parse (R"({ "parkingu": "30", "parkingu_pak": 1, "destinimi_kodi": "BK" })");
+	const Json::Value ac = Checks::Accessibility (cr, model, project);
+	CHECK (ac.Size () == 3);
+	CHECK (ac[static_cast<size_t> (0)].GetBool ("ok"));		// hyrja 1,00 m
+	CHECK (!ac[static_cast<size_t> (1)].GetBool ("ok"));	// D2 0,70 m
+	CHECK (!ac[static_cast<size_t> (2)].GetBool ("ok"));	// 30 x 5 % = 2 > 1
+	CHECK (Checks::IsCollective (project) && !Checks::IsCollective (Json::Value::Parse (R"({ "destinimi_kodi": "BI" })")));
+	const Json::Value cmp = Checks::ComplianceRows (cr, model, project);
+	CHECK (cmp.Size () == rooms.Size () + Checks::Stairs (cr, model, true).Size () + 0 + ac.Size ());
+	CHECK (Checks::Report (cat, project, Json::Value::MakeObject (), model, "")[0].content.find ("Blondel") != std::string::npos);
+
+	// detajet: vetem me kompozitat e modelit
+	CHECK (Details::PickComposite (cat, model, "MJ")->code == "MJ-01");
+	CHECK (Details::PickComposite (cat, model, "KP-01|KP-02") == nullptr);
+	const Json::Value av = Details::Available (cat, model, "");
+	std::set<std::string> ids;
+	for (const Json::Value& d : av.AsArray ()) ids.insert (d.GetString ("id"));
+	CHECK (ids.count ("D01") && ids.count ("D03") && ids.count ("D05") && ids.count ("D07"));
+	CHECK (!ids.count ("D04") && !ids.count ("D06"));	// pa mur bodrumi dhe pa kulm te pjerret
+	for (const Json::Value& d : av.AsArray ()) {
+		const std::string svg = Details::Svg (cat, d, model);
+		CHECK (svg.find ("<svg") == 0 && svg.find ("</svg>") != std::string::npos && svg.find ("<li>") != std::string::npos);
+	}
+	const auto lib = Details::Library (cat, Json::Value::MakeObject (), Json::Value::MakeObject (), model, "roof");
+	CHECK (lib[0].content.find ("D05") != std::string::npos && lib[0].content.find ("D01") == std::string::npos);
+	FILE* f = std::fopen ("details_sample.html", "wb");
+	if (f) { const auto all = Details::Library (cat, Json::Value::MakeObject (), Json::Value::MakeObject (), model, ""); std::fwrite (all[0].content.data (), 1, all[0].content.size (), f); std::fclose (f); }
+}
+
 static void TestMenu (const Catalog& cat)
 {
 	std::printf ("Menyja\n");
 	const Json::Value& groups = cat.Menu ()["groups"];
 	CHECK (groups.Size () == 17);
 	static const std::set<std::string> sections = { "profile", "template", "composites", "techdesc", "boq", "physics", "insolation",
-		"schedules", "plan", "license", "history", "settings", "about", "docs", "planned", "projects", "compedit", "insulation", "graphics", "favorites", "standards" };
+		"schedules", "plan", "license", "history", "settings", "about", "docs", "planned", "projects", "compedit", "insulation", "graphics", "favorites", "standards", "dims", "details" };
 	int planned = 0, live = 0;
 	for (size_t g = 0; g < groups.Size (); ++g) {
 		const Json::Value& grp = groups[g];
@@ -710,7 +764,7 @@ static void TestMenu (const Catalog& cat)
 		}
 	}
 	CHECK (groups[static_cast<size_t> (16)].GetBool ("single"));
-	CHECK (live == 62 && planned == 23);		// nderrohet kur nje modul i planifikuar implementohet
+	CHECK (live == 71 && planned == 14);		// nderrohet kur nje modul i planifikuar implementohet
 }
 
 static void TestLicense ()
@@ -828,6 +882,7 @@ int main (int argc, char** argv)
 	TestI18n (cat);
 	TestV07 (cat);
 	TestV08 (cat);
+	TestV09 (cat);
 	std::printf ("\n%d kontrolle, %d deshtime\n", checks, failures);
 	return failures == 0 ? 0 : 1;
 }

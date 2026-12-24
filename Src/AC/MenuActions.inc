@@ -11,8 +11,8 @@ static const char* const kMenuActions[ARBS_MENU_GROUPS][ARBS_MENU_MAX_ITEMS] = {
 	{ "insulation/wall", "insulation/roof", "insulation/floor", "insulation/foundation", "insulation/compare", "", "" },	// 06
 	{ "schedules", "schedules", "schedules", "schedules/materials", "schedules/finishes", "schedules", "" },	// 07
 	{ "plan", "plan/calendar", "plan", "plan/progress", "", "", "" },	// 08
-	{ "planned:09:1", "planned:09:2", "planned:09:3", "planned:09:4", "", "", "" },	// 09
-	{ "planned:10:1", "planned:10:2", "planned:10:3", "planned:10:4", "planned:10:5", "", "" },	// 10
+	{ "dims/rooms", "dims/stairs", "dims/ramps", "dims/access", "", "", "" },	// 09
+	{ "details/wall", "details/foundation", "details/roof", "details/window", "details/bridge", "", "" },	// 10
 	{ "boq/editor", "boq/recap", "boq/full", "boq/tender", "", "boq/prices", "boq/params" },	// 11
 	{ "planned:12:1", "planned:12:2", "planned:12:3", "planned:12:4", "planned:12:5", "", "" },	// 12
 	{ "standards/kosovo", "standards/en", "standards/sken", "standards/eurocode", "standards/compliance", "", "" },	// 13

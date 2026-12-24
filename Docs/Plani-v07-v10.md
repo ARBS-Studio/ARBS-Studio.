@@ -28,8 +28,8 @@ Vendimet e marra pa pyetje (mund të ndryshohen në rishikim):
 - [x] 13.1–13.5 Ligjet, standardet dhe raporti i përputhshmërisë (vetëm me dëshmi)
 
 ## v0.9 – fazat 11–12
-- [ ] 09.1–09.4 Dimensionet, shkallët, rampat, qasshmëria
-- [ ] 10.1–10.5 Biblioteka e detajeve (nga kompozitat e modelit)
+- [x] 09.1–09.4 Dimensionet, shkallët, rampat, qasshmëria
+- [x] 10.1–10.5 Biblioteka e detajeve (nga kompozitat e modelit)
 
 ## v1.0 – fazat 13–15
 - [ ] 12.1–12.5 QA/QC dhe raporti i gabimeve

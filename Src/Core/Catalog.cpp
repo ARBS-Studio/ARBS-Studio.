@@ -14,7 +14,7 @@ const std::vector<std::string>& Catalog::FileNames ()
 		"materials.json", "composites.json", "cities.json", "holidays.json",
 		"plan_template.json", "phases.json", "layers.json", "documents.json", "prices.json",
 		"destinations.json", "menu.json", "i18n_en-US.json", "i18n_de-DE.json", "thermal_bridges.json",
-		"finishes.json", "standards.json", "graphic_standard.json"
+		"finishes.json", "standards.json", "graphic_standard.json", "checks.json", "details.json"
 	};
 	return names;
 }
@@ -58,7 +58,7 @@ bool Catalog::LoadFromStrings (const std::map<std::string, std::string>& files, 
 	if (files.find ("menu.json") != files.end () && !parse ("menu.json", menuJson)) return false;
 	// finimet, standardet, standardi grafik (opsionale)
 	struct Optional { const char* name; Json::Value* target; };
-	const Optional optional[] = { { "finishes.json", &finishesJson }, { "standards.json", &standardsJson }, { "graphic_standard.json", &graphicJson } };
+	const Optional optional[] = { { "finishes.json", &finishesJson }, { "standards.json", &standardsJson }, { "graphic_standard.json", &graphicJson }, { "checks.json", &checksJson }, { "details.json", &detailsJson } };
 	for (const Optional& opt : optional) {
 		*opt.target = Json::Value::MakeObject ();
 		if (files.find (opt.name) != files.end () && !parse (opt.name, *opt.target)) return false;

@@ -67,17 +67,17 @@
       { "name": "Ndjekja e progresit", "action": "plan/progress", "prompt": "Planifikuar kundrejt realizuar" }
     ]},
     { "code": "09", "name": "Dimensionimi", "items": [
-      { "name": "Dimensionet e hapësirave", "action": "planned", "since": "0.9", "prompt": "Sipërfaqet dhe gjerësitë minimale" },
-      { "name": "Verifikimi i shkallëve", "action": "planned", "since": "0.9", "prompt": "Lartësia dhe gjerësia e shkallareve" },
-      { "name": "Verifikimi i rampave", "action": "planned", "since": "0.9", "prompt": "Pjerrësia dhe gjatësia e rampave" },
-      { "name": "Qasshmëria", "action": "planned", "since": "0.9", "prompt": "Dyert, korridoret, sanitaret dhe parkingu për persona me aftësi të kufizuara" }
+      { "name": "Dimensionet e hapësirave", "action": "dims/rooms", "prompt": "Sipërfaqet dhe gjerësitë minimale" },
+      { "name": "Verifikimi i shkallëve", "action": "dims/stairs", "prompt": "Lartësia dhe gjerësia e shkallareve" },
+      { "name": "Verifikimi i rampave", "action": "dims/ramps", "prompt": "Pjerrësia dhe gjatësia e rampave" },
+      { "name": "Qasshmëria", "action": "dims/access", "prompt": "Dyert, korridoret, sanitaret dhe parkingu për persona me aftësi të kufizuara" }
     ]},
     { "code": "10", "name": "Detajet teknike", "items": [
-      { "name": "Detajet e mureve", "action": "planned", "since": "0.9", "prompt": "Biblioteka e detajeve" },
-      { "name": "Detajet e themeleve", "action": "planned", "since": "0.9", "prompt": "Biblioteka e detajeve" },
-      { "name": "Detajet e kulmit", "action": "planned", "since": "0.9", "prompt": "Biblioteka e detajeve" },
-      { "name": "Lidhjet e dritareve", "action": "planned", "since": "0.9", "prompt": "Biblioteka e detajeve" },
-      { "name": "Detajet e urave termike", "action": "planned", "since": "0.9", "prompt": "Biblioteka e detajeve" }
+      { "name": "Detajet e mureve", "action": "details/wall", "prompt": "Biblioteka e detajeve" },
+      { "name": "Detajet e themeleve", "action": "details/foundation", "prompt": "Biblioteka e detajeve" },
+      { "name": "Detajet e kulmit", "action": "details/roof", "prompt": "Biblioteka e detajeve" },
+      { "name": "Lidhjet e dritareve", "action": "details/window", "prompt": "Biblioteka e detajeve" },
+      { "name": "Detajet e urave termike", "action": "details/bridge", "prompt": "Biblioteka e detajeve" }
     ]},
     { "code": "11", "name": "Sasitë dhe kostoja", "items": [
       { "name": "Redaktori i sasive dhe pozicioneve...", "action": "boq/editor", "prompt": "Zgjidhni pozicionet, korrigjoni sasitë, njësitë, çmimet dhe veçoritë; shtoni pozicione me dorë" },

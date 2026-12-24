@@ -11,6 +11,7 @@ Një ndryshim bëhet **Completed** vetëm pasi ARBS Studio e konfirmon në Archi
 
 | Versioni | Data | Fazat | Statusi |
 | --- | --- | --- | --- |
+| v0.9.0 | 2026-12-24 | 11–12 | Awaiting Approval |
 | v0.8.0 | 2026-12-24 | 08–10 | Awaiting Approval |
 | v0.7.0 | 2026-12-24 | 05–07 | Awaiting Approval |
 | v0.6.1 | 2026-12-24 | 04 (anglishtja amerikane) | Awaiting Approval |
@@ -18,6 +19,16 @@ Një ndryshim bëhet **Completed** vetëm pasi ARBS Studio e konfirmon në Archi
 | v0.5.1 | 2026-12-24 | 01–03 (rregullim) | Awaiting Approval |
 | v0.5.0 | 2026-12-24 | 01–03 | Awaiting Approval |
 | v0.4.3 | 2026-12-05 | – (baseline) | Completed |
+
+## v0.9.0 – Fazat 11–12: dimensionimi, detajet
+
+| ID | Moduli | Përshkrimi | Skedarët | Para → pas | Testet | Statusi |
+| --- | --- | --- | --- | --- | --- | --- |
+| CHG-0901 | Dimensionimi (09.1–09.3) | Sipërfaqet minimale të hapësirave sipas emrit të zonës; shkallët nga modeli (h, b, 2h + b, gjerësia; kolektive/individuale sipas destinimit); rampat (pjerrësia, gjatësia pa pushimore; këmbësorë/automjete) të shënuara në projekt. Kriteret e zyrës me burimin, të redaktueshme | `Data/checks.json`, `Src/Core/Checks.*`, `Src/AC/ModelReader.cpp` (shkallët), `Src/AC/CommandsV09.inc`, paleta | – → 0.9.0 | `TestV09` | Awaiting Approval |
+| CHG-0902 | Qasshmëria (09.4) | Dera e hyrjes, dyert e brendshme (gjerësia nominale), vendparkingjet për persona me aftësi të kufizuara (pjesa e zyrës, min. 1) | `Src/Core/Checks.*` | – → 0.9.0 | `TestV09` | Awaiting Approval |
+| CHG-0903 | Raporti i përputhshmërisë | Shton kontrollet e dimensionimit dhe qasshmërisë me burimin e kriterit | `Src/AC/CommandsV09.inc` | 0.8.0 → 0.9.0 | `TestV09` | Awaiting Approval |
+| CHG-0904 | Detajet (10.1–10.5) | Biblioteka e detajeve: 9 lidhje (mur–pllakë, kënd, mur–tokë–themel, mur bodrumi, atikë, strehë, shpallet dhe pragu i dritares, ballkon) të vizatuara SVG nga kompozitat ARBS të modelit me legjendën e shtresave dhe ψ; vetëm detajet që modeli i ka | `Data/details.json`, `Src/Core/Details.*`, paleta | – → 0.9.0 | `TestV09` | Awaiting Approval |
+| CHG-0905 | Gjuhët | 42 tekste të reja | `Data/i18n_*.json` | – | `check_i18n.py` | Awaiting Approval |
 
 ## v0.8.0 – Fazat 08–10: standardet, përshkrimi, skemat, plani
 

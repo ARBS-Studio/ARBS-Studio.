@@ -12,6 +12,8 @@
 #include "AC/ProjectStore.hpp"
 #include "AC/TemplateSetup.hpp"
 #include "AC/Teamwork.hpp"
+#include "Core/Checks.hpp"
+#include "Core/Details.hpp"
 #include "Core/Insulation.hpp"
 
 #include "Core/BillOfQuantities.hpp"
@@ -814,6 +816,8 @@ std::string Commands::Handle (const std::string& request)
 		{ "progress", CmdProgress },
 		{ "standards", CmdStandards },
 		{ "compliance", CmdCompliance },
+		{ "checks", CmdChecks },
+		{ "details", CmdDetails },
 		{ "restoreRevision", CmdRestoreRevision },
 		{ "license", CmdLicense },
 		{ "activateLicense", CmdActivateLicense },

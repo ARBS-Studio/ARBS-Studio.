@@ -1,0 +1,30 @@
+// ARBS Studio - kriteret e kontrollit te dimensionimit dhe qasshmerise (09.1-09.4).
+// Jane vlera te zyres, te redaktueshme; "source" tregon prejardhjen. ARBS nuk pretendon perputhje ligjore
+// me keto kritere: projektuesi i krahason me kushtet ndertimore dhe normat ne fuqi per projektin.
+{
+ "version": 1,
+ "rooms": {
+  "source": "Kriter i zyrës (orientues për banim); verifikohet me normat në fuqi",
+  "rules": [
+   { "match": ["qëndrim", "ndenj", "dhoma e ndenjes"], "minArea": 16.0 },
+   { "match": ["dhoma e gjumit", "gjumi", "prindër"], "minArea": 12.0 },
+   { "match": ["fëmij"], "minArea": 8.0 },
+   { "match": ["kuzhin"], "minArea": 5.0 },
+   { "match": ["banjo", "dush"], "minArea": 3.5 },
+   { "match": ["tualet", "wc"], "minArea": 1.2 },
+   { "match": ["depo"], "minArea": 1.0 }
+  ]
+ },
+ "stairs": {
+  "source": "Rregulla e Blondel-it (2h + b) dhe kriter i zyrës për shkallët e banimit",
+  "maxRiser": 0.18, "minTread": 0.26, "blondelMin": 0.60, "blondelMax": 0.65, "minWidth": 1.00, "minWidthCollective": 1.20
+ },
+ "ramps": {
+  "source": "Kriter i zyrës për qasje pa barriera (1:12) dhe për automjete",
+  "maxSlopePedestrian": 8.3334, "maxRunPedestrian": 9.0, "maxSlopeVehicle": 15.0
+ },
+ "access": {
+  "source": "Kriter i zyrës për qasje pa barriera; verifikohet me normat në fuqi",
+  "minEntranceDoor": 0.90, "minInteriorDoor": 0.80, "accessibleParkingShare": 0.05, "accessibleParkingMin": 1
+ }
+}

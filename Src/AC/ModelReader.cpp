@@ -418,6 +418,7 @@ Json::Value ModelReader::Read (bool selectionOnly)
 			}
 		}
 	}
+	Json::Value stairsJson = Json::Value::MakeArray ();
 	for (const API_Guid& g : Elements (API_StairID, false, selection)) {
 		API_Element el {};
 		el.header.guid = g;
@@ -425,7 +426,16 @@ Json::Value ModelReader::Read (bool selectionOnly)
 		double cx = 0.0, cy = 0.0;
 		curPart = (Center (el.header, &cx, &cy) ? Structure::BlockAt (blocks, cx, cy) : std::string ()) + (el.header.floorInd < 0 ? "|1" : "|0");
 		addElem ("E:stair:n", 1.0);
+		Json::Value st = Json::Value::MakeObject ();
+		st.Set ("id", ElementId (g));
+		st.Set ("story", static_cast<int> (el.header.floorInd));
+		st.Set ("riser", el.stair.riserHeight);
+		st.Set ("tread", el.stair.treadDepth);
+		st.Set ("width", el.stair.flightWidth);
+		st.Set ("height", el.stair.totalHeight);
+		stairsJson.Push (st);
 	}
+	model.Set ("stairs", stairsJson);
 	// pllakat bazike b/a: kati me i ulet = pllake ne toke, kati me i larte = pllake kulmi, tjerat = meskat
 	{
 		int lowest = 1000, highest = -1000;

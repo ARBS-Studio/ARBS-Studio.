@@ -1725,6 +1725,81 @@
     'standards/eurocode': function () { S.stdKind = 'eurocode'; open('standards'); },
     'standards/compliance': function () { scrollToCard($('stdComp')); click('stdComp'); }
   });
+  // ================================================================ modulet v0.9
+  // Dimensionimi dhe qasshmeria (09.1-09.4), biblioteka e detajeve (10.1-10.5).
+  Object.assign(RENDER, {
+    dims: function () {
+      const k = S.dimKind || 'rooms';
+      const tabs = [['rooms', 'Dimensionet e hapësirave'], ['stairs', 'Verifikimi i shkallëve'], ['ramps', 'Verifikimi i rampave'], ['access', 'Qasshmëria']];
+      let h = '<h2>Dimensionimi dhe qasshmëria</h2><p class="sub">Kontrolle nga modeli kundrejt kritereve të zyrës (të redaktueshme, me burimin e shënuar). Rezultati nuk është deklaratë e përputhjes ligjore.</p>';
+      h += '<div class="card"><div class="tabs">' + tabs.map(function (x) { return '<button class="b s' + (x[0] === k ? ' on' : '') + '" data-dk="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
+      if (k === 'ramps') {
+        const R = S.ramps || (S.project.rampat || []);
+        h += '<p class="note">Archicad nuk ka element «rampë»: shënoni rampat me gjatësinë horizontale dhe lartësinë që kapërcejnë.</p><table class="t" id="rmpT"><tr><th>Emri</th><th class="r">Gjatësia (m)</th><th class="r">Lartësia (m)</th><th>Lloji</th><th></th></tr>' + R.map(function (r, i) {
+          return '<tr><td><input type="text" data-rn="' + i + '" value="' + esc(r.name || '') + '"></td><td class="r"><input type="number" step="0.01" min="0" data-rl="' + i + '" value="' + esc(r.length || '') + '" style="width:70px"></td><td class="r"><input type="number" step="0.01" min="0" data-rh="' + i + '" value="' + esc(r.height || '') + '" style="width:70px"></td><td><select data-rk="' + i + '"><option value="pedestrian">Këmbësorë</option><option value="vehicle"' + (r.kind === 'vehicle' ? ' selected' : '') + '>Automjete</option></select></td><td><a data-rx="' + i + '">✕</a></td></tr>';
+        }).join('') + '</table><div class="btns"><button class="b s" id="rmpAdd">+ Shto rampë</button><button class="b s" id="rmpSave">Ruaj rampat</button></div>';
+      }
+      h += '<div class="btns"><button class="b" id="dimRun">Kontrollo</button><button class="b s" id="dimDoc">Eksporto raportin</button></div><div id="dimOut"></div></div>';
+      return h;
+    },
+    details: function () {
+      const g = S.detGroup || '';
+      const groups = [['', 'Të gjitha'], ['wall', 'Muret'], ['foundation', 'Themelet'], ['roof', 'Kulmi'], ['window', 'Dritaret'], ['bridge', 'Urat termike']];
+      let h = '<h2>Biblioteka e detajeve</h2><p class="sub">Prerje skematike të lidhjeve kryesore, të vizatuara nga kompozitat ARBS të përdorura në model; vetëm detajet që modeli i ka.</p>';
+      h += '<div class="card"><div class="tabs">' + groups.map(function (x) { return '<button class="b s' + (x[0] === g ? ' on' : '') + '" data-dg="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div><div class="btns"><button class="b" id="detDoc">Gjenero bibliotekën (HTML)</button></div></div><div id="detOut"><p class="note"><span class="spin"></span> Duke lexuar modelin…</p></div>';
+      return h;
+    }
+  });
+  function dimRows (rows) {
+    if (!rows || !rows.length) return '<p class="note">Nuk ka elemente për këtë kontroll në model.</p>';
+    return '<table class="t"><tr><th>Elementi</th><th class="r">Vlera</th><th class="r">Kriteri</th><th></th></tr>' + rows.map(function (r) {
+      return '<tr><td>' + esc(r.item) + (r.note ? '<br><span class="note">' + esc(r.note) + '</span>' : '') + '</td><td class="r">' + esc(r.value) + '</td><td class="r">' + esc(r.limit) + '</td><td>' + (r.ok ? '<span class="badge">Plotëson</span>' : '<span class="badge w">Nuk plotëson</span>') + '</td></tr>';
+    }).join('') + '</table>';
+  }
+  Object.assign(BIND, {
+    dims: function () {
+      const k = S.dimKind || 'rooms';
+      document.querySelectorAll('[data-dk]').forEach(function (b) { b.onclick = function () { S.dimKind = b.getAttribute('data-dk'); open('dims'); }; });
+      const readRamps = function () {
+        const R = [];
+        document.querySelectorAll('[data-rn]').forEach(function (i) { const n = i.getAttribute('data-rn'); R.push({ name: i.value, length: Number(document.querySelector('[data-rl="' + n + '"]').value) || 0, height: Number(document.querySelector('[data-rh="' + n + '"]').value) || 0, kind: document.querySelector('[data-rk="' + n + '"]').value }); });
+        return R;
+      };
+      if (k === 'ramps') {
+        S.ramps = S.ramps || (S.project.rampat || []).slice();
+        $('rmpAdd').onclick = function () { S.ramps = readRamps(); S.ramps.push({ name: 'Rampa ' + (S.ramps.length + 1), length: 0, height: 0, kind: 'pedestrian' }); open('dims'); };
+        $('rmpT').onclick = function (e) { const a = e.target.closest('[data-rx]'); if (!a) return; S.ramps = readRamps(); S.ramps.splice(Number(a.getAttribute('data-rx')), 1); open('dims'); };
+        $('rmpSave').onclick = function () { S.ramps = readRamps(); const p = Object.assign({}, S.project, { rampat: S.ramps }); run('saveProject', { project: p, reason: 'Rampat', pushProjectInfo: false }, 'Rampat u ruajtën').then(function (r) { if (r && r.ok) S.project = p; }); };
+      }
+      const req = function (exp) { const o = { kind: k, export: exp }; if (k === 'ramps') { S.ramps = readRamps(); o.ramps = S.ramps; } return o; };
+      const show = function (r) { if (r && r.ok) $('dimOut').innerHTML = filesHtml(r) + dimRows(r[k]); };
+      $('dimRun').onclick = function () { run('checks', req(false), 'Kontrolli u krye').then(show); };
+      $('dimDoc').onclick = function () { run('checks', req(true), 'Raporti i dimensionimit u gjenerua').then(show); };
+    },
+    details: function () {
+      const g = S.detGroup || '';
+      document.querySelectorAll('[data-dg]').forEach(function (b) { b.onclick = function () { S.detGroup = b.getAttribute('data-dg'); open('details'); }; });
+      const show = function (r) {
+        if (!r || !r.ok) return;
+        $('detOut').innerHTML = filesHtml(r) + ((r.details || []).length ? r.details.map(function (d) {
+          return '<div class="card"><h3 data-raw>' + esc(d.id + ' – ' + d.name) + '</h3><div class="detail" data-raw style="overflow:auto">' + d.svg + '</div></div>';
+        }).join('') : '<div class="card"><p class="note">Modeli nuk ka kompozitat ARBS të nevojshme për detajet e kësaj kategorie.</p></div>');
+      };
+      call('details', { group: g }).then(show);
+      $('detDoc').onclick = function () { run('details', { group: g, export: true }, 'Biblioteka e detajeve u gjenerua').then(show); };
+    }
+  });
+  Object.assign(ACTION, {
+    'dims/rooms': function () { S.dimKind = 'rooms'; open('dims'); click('dimRun'); },
+    'dims/stairs': function () { S.dimKind = 'stairs'; open('dims'); click('dimRun'); },
+    'dims/ramps': function () { S.dimKind = 'ramps'; open('dims'); },
+    'dims/access': function () { S.dimKind = 'access'; open('dims'); click('dimRun'); },
+    'details/wall': function () { S.detGroup = 'wall'; open('details'); },
+    'details/foundation': function () { S.detGroup = 'foundation'; open('details'); },
+    'details/roof': function () { S.detGroup = 'roof'; open('details'); },
+    'details/window': function () { S.detGroup = 'window'; open('details'); },
+    'details/bridge': function () { S.detGroup = 'bridge'; open('details'); }
+  });
 
   function doPending () {
     if (!S.ready) return Promise.resolve(false);
