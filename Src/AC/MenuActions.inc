@@ -3,9 +3,9 @@
 #define ARBS_MENU_GROUPS 17
 #define ARBS_MENU_MAX_ITEMS 7
 static const char* const kMenuActions[ARBS_MENU_GROUPS][ARBS_MENU_MAX_ITEMS] = {
-	{ "profile/new", "projects", "profile", "profile/params", "profile/sync", "", "" },	// 01
-	{ "template", "template/standards", "graphics", "favorites", "template/combinations", "", "" },	// 02
-	{ "composites", "composites/materials", "compedit", "compedit/order", "physics", "physics", "" },	// 03
+	{ "profile/new", "projects", "profile", "profile/params", "profile/sync", "permits", "designers" },	// 01
+	{ "template", "template/standards", "graphics", "favorites", "template/combinations", "titleblock", "" },	// 02
+	{ "composites", "composites/materials", "compedit", "compedit/order", "physics", "physics", "profiles" },	// 03
 	{ "techdesc", "profile", "techdesc/arch", "techdesc/struct", "techdesc/spec", "", "" },	// 04
 	{ "physics", "physics", "physics/bridges", "physics/mould", "", "insolation", "" },	// 05
 	{ "insulation/wall", "insulation/roof", "insulation/floor", "insulation/foundation", "insulation/compare", "", "" },	// 06
@@ -23,9 +23,9 @@ static const char* const kMenuActions[ARBS_MENU_GROUPS][ARBS_MENU_MAX_ITEMS] = {
 };
 // kMenuNames[grupi][artikulli-1]: emri shqip (UTF-8); kMenuGroupNames[grupi]: emri i nenmenyse (titulli = "GG. emri").
 static const char* const kMenuNames[ARBS_MENU_GROUPS][ARBS_MENU_MAX_ITEMS] = {
-	{ "Projekt i ri (t\xC3\xAB dh\xC3\xABna t\xC3\xAB reja)...", "Hap projektin...", "Informacioni i projektit...", "Parametrat e projektit...", "Sinkronizimi me Project Info", "", "" },
-	{ "Template arkitektonike...", "Standardet BIM (shtresat dhe em\xC3\xABrtimi)...", "Standardet grafike", "Favorites", "Kombinimet e shtresave...", "", "" },
-	{ "Gjeneruesi i kompozitave...", "Baza e materialeve...", "Redakto kompozit\xC3\xABn", "Renditja e nd\xC3\xABrtimit", "Analiza termike", "Valido kompozitat", "" },
+	{ "Projekt i ri (t\xC3\xAB dh\xC3\xABna t\xC3\xAB reja)...", "Hap projektin...", "Informacioni i projektit...", "Parametrat e projektit...", "Sinkronizimi me Project Info", "Formular\xC3\xABt (kushte, leje nd\xC3\xABrtimore, leje rr\xC3\xABnimi)...", "Vendimi dhe deklaratat e projektuesve..." },
+	{ "Template arkitektonike...", "Standardet BIM (shtresat dhe em\xC3\xABrtimi)...", "Standardet grafike", "Favorites", "Kombinimet e shtresave...", "Tabela e flet\xC3\xABs me logo...", "" },
+	{ "Gjeneruesi i kompozitave...", "Baza e materialeve...", "Redakto kompozit\xC3\xABn", "Renditja e nd\xC3\xABrtimit", "Analiza termike", "Valido kompozitat", "Profilet komplekse..." },
 	{ "Gjenero p\xC3\xABrshkrimin teknik", "T\xC3\xAB dh\xC3\xABnat e p\xC3\xABrgjithshme...", "P\xC3\xABrshkrimi arkitektonik", "P\xC3\xABrshkrimi i konstruksionit", "Specifikimi i materialeve", "", "" },
 	{ "Rezistenca termike dhe U", "Analiza e kondensimit (Glaser)", "Urat termike", "Analiza higrotermike", "", "Insolimi dhe lokacioni", "" },
 	{ "Izolimi i murit", "Izolimi i kulmit", "Izolimi i dyshemes\xC3\xAB", "Izolimi i themelit", "Krahasimi i materialeve", "", "" },

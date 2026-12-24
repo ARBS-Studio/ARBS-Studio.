@@ -74,13 +74,30 @@ static const Catalog& BaseCatalog ()
 	return s_catalog;
 }
 
+static Json::Value s_officeList;		// kompozitat e zyres
+static Json::Value s_thickness;			// trashesite e vendosura me dore ne projektin aktiv
+
+static bool RebuildCatalog (const Json::Value& list, const Json::Value& thickness, std::string* error)
+{
+	Catalog c = BaseCatalog ();
+	if (list.IsArray () && list.Size () > 0 && !c.MergeComposites (list, error)) return false;
+	if (!c.ApplyThickness (thickness, error)) return false;
+	s_merged.push_back (c);
+	s_officeList = list;
+	s_thickness = thickness;
+	return true;
+}
+
 bool SetOfficeComposites (const Json::Value& list, std::string* error)
 {
-	const Catalog& base = BaseCatalog ();
-	Catalog c = base;
-	if (list.IsArray () && list.Size () > 0 && !c.MergeComposites (list, error)) return false;
-	s_merged.push_back (c);
-	return true;
+	return RebuildCatalog (list, s_thickness, error);
+}
+
+bool SetProjectThickness (const Json::Value& map, std::string* error)
+{
+	BaseCatalog ();
+	if (map.Dump () == s_thickness.Dump ()) return true;
+	return RebuildCatalog (s_officeList, map, error);
 }
 
 const Catalog& GetCatalog ()

@@ -48,7 +48,7 @@ enum class BoundaryType {
 };
 
 struct Composite {
-	std::string code;			// p.sh. "MJ-01"
+	std::string code;			// p.sh. "MJ-001"
 	std::string name;
 	std::string usage;			// "wall", "slab", "roof"
 	std::string element;		// kategoria per Umax (shih umaxKey)

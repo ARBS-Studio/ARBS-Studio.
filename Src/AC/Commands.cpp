@@ -16,6 +16,7 @@
 #include "Core/Details.hpp"
 #include "Core/Export.hpp"
 #include "Core/Insulation.hpp"
+#include "Core/Permits.hpp"
 #include "Core/QaQc.hpp"
 
 #include "Core/BillOfQuantities.hpp"
@@ -769,6 +770,7 @@ Json::Value CmdOpen (const Json::Value& req)
 #include "AC/CommandsV08.inc"
 #include "AC/CommandsV09.inc"
 #include "AC/CommandsV10.inc"
+#include "AC/CommandsV11.inc"
 
 }	// namespace
 
@@ -828,6 +830,11 @@ std::string Commands::Handle (const std::string& request)
 		{ "exportSettings", CmdExportSettings },
 		{ "viewImage", CmdViewImage },
 		{ "aiContext", CmdAiContext },
+		{ "compositeThickness", CmdCompositeThickness },
+		{ "permitForm", CmdPermitForm },
+		{ "designers", CmdDesigners },
+		{ "titleBlock", CmdTitleBlock },
+		{ "profiles", CmdProfiles },
 		{ "restoreRevision", CmdRestoreRevision },
 		{ "license", CmdLicense },
 		{ "activateLicense", CmdActivateLicense },
@@ -867,6 +874,13 @@ std::string Commands::Handle (const std::string& request)
 				~Guard () { running = false; runningCmd.clear (); }
 			} guard (cmd);
 			try {
+				{	// trashesite e projektit aktiv (projekti mund te kete ndryshuar qe nga komanda e fundit)
+					std::string terr;
+					if (!SetProjectThickness (ProjectStore::LoadProject ()["trashesite"], &terr)) {
+						Log::Write ("trashesite e projektit nuk u zbatuan: " + terr);
+						SetProjectThickness (Json::Value (), nullptr);
+					}
+				}
 				result = it->second (req);
 				Log::End (result.GetBool ("ok"), result.GetString ("error"));
 			} catch (...) {

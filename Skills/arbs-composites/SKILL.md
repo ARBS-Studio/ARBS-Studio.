@@ -10,7 +10,7 @@ ARBS Studio është add-on për Archicad 28/29/30 për projektet në Republikën
 ## Hapat
 
 1. Shtresat: nga jashtë → brenda (mure), nga lart → poshtë (pllaka, kulme); materiali nga katalogu ARBS me λ, ρ, μ.
-2. Kodi i kompozitës: XX-00 (p.sh. MJ-11); emri në Archicad fillon me kodin që sasitë të njihen.
+2. Kodi i kompozitës: XX-00 (p.sh. MJ-011); emri në Archicad fillon me kodin që sasitë të njihen.
 3. Llogarit U (SK EN ISO 6946) dhe krahasoje me U<sub>max</sub> të Rregullores (MMPH) Nr. 04/18; kontrollo Glaser dhe f<sub>Rsi</sub>.
 4. Renditja e ndërtimit (kolona «Rendi») është kronologjike, e ndarë nga renditja fizike.
 5. Propozo korrigjime konkrete (trashësi, material) dhe arsyen.

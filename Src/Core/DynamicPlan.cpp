@@ -190,11 +190,11 @@ ModelFeatures ModelFeatures::FromModel (const Json::Value& model)
 		if (c.GetNumber ("area", 1.0) <= 0.0) continue;
 		const std::string code = c.GetString ("code");
 		f.known = true;
-		if (StartsWith (code, "MJ-")) { add ("facade"); add (code == "MJ-05" ? "facade:vent" : "facade:etics"); }
-		else if (StartsWith (code, "KR-") || code == "KP-03") { add ("roof"); add ("roof:flat"); if (code == "KR-03") add ("roof:green"); }
+		if (StartsWith (code, "MJ-")) { add ("facade"); add (code == "MJ-005" ? "facade:vent" : "facade:etics"); }
+		else if (StartsWith (code, "KR-") || code == "KP-003") { add ("roof"); add ("roof:flat"); if (code == "KR-003") add ("roof:green"); }
 		else if (StartsWith (code, "KP-")) { add ("roof"); add ("roof:pitched"); }
-		else if (StartsWith (code, "MT-") || code == "TH-03") add ("basementWalls");
-		else if (code == "DY-06") { add ("roof"); add ("roof:pitched"); }	// tavan nen nenkulm => kulm i pjerret mbi te
+		else if (StartsWith (code, "MT-") || code == "TH-003") add ("basementWalls");
+		else if (code == "DY-006") { add ("roof"); add ("roof:pitched"); }	// tavan nen nenkulm => kulm i pjerret mbi te
 	}
 	// kompozitat jo-ARBS: dihet vetem lloji i elementit
 	for (const Json::Value& u : model["unknownComposites"].AsArray ()) {

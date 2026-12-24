@@ -59,7 +59,7 @@ Json::Value CmdFavorites (const Json::Value& req)
 	std::vector<Item> items;
 	for (const Composite& c : cat.Composites ()) {
 		API_AttributeIndex idx;
-		if (!TemplateSetup::FindAttributeByName (API_CompWallID, ToUni (CompositeBuilder::CompositeAttributeName (c)), &idx)) continue;
+		if (!CompositeBuilder::FindComposite (c.code, &idx)) continue;
 		items.push_back ({ &c, idx });
 		Json::Value o = Json::Value::MakeObject ();
 		o.Set ("code", c.code);
@@ -76,7 +76,7 @@ Json::Value CmdFavorites (const Json::Value& req)
 	for (const Item& it : items) {
 		const Composite& c = *it.c;
 		API_ElemTypeID type = c.usage == "slab" ? API_SlabID : (c.usage == "roof" ? API_RoofID : API_WallID);
-		API_Favorite fav (ToUni ("ARBS \xC2\xB7 " + c.name));
+		API_Favorite fav (ToUni (CompositeBuilder::CompositeAttributeName (c)));
 		fav.element.header.type = API_ElemType (type);
 		if (ACAPI_Element_GetDefaults (&fav.element, nullptr) != NoError) { errors.Push (Json::Value (c.code + ": parazgjedhjet e vegl\xC3\xABs")); continue; }
 		const double t = c.TotalThickness ();
@@ -94,7 +94,7 @@ Json::Value CmdFavorites (const Json::Value& req)
 			fav.element.roof.shellBase.thickness = t;
 		}
 		GS::Array<GS::UniString> folder;
-		folder.Push ("ARBS Studio");
+		folder.Push (type == API_WallID ? ToUni ("Muret") : type == API_SlabID ? ToUni ("Pllakat dhe dyshemet\xC3\xAB") : ToUni ("Kulmet"));
 		fav.folder = folder;
 		const GSErrCode e = ACAPI_Favorite_Create (fav);
 		if (e == NoError) ++created;

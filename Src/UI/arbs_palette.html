@@ -512,11 +512,13 @@
         list.filter(function (c) { return c.usage === g[0]; }).forEach(function (c) {
           const badge = c.umax > 0 ? (c.compliant ? '<span class="badge">U ' + num(c.u, 3) + ' ≤ ' + num(c.umax) + '</span>' : '<span class="badge e">U ' + num(c.u, 3) + ' &gt; ' + num(c.umax) + '</span>') : '<span class="badge w">U ' + num(c.u, 2) + '</span>';
           h += '<div class="comp" data-code="' + c.code + '"><div class="h"><input type="checkbox" data-comp="' + c.code + '" checked><div class="n"><b>' + esc(c.code) + '</b> ' + esc(c.name) + '<small>' + num(c.thickness / 10, 1) + ' cm · ' + esc(c.umaxLabel || 'pa kërkesë U') + '</small></div>' + badge + '</div>';
-          h += '<div class="layers">' + layerBar(c) + '<table>' + c.layers.map(function (l) { return '<tr><td>' + esc(l.material) + (l.vent ? ' <i class="note">(vent.)</i>' : '') + '</td><td class="r">' + num(l.d / 10, l.d < 10 ? 2 : 1) + ' cm</td><td class="r">λ ' + num(l.lambda, 3) + '</td></tr>'; }).join('') + '</table><p class="note">' + esc(c.description) + '</p></div></div>';
+          const own = !!((S.project.trashesite || {})[c.code]);
+          h += '<div class="layers">' + layerBar(c) + '<table>' + c.layers.map(function (l, i) { return '<tr><td>' + esc(l.material) + (l.vent ? ' <i class="note">(vent.)</i>' : '') + '</td><td class="r"><input type="number" min="0.01" max="300" step="any" data-th="' + c.code + '" data-i="' + i + '" value="' + (Math.round(l.d * 10) / 100) + '" style="width:64px" title="Trashësia e shtresës"> cm</td><td class="r">λ ' + num(l.lambda, 3) + '</td></tr>'; }).join('') + '<tr><td><b>Trashësia gjithsej</b></td><td class="r"><b data-tt="' + c.code + '">' + num(c.thickness / 10, 1) + '</b> cm</td><td></td></tr></table><p class="note">' + esc(c.description) + '</p>';
+          h += (own ? '<p class="note"><b>Trashësitë janë ndryshuar me dorë në këtë projekt.</b></p>' : '') + '<div class="btns"><button class="b" data-thmake="' + c.code + '">Ruaj dhe vendose në Archicad</button><button class="b s" data-thsave="' + c.code + '">Ruaj trashësitë</button>' + (own ? '<button class="b s" data-threset="' + c.code + '">Kthe vlerat standarde</button>' : '') + '</div></div></div>';
         });
       });
-      h += '</div><label class="chk"><input type="checkbox" id="updComp"><span>Përditëso kompozitat dhe materialet ekzistuese me të njëjtin emër</span></label>';
-      h += '<div class="btns"><button class="b" id="mkComp">Krijo në Archicad</button><button class="b s" id="allComp">Zgjidh / hiq të gjitha</button></div><div id="compReport"></div>';
+      h += '</div><label class="chk"><input type="checkbox" id="updComp"><span>Përditëso kompozitat dhe materialet ekzistuese (edhe emrat e vjetër)</span></label>';
+      h += '<div class="btns"><button class="b" id="mkComp">Krijo në Archicad</button><button class="b s" id="allComp">Zgjidh / hiq të gjitha</button><button class="b s" id="thFrom">Merr trashësitë nga Archicad</button></div><p class="note">Hapni një kompozitë për të ndryshuar trashësinë e shtresave. Vlerat ruhen në këtë projekt dhe përdoren në fizikë, paramasë dhe përshkrim.</p><div id="compReport"></div>';
       return h;
     },
 
@@ -609,7 +611,7 @@
       let h = '<h2>Paramasa dhe parallogaria</h2><p class="sub">Sasitë nga modeli (kompozitat ARBS sipas shtresave, kolonat, trarët, elementet bazike, zonat, dyert dhe dritaret) × çmimet njësi të tregut në Kosovë' + (pl.priceLevel ? ' (' + esc(pl.priceLevel) + ')' : '') + '.</p>';
       h += '<div class="card"><h3>Parametrat</h3><div class="row"><label class="f"><span>TVSH (%)</span><input type="number" step="any" id="bqVat" value="' + esc(b.vat) + '"></label><label class="f"><span>Të paparashikuarat (%)</span><input type="number" step="any" id="bqCont" value="' + esc(b.contingency) + '"></label><label class="f"><span>Koeficienti i çmimeve</span><input type="number" step="0.01" id="bqFac" value="' + esc(b.factor) + '"></label></div>';
       h += '<label class="chk"><input type="checkbox" id="bqZero"' + (b.includeZero ? ' checked' : '') + '><span>Shfaq edhe pozicionet me sasi 0<small>p.sh. për t\'i plotësuar me dorë në Word/Excel</small></span></label>';
-      h += '<p class="note">Dokumentet: <b>Excel (.xlsx) me formula të gjalla</b> (shumat, totalet e grupeve, rekapitulimi, TVSH; për blloqe një fletë për secilin bllok + rekapitulimi), parallogaria (HTML + Word) dhe paramasa për ofertim pa çmime (Word + Excel). Emërtoni kompozitat me kodin ARBS (p.sh. «MJ-01 …») që sasitë e shtresave të njihen.</p>';
+      h += '<p class="note">Dokumentet: <b>Excel (.xlsx) me formula të gjalla</b> (shumat, totalet e grupeve, rekapitulimi, TVSH; për blloqe një fletë për secilin bllok + rekapitulimi), parallogaria (HTML + Word) dhe paramasa për ofertim pa çmime (Word + Excel). Emërtoni kompozitat me kodin ARBS (p.sh. «MJ-001 …») që sasitë e shtresave të njihen.</p>';
       h += '<div class="btns"><button class="b" id="mkBoq">Krijo Excel-in dhe dokumentet</button><button class="b s" id="prevBoq">Vetëm llogarit</button></div></div>';
       h += '<div class="card"><h3>Redaktori i pozicioneve</h3><p class="note">Zgjidhni grupet dhe pozicionet që hyjnë në paramasë, korrigjoni sasinë (bosh = sasia nga modeli), njësinë, çmimin (bosh = çmimi i listës) dhe veçoritë (klasa e betonit, profili i dritares, prodhuesi…) që shtohen në përshkrim dhe ndryshojnë çmimin. Shtoni pozicione me dorë. Zgjedhjet ruhen te projekti.</p>';
       h += '<div class="btns"><button class="b s" id="edLoad">' + (S.boqEd ? 'Rillogarit nga modeli' : 'Hap redaktorin (lexon modelin)') + '</button>' + (S.boqEd ? '<button class="b s" id="edSave">Ruaj zgjedhjet</button><button class="b s" id="edReset">Pastro zgjedhjet</button>' : '') + '</div><div id="boqEd"></div></div><div id="boqOut"></div>';
@@ -628,7 +630,7 @@
       return h;
     },
     physics: function () {
-      const ENV = /^(MJ|MT|MB|DY-0[1-46]|KR|KP-0[13]|TH-0[13])/;
+      const ENV = /^(MJ|MT|MB-001|DY-00[1-46]|KR|KP-00[13]|TH-00[13])/;
       const used = ((S.model && S.model.composites) || []).filter(function (c) { return ENV.test(c.code); });
       let h = '<h2>Fizika ndërtimore nga modeli</h2><p class="sub">Koeficienti U (SK EN ISO 6946), kontrolli U<sub>max</sub> dhe difuzioni i avullit (Glaser) për kompozitat e përdorura.</p>';
       h += '<div class="card"><h3>Kompozitat në model</h3>';
@@ -847,7 +849,7 @@
           if (v.combinations) html += '<li>Kombinime të reja: <b>' + (C.create || 0) + '</b>' + ((C.update || []).length ? ' · <b>' + C.update.length + ' ekzistuese do të përditësohen</b> (dukshmëria e shtresave mbishkruhet): ' + esc(C.update.slice(0, 4).join(', ')) + (C.update.length > 4 ? ' …' : '') : '') + '</li>';
           if (v.viewMap) html += '<li>View Map: dosjet dhe pamjet për fazat ' + esc((v.phases || []).join(', ')) + '; pamjet ekzistuese me të njëjtin emër nuk krijohen sërish</li>';
           if (v.layoutBook) html += '<li>Layout Book: deri në <b>' + (v.sheetsMax || 0) + '</b> fleta; fletat ekzistuese me të njëjtin emër anashkalohen</li>';
-          html += '<li>Fshihen: <b>0</b>. Template-i nuk fshin asgjë.</li></ul><p class="note">Ndryshimet mund të zhbëhen me Undo të Archicad-it.</p>';
+          html += '<li>Fshihen: <b>0</b>. Template-i nuk fshin asgjë.</li></ul><p class="note">Atributet nuk kthehen me Undo; mund t’i ndryshoni ose fshini te Options › Element Attributes.</p>';
           return confirmDialog('Konfirmo template-in', html, 'Krijo').then(function (ok) {
             return ok ? run('setupTemplate', Object.assign({ confirmed: true }, req), 'Template-i u krijua') : null;
           });
@@ -862,6 +864,25 @@
     composites: function () {
       document.querySelectorAll('.comp .n').forEach(function (n) { n.onclick = function () { n.closest('.comp').classList.toggle('open'); }; });
       $('allComp').onclick = function () { const boxes = document.querySelectorAll('[data-comp]'); const all = Array.prototype.every.call(boxes, function (b) { return b.checked; }); boxes.forEach(function (b) { b.checked = !all; }); };
+      const thOf = function (code) { return Array.prototype.map.call(document.querySelectorAll('[data-th="' + code + '"]'), function (x) { return Math.round((parseFloat(String(x.value).replace(',', '.')) || 0) * 100) / 10; }); };
+      const thApply = function (r, code) {
+        if (!r || !r.ok) return r;
+        S.project.trashesite = r.trashesite; S.catalog.composites = r.composites;
+        const top = $('main').scrollTop; open('composites');
+        const el = code && document.querySelector('.comp[data-code="' + code + '"]'); if (el) el.classList.add('open');
+        $('main').scrollTop = top;
+        return r;
+      };
+      const thSave = function (code) {
+        const d = thOf(code);
+        if (d.some(function (v) { return !(v >= 0.1 && v <= 3000); })) { status('Trashësia e shtresës duhet të jetë 0,01 – 300 cm.', 'err'); return Promise.resolve(null); }
+        return run('compositeThickness', { code: code, d: d }, 'Trashësitë u ruajtën').then(function (r) { return thApply(r, code); });
+      };
+      document.querySelectorAll('[data-th]').forEach(function (x) { x.oninput = function () { const c = x.getAttribute('data-th'); document.querySelector('[data-tt="' + c + '"]').textContent = num(thOf(c).reduce(function (a, b) { return a + b; }, 0) / 10, 1); }; });
+      document.querySelectorAll('[data-thsave]').forEach(function (b) { b.onclick = function () { thSave(b.getAttribute('data-thsave')); }; });
+      document.querySelectorAll('[data-thmake]').forEach(function (b) { b.onclick = function () { const c = b.getAttribute('data-thmake'); thSave(c).then(function (r) { if (r && r.ok) createCompositesFlow([c], true); }); }; });
+      document.querySelectorAll('[data-threset]').forEach(function (b) { b.onclick = function () { const c = b.getAttribute('data-threset'); run('compositeThickness', { code: c, reset: true }, 'Vlerat standarde u kthyen').then(function (r) { thApply(r, c); }); }; });
+      $('thFrom').onclick = function () { run('compositeThickness', { fromArchicad: true }, 'Trashësitë u lexuan nga Archicad').then(function (r) { if (thApply(r) && r.ok) status('Kompozita të përditësuara nga Archicad: ' + r.changed, 'ok'); }); };
       $('mkComp').onclick = function () {
         const codes = []; document.querySelectorAll('[data-comp]').forEach(function (c) { if (c.checked) codes.push(c.getAttribute('data-comp')); });
         const req = { codes: codes, update: $('updComp').checked };
@@ -877,7 +898,7 @@
           html += '<li>Kompozita të reja: <b>' + (C.create || []).length + '</b>' + list(C.create || []) + '</li>';
           if ((C.update || []).length) html += '<li><b>Kompozita ekzistuese që përditësohen (mbishkruhen): ' + C.update.length + '</b>' + list(C.update) + '</li>';
           if ((C.keep || []).length) html += '<li>Kompozita ekzistuese që nuk preken: ' + C.keep.length + '</li>';
-          html += '<li>Fshihen: <b>0</b>.</li></ul><p class="note">Ndryshimet mund të zhbëhen me Undo të Archicad-it.</p>';
+          html += '<li>Fshihen: <b>0</b>.</li></ul><p class="note">Atributet nuk kthehen me Undo; mund t’i ndryshoni ose fshini te Options › Element Attributes.</p>';
           if (!(M.create || []).length && !(C.create || []).length && !(M.update || []).length && !(C.update || []).length) {
             status('Asgjë për të krijuar: të gjitha kompozitat e zgjedhura ekzistojnë.', 'ok');
             return null;
@@ -1377,7 +1398,7 @@
       if (!(M.create || []).length && !(C.create || []).length && !(M.update || []).length && !(C.update || []).length) { status('Asgjë për të krijuar: të gjitha kompozitat e zgjedhura ekzistojnë.', 'ok'); return null; }
       let html = '<p>Në projektin aktiv:</p><ul><li>Materiale të reja: <b>' + (M.create || []).length + '</b></li><li>Kompozita të reja: <b>' + (C.create || []).length + '</b></li>';
       if ((C.update || []).length) html += '<li><b>Kompozita ekzistuese që përditësohen (mbishkruhen): ' + C.update.length + '</b></li>';
-      html += '<li>Fshihen: <b>0</b>.</li></ul><p class="note">Ndryshimet mund të zhbëhen me Undo të Archicad-it.</p>';
+      html += '<li>Fshihen: <b>0</b>.</li></ul><p class="note">Atributet nuk kthehen me Undo; mund t’i ndryshoni ose fshini te Options › Element Attributes.</p>';
       return confirmDialog('Konfirmo kompozitat', html, 'Krijo në Archicad').then(function (ok) { return ok ? run('createComposites', Object.assign({ confirmed: true }, req), 'Kompozitat u krijuan') : null; });
     });
   }
@@ -1404,7 +1425,7 @@
       const C = E.cur;
       if (C) {
         const umaxKeys = []; E.catalog.forEach(function (c) { if (c.umax && umaxKeys.indexOf(c.umax) < 0) umaxKeys.push(c.umax); });
-        h += '<div class="card"><h3>' + esc(C.code) + '</h3><div class="row"><label class="f"><span>Kodi (XX-00)</span><input type="text" id="ceCode" value="' + esc(C.code) + '"></label><label class="f"><span>Emri</span><input type="text" id="ceName" value="' + esc(C.name.replace(C.code + ' ', '')) + '"></label></div>';
+        h += '<div class="card"><h3>' + esc(C.code) + '</h3><div class="row"><label class="f"><span>Kodi (XX-000)</span><input type="text" id="ceCode" value="' + esc(C.code) + '"></label><label class="f"><span>Emri</span><input type="text" id="ceName" value="' + esc(C.name.replace(C.code + ' ', '')) + '"></label></div>';
         h += '<div class="row"><label class="f"><span>Përdorimi</span><select id="ceUse">' + [['wall', 'Mur'], ['slab', 'Pllakë / dysheme'], ['roof', 'Kulm']].map(function (o) { return '<option value="' + o[0] + '"' + (C.usage === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>';
         h += '<label class="f"><span>Kërkesa U<sub>max</sub></span><select id="ceUmax"><option value="">pa kërkesë U</option>' + umaxKeys.map(function (k) { return '<option value="' + esc(k) + '"' + (C.umax === k ? ' selected' : '') + ' data-raw>' + esc(k) + '</option>'; }).join('') + '</select></label></div>';
         h += '<table class="t" id="ceLayers"><tr><th>Nr.</th><th>Materiali</th><th class="r">d (mm)</th><th title="Renditja e ndërtimit">Rendi</th><th>B/F/V</th><th></th></tr>';
@@ -1424,7 +1445,7 @@
     },
     insulation: function () {
       const I = S.ins || {};
-      const kinds = { wall: ['Muri', /^(MJ|MT|MB|MN-03)/], roof: ['Kulmi', /^(KR|KP|DY-06)/], floor: ['Dyshemeja', /^DY-0[1-4]/], foundation: ['Themeli', /^(TH|MT)/], compare: ['Krahasimi i materialeve', /^(MJ|MT|MB|KR|KP|DY|TH)/] };
+      const kinds = { wall: ['Muri', /^(MJ|MT|MB)/], roof: ['Kulmi', /^(KR|KP|DY-006)/], floor: ['Dyshemeja', /^DY-00[1-4]/], foundation: ['Themeli', /^(TH|MT)/], compare: ['Krahasimi i materialeve', /^(MJ|MT|MB|KR|KP|DY|TH)/] };
       const k = I.kind || 'wall';
       let h = '<h2>Kalkulatori i izolimit</h2><p class="sub">Trashësia e izolimit për U të kërkuar sipas SK EN ISO 6946, sasia nga modeli dhe kostoja nga lista e çmimeve (pa çmime të shpikura).</p>';
       h += '<div class="card"><div class="tabs">' + Object.keys(kinds).map(function (x) { return '<button class="b s' + (x === k ? ' on' : '') + '" data-ik="' + x + '">' + kinds[x][0] + '</button>'; }).join('') + '</div>';
@@ -1598,7 +1619,7 @@
           return '<tr><td>' + p.index + '</td><td>' + esc(p.use) + '</td><td class="r">' + (p.now < 0 ? '–' : num(p.now, 2)) + '</td><td class="r">' + (p.change ? '<b>' + num(p.new, 2) + '</b>' : num(p.new, 2)) + '</td></tr>';
         }).join('') + '</table><div class="btns"><button class="b" id="gsApply"' + (r.changes ? '' : ' disabled') + '>Zbato standardin grafik</button></div>';
         if ($('gsApply')) $('gsApply').onclick = function () {
-          confirmDialog('Zbato standardin grafik?', '<p>Në tabelën aktive të lapsave ndryshojnë trashësitë e <b>' + r.changes + '</b> lapsave.</p><p class="note">Ndryshimet mund të zhbëhen me Undo të Archicad-it.</p>', 'Zbato').then(function (ok) {
+          confirmDialog('Zbato standardin grafik?', '<p>Në tabelën aktive të lapsave ndryshojnë trashësitë e <b>' + r.changes + '</b> lapsave.</p><p class="note">Atributet nuk kthehen me Undo; mund t’i ndryshoni ose fshini te Options › Element Attributes.</p>', 'Zbato').then(function (ok) {
             if (ok) run('graphicStandard', { confirmed: true }, 'Standardi grafik u zbatua').then(show);
           });
         };
@@ -2015,6 +2036,123 @@
     'exportdocs/docx': function () { click_ex('docx'); }
   });
   function click_ex (f) { const b = document.querySelector('[data-ex="' + f + '"]'); if (b) b.click(); }
+
+  // ================================================================ modulet v1.1
+  // Formularet e lejeve (01.6), vendimi dhe deklaratat (01.7), tabela e fletes (02.6), profilet (03.7)
+  Object.assign(RENDER, {
+    permits: function () {
+      const P = S.permits = S.permits || { id: 'kushte' };
+      let h = '<h2>Formularët e lejeve</h2><p class="sub">Të dhënat merren nga projekti, profili i zyrës dhe modeli. Plotësoni ose ndryshoni çdo fushë me dorë.</p>';
+      h += '<div class="card"><label class="f"><span>Formulari</span><select id="pfSel">' + [['kushte', 'Kushte ndërtimore (Shtojca 1)'], ['leje1', 'Leje ndërtimore, Kategoria I (Shtojca 2)'], ['leje2', 'Leje ndërtimore, Kategoria II (Shtojca 3)'], ['rrenim', 'Leje rrënimi (kërkesë e lirë)']].map(function (o) { return '<option value="' + o[0] + '"' + (P.id === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label></div>';
+      return h + '<div id="pfBox"><div class="card"><p class="note"><span class="spin"></span> Duke ngarkuar…</p></div></div>';
+    },
+    designers: function () {
+      return '<h2>Vendimi dhe deklaratat e projektuesve</h2><p class="sub">Shkruani projektuesin përgjegjës për çdo fushë. Fushat bosh nuk hyjnë në dokumente.</p><div id="dsBox"><div class="card"><p class="note"><span class="spin"></span> Duke ngarkuar…</p></div></div>';
+    },
+    titleblock: function () {
+      return '<h2>Tabela e fletës me logo</h2><p class="sub">Vizatohet në masterat A4–A0 të krijuar nga template-i: korniza, objekti, investitori, lokacioni, faza, përmbajtja dhe numri i fletës. Të dhënat ndjekin Project Info vetë.</p><div class="card" id="tbBox"><p class="note"><span class="spin"></span> Duke ngarkuar…</p></div>';
+    },
+    profiles: function () {
+      return '<h2>Profilet komplekse</h2><p class="sub">Krijohen te Options › Element Attributes › Profile Manager. Dimensionet janë pikënisje dhe ndryshohen aty.</p><div class="card" id="pcBox"><p class="note"><span class="spin"></span> Duke ngarkuar…</p></div>';
+    }
+  });
+  function profileSvg (p) {
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    p.parts.forEach(function (q) { q.p.forEach(function (c) { x0 = Math.min(x0, c[0]); x1 = Math.max(x1, c[0]); y0 = Math.min(y0, c[1]); y1 = Math.max(y1, c[1]); }); });
+    const col = { 'EPS-F': '#f3e3a0', 'XPS': '#f2c9c9', 'ZHAV': '#d9cfbf', 'BET-DOB': '#e3e3e3', 'BET-PJE': '#d5d9dd', 'PLL-BET': '#c4cad1', 'LLA-DEK': '#fff' };
+    const k = Math.max((x1 - x0) / 74, (y1 - y0) / 74);
+    return '<svg width="78" height="78" viewBox="0 0 78 78" style="flex:none">' + p.parts.map(function (q) { return '<polygon points="' + q.p.map(function (c) { return (2 + (c[0] - x0) / k + (74 - (x1 - x0) / k) / 2).toFixed(1) + ',' + (76 - (c[1] - y0) / k - (74 - (y1 - y0) / k) / 2).toFixed(1); }).join(' ') + '" fill="' + (col[q.m] || '#aeb6bf') + '" stroke="#1d2733" stroke-width=".8"/>'; }).join('') + '</svg>';
+  }
+  Object.assign(BIND, {
+    permits: function () {
+      const P = S.permits;
+      $('pfSel').onchange = function () { P.id = $('pfSel').value; open('permits'); };
+      const values = function () { const v = {}; document.querySelectorAll('[data-pf]').forEach(function (x) { if (x.value !== x.getAttribute('data-auto')) v[x.getAttribute('data-pf')] = x.value; }); return v; };
+      const show = function (r) {
+        if (!$('pfBox') || S.section !== 'permits') return;
+        if (!r || !r.ok) { $('pfBox').innerHTML = '<div class="card"><p class="note">' + esc((r && r.error) || 'Formulari nuk u ngarkua.') + '</p></div>'; return; }
+        if (r.formularet) S.project.formularet = r.formularet;
+        const F = r.form;
+        let h = '<p class="note" data-raw>' + esc(F.ref) + '. ' + esc(F.note) + '</p>';	// formulari zyrtar mbetet shqip
+        F.sections.forEach(function (s) {
+          h += '<div class="card" data-raw><h3>' + esc(s.title) + '</h3>' + s.fields.map(function (f) {
+            const at = ' data-pf="' + esc(f.key) + '" data-auto="' + esc(f.auto || '') + '"';
+            let c;
+            if (f.type === 'area') c = '<textarea' + at + '>' + esc(f.value || '') + '</textarea>';
+            else if (f.type === 'text') c = '<input type="text"' + at + ' value="' + esc(f.value || '') + '">';
+            else { const o = f.type === 'choice' ? f.options : (f.type === 'yna' ? ['Po', 'Jo', 'NA'] : ['Po', 'Jo']); c = '<select' + at + '><option value="">–</option>' + o.map(function (x) { return '<option value="' + esc(x) + '"' + (f.value === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select>'; }
+            return '<label class="f"><span>' + esc(f.label) + '</span>' + c + '</label>';
+          }).join('') + '</div>';
+        });
+        h += '<div class="btns"><button class="b" id="pfDoc">Krijo dokumentin në Word</button><button class="b s" id="pfSave">Ruaj</button></div><div id="pfOut">' + filesHtml(r) + '</div>';
+        $('pfBox').innerHTML = h;
+        $('pfSave').onclick = function () { run('permitForm', { form: P.id, values: values() }, 'Formulari u ruajt').then(function (x) { if (x && x.ok) S.project.formularet = x.formularet; }); };
+        $('pfDoc').onclick = function () { run('permitForm', { form: P.id, values: values(), export: true }, 'Formulari u krijua').then(function (x) { if (x && x.ok) { S.project.formularet = x.formularet; $('pfOut').innerHTML = filesHtml(x); } }); };
+      };
+      call('permitForm', { form: P.id }).then(show);
+    },
+    designers: function () {
+      const values = function () { const v = {}; document.querySelectorAll('[data-ds]').forEach(function (x) { const k = x.getAttribute('data-ds').split(':'); (v[k[0]] = v[k[0]] || {})[k[1]] = x.value.trim(); }); return v; };
+      call('designers', {}).then(function (r) {
+        if (!$('dsBox') || S.section !== 'designers') return;
+        if (!r || !r.ok) { $('dsBox').innerHTML = '<div class="card"><p class="note">' + esc((r && r.error) || 'Projektuesit nuk u ngarkuan.') + '</p></div>'; return; }
+        $('dsBox').innerHTML = r.designers.map(function (d) {
+          return '<div class="card"><h3>' + esc(d.name) + '</h3><label class="f"><span>Emri dhe mbiemri</span><input type="text" data-ds="' + d.id + ':emri" value="' + esc(d.emri || '') + '"></label><div class="row"><label class="f"><span>Titulli</span><input type="text" data-ds="' + d.id + ':titulli" value="' + esc(d.titulli || '') + '"></label><label class="f"><span>Nr. i licencës</span><input type="text" data-ds="' + d.id + ':licenca" value="' + esc(d.licenca || '') + '"></label></div></div>';
+        }).join('') + '<div class="btns"><button class="b" id="dsVen">Krijo vendimin</button><button class="b" id="dsDek">Krijo deklaratat</button><button class="b s" id="dsSave">Ruaj</button></div><p class="note">Teksti është përgatitur nga ARBS: lexojeni dhe përshtateni në Word para nënshkrimit.</p><div id="dsOut"></div>';
+        const go2 = function (kind, label) { run('designers', { values: values(), export: kind }, label).then(function (x) { if (x && x.ok) { S.project.projektuesit_roleve = x.projektuesit_roleve; $('dsOut').innerHTML = filesHtml(x); } }); };
+        $('dsSave').onclick = function () { go2('', 'Projektuesit u ruajtën'); };
+        $('dsVen').onclick = function () { go2('vendimi', 'Vendimi u krijua'); };
+        $('dsDek').onclick = function () { go2('deklaratat', 'Deklaratat u krijuan'); };
+      });
+    },
+    titleblock: function () {
+      const show = function (r) {
+        if (!$('tbBox') || S.section !== 'titleblock') return;
+        const L = (r && r.info) || [];
+        if (!L.length) { $('tbBox').innerHTML = '<p class="note">' + esc((r && r.error) || 'Projekti nuk ka mastera ARBS. Krijoni së pari Layout Book te Template.') + '</p><div class="btns"><button class="b s" id="tbTpl">Hap Template</button></div>'; $('tbTpl').onclick = function () { open('template'); }; return; }
+        const rep = r.report;
+        $('tbBox').innerHTML = '<table class="t"><tr><th>Masteri</th><th class="r">Letra (mm)</th><th>Tabela</th></tr>' + L.map(function (m) { return '<tr><td data-raw>' + esc(m.name) + '</td><td class="r">' + num(m.w, 0) + ' × ' + num(m.h, 0) + '</td><td>' + (m.exists ? 'E krijuar' : 'Mungon') + '</td></tr>'; }).join('') + '</table>' +
+          '<p class="note">Zyra: <b>' + esc(S.office.kompania || '–') + '</b> · ' + esc(S.office.arkitekti || '–') + '</p>' + (rep ? '<p class="note">Mastera të përditësuar: <b>' + rep.masters + '</b>' + (rep.errors.length ? '<br><span style="color:var(--err)">' + rep.errors.map(esc).join('<br>') + '</span>' : '') + '</p>' : '') + (S.office.logo ? '<p><img alt="" src="' + esc(S.office.logo) + '" style="max-width:140px;max-height:60px"></p>' : '') + '<label class="f"><span>Logoja e zyrës (PNG ose JPG)</span><input type="file" accept="image/png,image/jpeg" id="tbLogo"></label><div class="btns"><button class="b" id="tbMake">Vizato tabelën</button></div>';
+        $('tbLogo').onchange = function () {
+          const f = $('tbLogo').files[0]; if (!f) return;
+          const rd = new FileReader();
+          rd.onload = function () {
+            const im = new Image();
+            im.onerror = function () { status('Figura nuk u lexua.', 'err'); };
+            im.onload = function () {
+              const k = Math.min(1, 900 / Math.max(im.width, im.height)), cv = document.createElement('canvas');
+              cv.width = Math.max(1, Math.round(im.width * k)); cv.height = Math.max(1, Math.round(im.height * k));
+              cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+              S.office.logo = cv.toDataURL('image/png');
+              run('saveOffice', { office: S.office }, 'Logoja u ruajt').then(function () { show(r); });
+            };
+            im.src = rd.result;
+          };
+          rd.readAsDataURL(f);
+        };
+        $('tbMake').onclick = function () {
+          confirmDialog('Tabela e fletës', '<p>Në <b>' + L.length + '</b> mastera vizatohen korniza dhe tabela. Margjinat e masterit bëhen 0, sepse kornizën e vizaton ARBS (20 mm majtas, 10 mm anët e tjera).</p><p class="note">Tabela e mëparshme e ARBS zëvendësohet; vizatimet tuaja në master nuk preken. Të dhënat e projektit shkruhen edhe në Project Info.</p>', 'Vizato').then(function (ok) { if (ok) run('titleBlock', { confirmed: true }, 'Tabela e fletës u vizatua').then(show); });
+        };
+      };
+      call('titleBlock', {}).then(show);
+    },
+    profiles: function () {
+      const show = function (r) {
+        if (!$('pcBox') || S.section !== 'profiles') return;
+        if (!r || !r.ok) { $('pcBox').innerHTML = '<p class="note">' + esc((r && r.error) || 'Profilet nuk u ngarkuan.') + '</p>'; return; }
+        const rep = r.report, use = { wall: 'mur', beam: 'tra', column: 'kolonë' };
+        $('pcBox').innerHTML = r.profiles.map(function (p) {
+          return '<label class="chk" style="align-items:center;gap:8px"><input type="checkbox" data-pc="' + esc(p.code) + '"' + (p.exists ? ' disabled' : ' checked') + '>' + profileSvg(p) + '<span><b>' + esc(p.code) + '</b> <span data-raw>' + esc(p.name) + '</span><br><span class="note" data-raw>' + esc(p.size) + '</span> <span class="note">' + p.use.map(function (u) { return '<span>' + use[u] + '</span>'; }).join(', ') + '</span>' + (p.exists ? ' <span class="badge">Ekziston</span>' : '') + '</span></label>';
+        }).join('') + (rep ? '<p class="note">Profile të krijuara: <b>' + rep.profiles + '</b>' + (rep.errors.length ? '<br><span style="color:var(--err)">' + rep.errors.map(esc).join('<br>') + '</span>' : '') + '</p>' : '') + '<div class="btns"><button class="b" id="pcMake">Krijo në Archicad</button></div>';
+        $('pcMake').onclick = function () {
+          const codes = Array.prototype.filter.call(document.querySelectorAll('[data-pc]'), function (x) { return x.checked; }).map(function (x) { return x.getAttribute('data-pc'); });
+          if (!codes.length) { status('Zgjidhni të paktën një profil.', 'err'); return; }
+          confirmDialog('Konfirmo profilet', '<p>Profile të reja: <b>' + codes.length + '</b>. Materialet që mungojnë krijohen bashkë me to.</p><p class="note">Profilet ekzistuese nuk preken.</p>', 'Krijo në Archicad').then(function (ok) { if (ok) run('profiles', { confirmed: true, codes: codes }, 'Profilet u krijuan').then(show); });
+        };
+      };
+      call('profiles', {}).then(show);
+    }
+  });
 
   function doPending () {
     if (!S.ready) return Promise.resolve(false);

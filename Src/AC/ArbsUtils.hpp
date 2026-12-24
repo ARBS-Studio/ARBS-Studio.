@@ -29,6 +29,8 @@ void          CopyToUChar (const GS::UniString& s, GS::uchar_t* dst, size_t capa
 const Catalog& GetCatalog ();
 // Kompozitat e zyres (redaktori i kompozitave, Data ne profilin e zyres "kompozitat_zyres")
 bool SetOfficeComposites (const Json::Value& list, std::string* error);
+// Trashesite e shtresave te vendosura me dore per projektin aktiv (projekti "trashesite")
+bool SetProjectThickness (const Json::Value& map, std::string* error);
 std::string    CatalogError ();
 
 std::string LogoDataUri ();						// logoja ARBS si data URI (PNG)

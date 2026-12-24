@@ -24,6 +24,8 @@
 /* [  3] */			"Informacioni i projektit...^ES^EE^EI^ED^EW^E3^EL"
 /* [  4] */			"Parametrat e projektit...^ES^EE^EI^ED^EW^E3^EL"
 /* [  5] */			"Sinkronizimi me Project Info^ES^EE^EI^ED^EW^E3^EL"
+/* [  6] */			"Formularët (kushte, leje ndërtimore, leje rrënimi)...^ES^EE^EI^ED^EW^E3^EL"
+/* [  7] */			"Vendimi dhe deklaratat e projektuesve...^ES^EE^EI^ED^EW^E3^EL"
 }
 
 'STR#' 32502 "ARBS Studio menu 02" {
@@ -34,6 +36,7 @@
 /* [  3] */			"Standardet grafike^ES^EE^EI^ED^EW^E3^EL"
 /* [  4] */			"Favorites^ES^EE^EI^ED^EW^E3^EL"
 /* [  5] */			"Kombinimet e shtresave...^ES^EE^EI^ED^EW^E3^EL"
+/* [  6] */			"Tabela e fletës me logo...^ES^EE^EI^ED^EW^E3^EL"
 }
 
 'STR#' 32503 "ARBS Studio menu 03" {
@@ -45,6 +48,7 @@
 /* [  4] */			"Renditja e ndërtimit^ES^EE^EI^ED^EW^E3^EL"
 /* [  5] */			"Analiza termike^ES^EE^EI^ED^EW^E3^EL"
 /* [  6] */			"Valido kompozitat^ES^EE^EI^ED^EW^E3^EL"
+/* [  7] */			"Profilet komplekse...^ES^EE^EI^ED^EW^E3^EL"
 }
 
 'STR#' 32504 "ARBS Studio menu 04" {
@@ -201,6 +205,8 @@
 /* [  3] */			"Investitori, lokacioni, kadastra, kategoria dhe destinimi"
 /* [  4] */			"Sipërfaqet, etazhiteti, lartësia, distancat dhe treguesit urbanistikë"
 /* [  5] */			"Ruan të dhënat e projektit dhe i shkruan në Project Info të Archicad-it"
+/* [  6] */			"Kërkesat për kushte ndërtimore, leje ndërtimore dhe leje rrënimi, të plotësuara nga projekti"
+/* [  7] */			"Vendimi për projektuesit përgjegjës dhe deklarata për secilin projektues"
 }
 
 'STR#' 32522 "ARBS Studio prompt 02" {
@@ -211,6 +217,7 @@
 /* [  3] */			"Graphic Overrides dhe Pen Sets"
 /* [  4] */			"Favorites për muret, pllakat dhe kulmet me kompozitat ARBS"
 /* [  5] */			"12 kombinimet e shtresave sipas fazave dhe disiplinave"
+/* [  6] */			"Korniza dhe tabela e fletës me të dhënat e projektit dhe logon e zyrës"
 }
 
 'STR#' 32523 "ARBS Studio prompt 03" {
@@ -222,6 +229,7 @@
 /* [  4] */			"Renditja kronologjike e shtresave, e ndarë nga renditja fizike"
 /* [  5] */			"U dhe kontrolli kundrejt Umax për kompozitat e modelit"
 /* [  6] */			"Kontrolli i U, kondensimit dhe kodit ARBS të kompozitave"
+/* [  7] */			"Themele, atika, mure rrethuese dhe korniza si profile të Archicad-it"
 }
 
 'STR#' 32524 "ARBS Studio prompt 04" {

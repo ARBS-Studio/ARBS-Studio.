@@ -1,0 +1,64 @@
+// ARBS Studio - formularet e lejeve dhe rolet e projektuesve.
+// Fushat ndjekin Shtojcat 1, 2 dhe 3 te UA (MMPH) Nr. 06/2017 (Kategoria I dhe II). "src": nga merret vlera
+// (project:<fusha>, office:<fusha>, model:net|floors, role:<roli>:<fusha>). "type": text | area | yn (Po/Jo) | yna (Po/Jo/NA) | choice.
+// ARBS pergatit te dhenat; dorezimi behet ne formularin e komunes.
+{
+ "version": 1,
+ "note": "Të dhënat janë të renditura sipas formularit zyrtar. Dorëzimi bëhet në formularin e komunës, i nënshkruar nga aplikuesi.",
+ "roles": [
+  { "id": "menaxher", "name": "Menaxheri i projektit", "part": "koordinimi i dokumentacionit teknik" },
+  { "id": "arkitekt", "name": "Arkitektura", "part": "projekti arkitektonik" },
+  { "id": "konstruksion", "name": "Konstruksioni (statika)", "part": "projekti konstruktiv" },
+  { "id": "elektro", "name": "Instalimet elektrike", "part": "projekti i instalimeve elektrike" },
+  { "id": "makineri", "name": "Instalimet makinerike", "part": "projekti i instalimeve makinerike (ngrohje, ftohje, ventilim)" },
+  { "id": "hidro", "name": "Ujësjellësi dhe kanalizimi", "part": "projekti i ujësjellësit dhe kanalizimit" },
+  { "id": "zjarr", "name": "Mbrojtja nga zjarri", "part": "elaborati i mbrojtjes nga zjarri" },
+  { "id": "gjeodet", "name": "Gjeodezia", "part": "incizimi gjeodezik" }
+ ],
+ "forms": [
+  { "id": "kushte", "code": "L01", "file": "Kerkese-per-kushte-ndertimore", "name": "Kushte ndërtimore (Shtojca 1)", "title": "KËRKESË PËR KUSHTE NDËRTIMORE", "ref": "Shtojca Nr. 1, UA (MMPH) Nr. 06/2017 – Kategoria I dhe II",
+   "sections": [
+    { "title": "1. Informacionet rreth aplikuesit", "fields": [
+     { "key": "agjent", "label": "Aplikuesi është agjent i autorizuar", "type": "yn" }, { "key": "emri", "label": "Emri dhe mbiemri / subjekti", "src": "project:investitori" },
+     { "key": "id", "label": "Nr. personal / nr. i biznesit" }, { "key": "adresa_ap", "label": "Adresa e aplikuesit", "src": "project:adresa_inv" }, { "key": "tel", "label": "Telefoni" }, { "key": "email", "label": "Email" },
+     { "key": "kontakti", "label": "Mënyra e kontaktit", "type": "choice", "options": ["Telefon", "Email"] } ] },
+    { "title": "2. Detajet rreth vendndërtimit", "fields": [
+     { "key": "adresa", "label": "Adresa / përshkrimi i vendndërtimit", "src": "project:adresa" }, { "key": "zk", "label": "Zona kadastrale", "src": "project:zona_kadastrale" }, { "key": "parcela", "label": "Nr. i parcelës kadastrale", "src": "project:parcela" }, { "key": "gps", "label": "Koordinatat GPS (Kosova REF)", "src": "project:gps" } ] },
+    { "title": "3. Mjedisi rrethues (50 m)", "fields": [
+     { "key": "rreth", "label": "Ka ndërtime brenda 50 m", "type": "yn" }, { "key": "rreth_kat", "label": "Kategoria e ndërtimeve përreth", "type": "choice", "options": ["I", "II", "III"] }, { "key": "rreth_p", "label": "Përshkrimi i ndërtimeve përreth", "type": "area" } ] },
+    { "title": "4. Kushtet e propozuara", "fields": [
+     { "key": "destinimi", "label": "a) Destinimi i shfrytëzimit të tokës", "src": "project:destinimi" }, { "key": "vrr", "label": "b) Vija rregulluese (VRR), m", "src": "project:vrr" },
+     { "key": "vn_rruga", "label": "c.1) Vija e ndërtimit – rruga publike, m" }, { "key": "vn_ad", "label": "c.2) Vija e ndërtimit – ana e djathtë, m" }, { "key": "vn_am", "label": "c.3) Vija e ndërtimit – ana e majtë, m" }, { "key": "vn_p", "label": "c.4) Vija e ndërtimit – prapa, m" },
+     { "key": "lartesia", "label": "d) Lartësia ndaj rrugës publike, m", "src": "project:lartesia" }, { "key": "lart_p", "label": "e) Lartësia ndaj kufirit – prapa, m" }, { "key": "lart_ad", "label": "e) Lartësia ndaj kufirit – ana e djathtë, m" }, { "key": "lart_am", "label": "e) Lartësia ndaj kufirit – ana e majtë, m" },
+     { "key": "ishpk", "label": "f) ISHPKZh, %", "src": "calc:ishpk" }, { "key": "sagjp", "label": "g) SAGJP, %" }, { "key": "isn", "label": "h) ISN", "src": "calc:isn" }, { "key": "snp", "label": "i) SNP, %" },
+     { "key": "parking", "label": "j) Numri i vendparkimeve", "src": "project:parkingu" }, { "key": "materialet", "label": "k) Materialet e jashtme", "type": "area" },
+     { "key": "qasja", "label": "l) Qasje e pakufizuar në rrugë dhe infrastrukturë", "type": "yna" }, { "key": "ndotja", "label": "m) Ndotje ose zhurmë më e madhe", "type": "yna" }, { "key": "mbrojtur", "label": "n) Punë në zona të mbrojtura ose të veçanta", "type": "yna" }, { "key": "tjeter", "label": "o) Tjetër", "type": "area" } ] },
+    { "title": "5. Dokumentet e kërkuara nga aplikuesi", "fields": [
+     { "key": "d_gjeo", "label": "a) Incizimi gjeodezik dhe ortofoto", "type": "yn" }, { "key": "d_foto", "label": "b) Fotot e parcelës dhe të ndërtesave brenda 50 m", "type": "yn" }, { "key": "d_konc", "label": "c) Projekti konceptual", "type": "yn" } ] },
+    { "title": "6. Dokumentet nga komuna (One Stop Shop)", "fields": [
+     { "key": "k_prona", "label": "a) Kopja e planit dhe certifikata e pronës", "type": "yn" }, { "key": "k_elektro", "label": "b) Pëlqimi – energjia elektrike", "type": "yn" }, { "key": "k_uje", "label": "b) Pëlqimi – ujësjellësi dhe kanalizimi", "type": "yn" }, { "key": "k_ngrohje", "label": "b) Pëlqimi – ngrohja", "type": "yn" }, { "key": "k_mjedis", "label": "b) Pëlqimi – mjedisi", "type": "yn" }, { "key": "k_zjarr", "label": "b) Pëlqimi – mbrojtja nga zjarri", "type": "yn" } ] } ] },
+  { "id": "leje1", "code": "L02", "file": "Kerkese-per-leje-ndertimore-Kat-I", "name": "Leje ndërtimore, Kategoria I (Shtojca 2)", "title": "KËRKESË PËR LEJE NDËRTIMORE – KATEGORIA I", "ref": "Shtojca Nr. 2, UA (MMPH) Nr. 06/2017", "include": "leje",
+   "designers": [ { "key": "p_ark", "label": "Arkitekti", "role": "arkitekt" }, { "key": "p_gjeo", "label": "Gjeodeti", "role": "gjeodet" } ],
+   "uses": ["Banim", "Bujqësor", "Depo", "Transport", "Objekt shtesë", "Tjetër"],
+   "docs": [ { "key": "a_kushtet", "label": "a) Akti ligjor që vendos kushtet ndërtimore", "type": "yna" }, { "key": "a_lic", "label": "b) Licencat e profesionistëve", "type": "yna" }, { "key": "a_ideor", "label": "c) Tri kopje fizike dhe një digjitale të Projektit Ideor", "type": "yna" }, { "key": "a_dekl", "label": "d) Deklarata e projektuesve për fazat e Projektit Kryesor", "type": "yna" } ] },
+  { "id": "leje2", "code": "L03", "file": "Kerkese-per-leje-ndertimore-Kat-II", "name": "Leje ndërtimore, Kategoria II (Shtojca 3)", "title": "KËRKESË PËR LEJE NDËRTIMORE – KATEGORIA II", "ref": "Shtojca Nr. 3, UA (MMPH) Nr. 06/2017", "include": "leje",
+   "designers": [ { "key": "p_men", "label": "Menaxheri i projektit", "role": "menaxher" }, { "key": "p_ark", "label": "Arkitekti", "role": "arkitekt" }, { "key": "p_kon", "label": "Inxhinieri i ndërtimtarisë", "role": "konstruksion" }, { "key": "p_mak", "label": "Inxhinieri i makinerisë", "role": "makineri" }, { "key": "p_ele", "label": "Inxhinieri i elektroteknikës", "role": "elektro" }, { "key": "p_hid", "label": "Inxhinieri i hidroteknikës", "role": "hidro" } ],
+   "uses": ["Banim me shumë njësi", "Banim i përbashkët", "Hoteleri", "Shërbime komerciale / publike", "Tregti", "Industri / depo", "Arsim / kërkim", "Rekreacion / sport", "Bujqësi", "Tjetër"],
+   "docs": [ { "key": "a_kushtet", "label": "a) Akti ligjor që vendos kushtet ndërtimore", "type": "yna" }, { "key": "a_lic", "label": "b) Licencat e profesionistëve", "type": "yna" }, { "key": "a_kryesor", "label": "c) Tri kopje fizike dhe një digjitale të Projektit Kryesor (arkitektura, struktura, instalimet, elaborati gjeomekanik, organizimi i vendndërtimit, fizika ndërtimore, mbrojtja nga zjarri)", "type": "yna" } ] },
+  { "id": "rrenim", "code": "L04", "file": "Kerkese-per-leje-rrenimi", "name": "Leje rrënimi (kërkesë e lirë)", "title": "KËRKESË PËR LEJE RRËNIMI", "ref": "Kërkesë e lirë – jo formular zyrtar. Procedura: UA (MMPH) Nr. 06/2017", "note": "Për lejen e rrënimit ARBS nuk ka formular zyrtar. Kjo është kërkesë e lirë: kërkoni në komunë formularin e tyre dhe barteni të dhënat.",
+   "sections": [
+    { "title": "1. Aplikuesi", "fields": [ { "key": "emri", "label": "Emri dhe mbiemri / subjekti", "src": "project:investitori" }, { "key": "id", "label": "Nr. personal / nr. i biznesit" }, { "key": "adresa_ap", "label": "Adresa e aplikuesit", "src": "project:adresa_inv" }, { "key": "tel", "label": "Telefoni" }, { "key": "email", "label": "Email" } ] },
+    { "title": "2. Objekti që rrënohet", "fields": [ { "key": "adresa", "label": "Adresa", "src": "project:adresa" }, { "key": "zk", "label": "Zona kadastrale", "src": "project:zona_kadastrale" }, { "key": "parcela", "label": "Nr. i parcelës kadastrale", "src": "project:parcela" }, { "key": "r_dest", "label": "Destinimi ekzistues" }, { "key": "r_katet", "label": "Etazhiteti ekzistues" }, { "key": "r_sip", "label": "Sipërfaqja bruto ekzistuese, m²" }, { "key": "r_kon", "label": "Konstruksioni ekzistues" }, { "key": "r_viti", "label": "Viti i ndërtimit" } ] },
+    { "title": "3. Rrënimi", "fields": [ { "key": "r_lloji", "label": "Rrënimi", "type": "choice", "options": ["I plotë", "I pjesshëm"] }, { "key": "r_arsye", "label": "Arsyeja", "type": "area" }, { "key": "r_metoda", "label": "Mënyra e rrënimit dhe masat mbrojtëse", "type": "area" }, { "key": "r_mbetje", "label": "Largimi i mbetjeve", "type": "area" }, { "key": "r_kyc", "label": "Shkyçja nga rrjetet publike është siguruar", "type": "yn" } ] } ] }
+ ],
+ "leje": {
+  "before": [
+   { "title": "1. Informatat e aplikuesit", "fields": [ { "key": "agjent", "label": "Aplikuesi i autorizuar", "type": "yn" }, { "key": "emri", "label": "Emri dhe mbiemri / subjekti", "src": "project:investitori" }, { "key": "id", "label": "Nr. personal / nr. i biznesit" }, { "key": "adresa_ap", "label": "Adresa e aplikuesit", "src": "project:adresa_inv" }, { "key": "tel", "label": "Telefoni" }, { "key": "email", "label": "Email" }, { "key": "kontakti", "label": "Mënyra e kontaktit", "type": "choice", "options": ["Telefon", "Email"] } ] },
+   { "title": "2. Vendndërtimi", "fields": [ { "key": "adresa", "label": "Adresa / përshkrimi i vendndërtimit", "src": "project:adresa" }, { "key": "zk", "label": "Zona kadastrale", "src": "project:zona_kadastrale" }, { "key": "parcela", "label": "Nr. i parcelës kadastrale", "src": "project:parcela" }, { "key": "gps", "label": "Koordinatat GPS (Kosova REF)", "src": "project:gps" } ] } ],
+  "after": [
+   { "title": "5. Punët ndërtimore", "fields": [ { "key": "pershkrimi", "label": "a) Përshkrimi i punëve", "type": "area", "src": "project:destinimi" }, { "key": "vlera", "label": "b) Vlera investive, €" }, { "key": "bts", "label": "c) Sipërfaqja totale, m²", "src": "project:bts" }, { "key": "neto", "label": "d) Sipërfaqja neto e banimit, m²", "src": "model:net" }, { "key": "katet", "label": "e) Numri i kateve", "src": "project:katet" }, { "key": "lartesia", "label": "e) Lartësia, m", "src": "project:lartesia" } ] },
+   { "title": "6. Infrastruktura", "fields": [ { "key": "i_rruge", "label": "Rrugë publike", "type": "yn" }, { "key": "i_kyc", "label": "Kyçje në rrugë", "type": "yn" }, { "key": "i_shteg", "label": "Shtigje", "type": "yn" }, { "key": "i_reja", "label": "Rrugë të reja", "type": "yn" }, { "key": "i_ndric", "label": "Ndriçim", "type": "yn" }, { "key": "i_sem", "label": "Semaforë", "type": "yn" }, { "key": "i_uje", "label": "Ujësjellës", "type": "yn" }, { "key": "i_atm", "label": "Ujëra atmosferike", "type": "yn" }, { "key": "i_ele", "label": "Energji elektrike", "type": "yn" }, { "key": "i_term", "label": "Energji termike", "type": "yn" }, { "key": "i_tele", "label": "Telekomunikim", "type": "yn" }, { "key": "i_tj", "label": "Tjetër" } ] },
+   { "title": "7. Kushtet e veçanta", "fields": [ { "key": "v_rrezik", "label": "a) Materiale të rrezikshme", "type": "yn" }, { "key": "v_zone", "label": "b) Zonë e mbrojtur", "type": "yn" }, { "key": "v_trash", "label": "c) Rindërtim i trashëgimisë kulturore", "type": "yn" } ] },
+   { "title": "8.1 Dokumentet nga One Stop Shop", "fields": [ { "key": "o_prona", "label": "a) Kopja e planit dhe certifikata e pronësisë", "type": "yna" }, { "key": "o_infra", "label": "b) Pëlqimet për infrastrukturën teknike", "type": "yna" }, { "key": "o_trash", "label": "c) Aprovimet për trashëgimi kulturore", "type": "yna" }, { "key": "o_vnm", "label": "d) Pëlqimi për vlerësimin e ndikimit në mjedis", "type": "yna" }, { "key": "o_zjarr", "label": "e) Pëlqimi për mbrojtjen nga zjarri", "type": "yna" } ] } ]
+ }
+}

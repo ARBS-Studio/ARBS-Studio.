@@ -19,8 +19,14 @@ public:
 
 	static std::string MaterialAttributeName (const Material& m);
 	static std::string CompositeAttributeName (const Composite& c);
-	// "MJ-01 Mur i ..." -> "MJ-01" (ose "" nese nuk eshte kompozite ARBS)
+	// "MJ-001 Mur i ..." -> "MJ-001" (ose "" nese nuk eshte kompozite ARBS)
 	static std::string CodeFromName (const std::string& name);
+	static bool FindComposite (const std::string& code, API_AttributeIndex* index);
+	static Json::Value ThicknessInArchicad ();
+
+	// Profilet komplekse nga Data/profiles.json. preview: vetem lista; krijohen ato me kodet e dhena
+	static Json::Value ProfileList ();
+	static Json::Value CreateProfiles (const std::vector<std::string>& codes);
 
 private:
 	static bool EnsureMaterial (const Material& m, bool update, API_AttributeIndex* index, Json::Value& report);

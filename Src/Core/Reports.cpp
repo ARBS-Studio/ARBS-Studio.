@@ -391,7 +391,7 @@ ReportOutput Reports::TechnicalDescription (const Catalog& cat, const Json::Valu
 					b << "<h3>Struktura e projektit sipas blloqeve, hyrjeve dhe nj\xC3\xABsive</h3>" << blocks;
 			} else if (t == "[[TABELA_KOMPOZITAVE]]") {
 				if (comps.empty ()) {
-					b << "<p class=\"note\">N\xC3\xAB model nuk u gjet\xC3\xABn kompozita ARBS (kodet MJ-, MT-, MB-, MN-, DY-, KR-, KP-, TH-). Krijoni kompozitat nga paleta ARBS dhe p\xC3\xABrdorini n\xC3\xAB mure, pllaka dhe kulme.</p>";
+					b << "<p class=\"note\">N\xC3\xAB model nuk u gjet\xC3\xABn kompozita ARBS (kodet MJ-, MT-, MB-, DY-, KR-, KP-, TH-). Krijoni kompozitat nga paleta ARBS dhe p\xC3\xABrdorini n\xC3\xAB mure, pllaka dhe kulme.</p>";
 				} else {
 					b << "<table><tr><th style=\"width:9%\">Kodi</th><th>Kompozita / shtresat</th><th class=\"n\">d (cm)</th></tr>";
 					for (const Composite* c : comps)

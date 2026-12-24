@@ -222,7 +222,7 @@ std::map<std::string, double> BillOfQuantities::ModelQuantities (const Catalog& 
 	}
 	q["BTS"] = bts;
 	double gj = NumField (project, "gjurma");
-	if (gj <= 0.0) gj = std::max (q["C:TH:a"], q["C:DY-01:a"]);
+	if (gj <= 0.0) gj = std::max (q["C:TH:a"], q["C:DY-001:a"]);
 	if (gj <= 0.0) gj = groundZones * 1.15;
 	if (gj <= 0.0 && bts > 0.0) gj = bts / 2.0;
 	q["GJ"] = Round (gj, 2);

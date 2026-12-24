@@ -309,7 +309,7 @@ static bool EnsureMaster (const std::string& size, API_DatabaseUnId* master, int
 	static const Paper papers[] = { { "A4", 297.0, 210.0 }, { "A3", 420.0, 297.0 }, { "A2", 594.0, 420.0 }, { "A1", 841.0, 594.0 }, { "A0", 1189.0, 841.0 } };
 	const Paper* p = &papers[1];
 	for (const Paper& x : papers) if (size == x.name) p = &x;
-	const GS::UniString name = ToUni (std::string ("ARBS ") + p->name + " horizontale");
+	const GS::UniString name = ToUni (std::string (p->name) + " horizontale");
 
 	// kerko masterin ekzistues
 	GS::Array<API_DatabaseUnId> masters;
@@ -317,7 +317,7 @@ static bool EnsureMaster (const std::string& size, API_DatabaseUnId* master, int
 	for (const API_DatabaseUnId& id : masters) {
 		API_DatabaseInfo info {};
 		info.databaseUnId = id;
-		if (ACAPI_Window_GetDatabaseInfo (&info) == NoError && GS::UniString (info.name) == name) { *master = id; return true; }
+		if (ACAPI_Window_GetDatabaseInfo (&info) == NoError && (GS::UniString (info.name) == name || GS::UniString (info.name) == ToUni ("ARBS ") + name)) { *master = id; return true; }
 	}
 
 	API_DatabaseInfo info {};

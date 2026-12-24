@@ -1,0 +1,35 @@
+// ARBS Studio - profilet komplekse (Profile Manager). Koordinatat ne cm, konturet te mbyllura ne menyre automatike.
+// "m" = materiali nga Data/materials.json; "use": wall, beam, column. Dimensionet jane pikenisje: ndryshohen ne Profile Manager.
+{
+ "version": 1,
+ "profiles": [
+  { "code": "PR-001", "name": "Themeli shirit nga betoni i armuar", "use": ["wall", "beam"], "size": "60 × 80 cm", "parts": [
+   { "m": "BET-DOB", "p": [[-35, -10], [35, -10], [35, 0], [-35, 0]] },
+   { "m": "BET-AR", "core": true, "p": [[-30, 0], [30, 0], [30, 40], [12.5, 40], [12.5, 80], [-12.5, 80], [-12.5, 40], [-30, 40]] } ] },
+  { "code": "PR-002", "name": "Themeli shirit me termoizolim XPS", "use": ["wall", "beam"], "size": "60 × 80 cm", "parts": [
+   { "m": "BET-DOB", "p": [[-35, -10], [35, -10], [35, 0], [-35, 0]] },
+   { "m": "BET-AR", "core": true, "p": [[-30, 0], [30, 0], [30, 40], [12.5, 40], [12.5, 80], [-12.5, 80], [-12.5, 40], [-30, 40]] },
+   { "m": "XPS", "p": [[-20.5, 40], [-12.5, 40], [-12.5, 80], [-20.5, 80]] } ] },
+  { "code": "PR-003", "name": "Atika me termoizolim EPS", "use": ["wall", "beam"], "size": "h = 80 cm", "parts": [
+   { "m": "BET-AR", "core": true, "p": [[0, 0], [15, 0], [15, 80], [0, 80]] },
+   { "m": "EPS-F", "p": [[-10, 0], [0, 0], [0, 80], [-10, 80]] },
+   { "m": "EPS-F", "p": [[15, 0], [20, 0], [20, 80], [15, 80]] },
+   { "m": "LLA-DEK", "p": [[-11, 0], [-10, 0], [-10, 80], [-11, 80]] },
+   { "m": "BET-PJE", "p": [[-13, 80], [22, 80], [22, 83], [-13, 85]] } ] },
+  { "code": "PR-004", "name": "Muri rrethues nga betoni me kapele", "use": ["wall"], "size": "h = 170 cm", "parts": [
+   { "m": "BET-AR", "core": true, "p": [[-25, 0], [25, 0], [25, 30], [10, 30], [10, 165], [-10, 165], [-10, 30], [-25, 30]] },
+   { "m": "BET-C30", "p": [[-15, 165], [15, 165], [15, 169], [0, 172], [-15, 169]] } ] },
+  { "code": "PR-005", "name": "Muri mbajtës në formë L", "use": ["wall"], "size": "h = 200 cm", "parts": [
+   { "m": "BET-DOB", "p": [[-40, -10], [110, -10], [110, 0], [-40, 0]] },
+   { "m": "BET-AR", "core": true, "p": [[-30, 0], [100, 0], [100, 30], [25, 30], [20, 200], [0, 200], [0, 30], [-30, 30]] } ] },
+  { "code": "PR-006", "name": "Trotuari me bordurë", "use": ["wall", "beam"], "size": "120 cm", "parts": [
+   { "m": "ZHAV", "p": [[0, -30], [120, -30], [120, -10], [0, -10]] },
+   { "m": "BET-DOB", "core": true, "p": [[0, -10], [120, -10], [120, 0], [0, 0]] },
+   { "m": "PLL-BET", "p": [[0, 0], [120, 0], [120, 6], [0, 6]] },
+   { "m": "BET-C30", "p": [[120, -20], [132, -20], [132, 6], [120, 6]] } ] },
+  { "code": "PR-007", "name": "Korniza dekorative e fasadës nga EPS", "use": ["wall", "beam"], "size": "12 × 20 cm", "parts": [
+   { "m": "EPS-F", "core": true, "p": [[0, 0], [5, 0], [5, 6], [9, 10], [9, 14], [12, 14], [12, 20], [0, 20]] } ] },
+  { "code": "PR-008", "name": "Trau i armuar në formë T", "use": ["beam"], "size": "60 × 50 cm", "parts": [
+   { "m": "BET-AR", "core": true, "p": [[-12.5, 0], [12.5, 0], [12.5, 32], [30, 32], [30, 50], [-30, 50], [-30, 32], [-12.5, 32]] } ] }
+ ]
+}

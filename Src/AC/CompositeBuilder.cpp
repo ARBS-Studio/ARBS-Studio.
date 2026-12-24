@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cmath>
 #include <map>
 #include <set>
 
@@ -15,7 +16,7 @@ namespace AC {
 
 std::string CompositeBuilder::MaterialAttributeName (const Material& m)
 {
-	return "ARBS \xC2\xB7 " + m.name;		// "ARBS . ..."
+	return m.name;
 }
 
 std::string CompositeBuilder::CompositeAttributeName (const Composite& c)
@@ -25,13 +26,69 @@ std::string CompositeBuilder::CompositeAttributeName (const Composite& c)
 
 std::string CompositeBuilder::CodeFromName (const std::string& name)
 {
-	// formati: dy shkronja te medha, '-', dy shifra (p.sh. "MJ-01")
-	if (name.size () < 5) return "";
-	if (!std::isupper (static_cast<unsigned char> (name[0])) || !std::isupper (static_cast<unsigned char> (name[1])) || name[2] != '-' ||
-		!std::isdigit (static_cast<unsigned char> (name[3])) || !std::isdigit (static_cast<unsigned char> (name[4])))
-		return "";
-	if (name.size () > 5 && name[5] != ' ') return "";
-	return name.substr (0, 5);
+	// "MJ-001 Muri ..." ose "MJ-001-Muri ..."; edhe kodet e vjetra "MJ-01 Mur ..."
+	for (const size_t n : { size_t (6), size_t (5) }) {
+		if (name.size () < n) continue;
+		if (name.size () > n && std::isalnum (static_cast<unsigned char> (name[n]))) continue;
+		const std::string code = Catalog::NormalizeCode (name.substr (0, n));
+		if (!code.empty ()) return code;
+	}
+	return "";
+}
+
+// Atributet ekzistuese: kompozita gjendet sipas kodit (edhe me emrin e vjeter "MJ-01 ..." ose te riemertuar nga perdoruesi)
+static std::map<std::string, API_AttributeIndex> ExistingComposites (std::map<std::string, std::string>* names = nullptr)
+{
+	std::map<std::string, API_AttributeIndex> out;
+	GS::Array<API_Attribute> attrs;
+	ACAPI_Attribute_GetAttributesByType (API_CompWallID, attrs);
+	for (const API_Attribute& a : attrs) {
+		API_Attribute full {};
+		GS::UniString n;
+		full.header.typeID = API_CompWallID;
+		full.header.index = a.header.index;
+		full.header.uniStringNamePtr = &n;
+		if (ACAPI_Attribute_Get (&full) != NoError) continue;
+		const std::string name = ToUtf8 (n);
+		const std::string code = CompositeBuilder::CodeFromName (name);
+		if (code.empty () || out.count (code) > 0) continue;
+		out[code] = a.header.index;
+		if (names != nullptr) (*names)[code] = name;
+	}
+	return out;
+}
+
+bool CompositeBuilder::FindComposite (const std::string& code, API_AttributeIndex* index)
+{
+	const auto all = ExistingComposites ();
+	const auto it = all.find (code);
+	if (it == all.end ()) return false;
+	if (index != nullptr) *index = it->second;
+	return true;
+}
+
+// materiali me emrin e ri, ose me emrin e vjeter "ARBS . <emri>" (deri ne v1.0)
+static bool FindMaterial (const Material& m, API_AttributeIndex* index, bool* legacy)
+{
+	if (legacy != nullptr) *legacy = false;
+	if (TemplateSetup::FindAttributeByName (API_BuildingMaterialID, ToUni (CompositeBuilder::MaterialAttributeName (m)), index)) return true;
+	if (!TemplateSetup::FindAttributeByName (API_BuildingMaterialID, ToUni ("ARBS \xC2\xB7 " + m.name), index)) return false;
+	if (legacy != nullptr) *legacy = true;
+	return true;
+}
+
+// a eshte materiali i krijuar nga ARBS (prodhuesi "ARBS Studio")? Materialet e perdoruesit me te njejtin emer nuk preken.
+static bool IsArbsMaterial (const API_AttributeIndex& index)
+{
+	API_Attribute a {};
+	GS::UniString name, id, manufacturer, description;
+	a.header.typeID = API_BuildingMaterialID;
+	a.header.index = index;
+	a.header.uniStringNamePtr = &name;
+	a.buildingMaterial.id = &id;
+	a.buildingMaterial.manufacturer = &manufacturer;
+	a.buildingMaterial.description = &description;
+	return ACAPI_Attribute_Get (&a) == NoError && ToUtf8 (manufacturer) == "ARBS Studio";
 }
 
 static std::string Lower (std::string s)
@@ -103,8 +160,8 @@ bool CompositeBuilder::EnsureMaterial (const Material& m, bool update, API_Attri
 {
 	GS::UniString name = ToUni (MaterialAttributeName (m));
 	API_AttributeIndex existing;
-	const bool exists = TemplateSetup::FindAttributeByName (API_BuildingMaterialID, name, &existing);
-	if (exists && !update) { *index = existing; return true; }
+	const bool exists = FindMaterial (m, &existing, nullptr);
+	if (exists && (!update || !IsArbsMaterial (existing))) { *index = existing; return true; }
 
 	GS::UniString id = ToUni (m.archicadId.empty () ? m.id : m.archicadId);
 	GS::UniString manufacturer ("ARBS Studio");
@@ -152,18 +209,21 @@ Json::Value CompositeBuilder::Preview (const std::vector<std::string>& codes, bo
 				cUpdate = Json::Value::MakeArray (), cKeep = Json::Value::MakeArray ();
 	int mKeep = 0;
 	std::set<std::string> seen;
+	std::map<std::string, std::string> oldNames;
+	const auto have = ExistingComposites (&oldNames);
 	for (const Composite& c : GetCatalog ().Composites ()) {
 		if (!codes.empty () && std::find (codes.begin (), codes.end (), c.code) == codes.end ()) continue;
 		for (const Layer& l : c.layers) {
 			if (!seen.insert (l.material->id).second) continue;
 			const std::string name = MaterialAttributeName (*l.material);
-			if (!TemplateSetup::FindAttributeByName (API_BuildingMaterialID, ToUni (name), nullptr)) mCreate.Push (Json::Value (name));
-			else if (updateExisting) mUpdate.Push (Json::Value (name));
+			API_AttributeIndex mi;
+			if (!FindMaterial (*l.material, &mi, nullptr)) mCreate.Push (Json::Value (name));
+			else if (updateExisting && IsArbsMaterial (mi)) mUpdate.Push (Json::Value (name));
 			else ++mKeep;
 		}
 		const std::string name = CompositeAttributeName (c);
-		if (!TemplateSetup::FindAttributeByName (API_CompWallID, ToUni (name), nullptr)) cCreate.Push (Json::Value (name));
-		else if (updateExisting) cUpdate.Push (Json::Value (name));
+		if (have.count (c.code) == 0) cCreate.Push (Json::Value (name));
+		else if (updateExisting) cUpdate.Push (Json::Value (oldNames[c.code] == name ? name : oldNames[c.code] + " \xE2\x86\x92 " + name));
 		else cKeep.Push (Json::Value (name));
 	}
 	Json::Value pv = Json::Value::MakeObject ();
@@ -192,6 +252,7 @@ Json::Value CompositeBuilder::Create (const std::vector<std::string>& codes, boo
 	const Catalog& cat = GetCatalog ();
 	TemplateSetup::RunCommand ("ARBS: Kompozitat", [&] () -> GSErrCode {
 		std::map<std::string, API_AttributeIndex> matIndex;
+		const auto have = ExistingComposites ();
 		for (const Composite& c : cat.Composites ()) {
 			if (!codes.empty () && std::find (codes.begin (), codes.end (), c.code) == codes.end ()) continue;
 
@@ -206,8 +267,8 @@ Json::Value CompositeBuilder::Create (const std::vector<std::string>& codes, boo
 			if (!ok) continue;
 
 			GS::UniString name = ToUni (CompositeAttributeName (c));
-			API_AttributeIndex existing;
-			const bool exists = TemplateSetup::FindAttributeByName (API_CompWallID, name, &existing);
+			const auto hit = have.find (c.code);
+			const bool exists = hit != have.end ();
 			if (exists && !updateExisting) continue;
 
 			const short nComps = static_cast<short> (c.layers.size ());
@@ -246,7 +307,7 @@ Json::Value CompositeBuilder::Create (const std::vector<std::string>& codes, boo
 
 			GSErrCode err;
 			if (exists) {
-				attr.header.index = existing;
+				attr.header.index = hit->second;
 				err = ACAPI_Attribute_ModifyExt (&attr, &defs);
 			} else {
 				err = ACAPI_Attribute_CreateExt (&attr, &defs);
@@ -261,6 +322,24 @@ Json::Value CompositeBuilder::Create (const std::vector<std::string>& codes, boo
 		return NoError;
 	});
 	return report;
+}
+
+// Trashesite e shtresave te kompozitave ARBS ashtu si jane tani ne Archicad (mm), { "MJ-001": [..] }
+Json::Value CompositeBuilder::ThicknessInArchicad ()
+{
+	Json::Value out = Json::Value::MakeObject ();
+	for (const auto& kv : ExistingComposites ()) {
+		API_AttributeDefExt defs {};
+		if (ACAPI_Attribute_GetDefExt (API_CompWallID, kv.second, &defs) != NoError) continue;
+		if (defs.cwall_compItems != nullptr) {
+			const GSSize n = BMGetHandleSize (reinterpret_cast<GSHandle> (defs.cwall_compItems)) / static_cast<GSSize> (sizeof (API_CWallComponent));
+			Json::Value d = Json::Value::MakeArray ();
+			for (GSSize i = 0; i < n; ++i) d.Push (Json::Value (std::round ((*defs.cwall_compItems)[i].fillThick * 10000.0) / 10.0));
+			out.Set (kv.first, d);
+		}
+		ACAPI_DisposeAttrDefsHdlsExt (&defs);
+	}
+	return out;
 }
 
 }	// namespace AC

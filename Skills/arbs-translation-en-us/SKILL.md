@@ -25,7 +25,7 @@ Burimi është shqipja (sq-AL). Çdo tekst i ndërfaqes është çelës në `Dat
 - **Ligjet dhe institucionet e Kosovës** mbeten me emrin zyrtar dhe numrin (Ligji Nr. 04/L-110 → *Law No. 04/L-110*; UA MMPH → *AI MMPH* (Administrative Instruction; shkurtesa e ministrisë MMPH mbetet si në origjinal)).
 - **Ndërfaqja:** fjali të shkurtra dhe të qarta; butonat me folje në urdhërore (*Save project*, *Generate*); menytë që hapin dialog mbajnë "…"; pa pikë në fund të butonave dhe titujve.
 - **Vendmbajtësit** `{0}`, `{1}`, `{*}` dhe etiketat HTML mbeten të gjitha, në renditjen që kërkon anglishtja.
-- **Mos përkthe:** ARBS Studio, Archicad, kodet ARBS (MJ-01, KR-03), shkurtesat e fazave (PK, PI, PKR, PZ), emrat e shtresave dhe të fletëve që krijohen në Archicad (ato mbeten në shqip në projekt), emrat e zonave në «» (p.sh. «Blloku B1»), adresat dhe numrat e telefonit.
+- **Mos përkthe:** ARBS Studio, Archicad, kodet ARBS (MJ-001, KR-003), shkurtesat e fazave (PK, PI, PKR, PZ), emrat e shtresave dhe të fletëve që krijohen në Archicad (ato mbeten në shqip në projekt), emrat e zonave në «» (p.sh. «Blloku B1»), adresat dhe numrat e telefonit.
 - **Fragmentet:** disa çelësa janë pjesë fjalish që ndahen nga `<b>` ose nga një vlerë. Lexo çelësat fqinjë në `Data/i18n_keys.json` dhe përkthe që fjalia e plotë të lexohet natyrshëm.
 
 ## Gabimet tipike që duhen kapur

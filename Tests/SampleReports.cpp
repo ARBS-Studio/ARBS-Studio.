@@ -106,8 +106,8 @@ int main (int argc, char** argv)
 			{"type": "Krevat teke 90×200", "story": 1}, {"type": "WC – shoqë", "story": 1}, {"type": "Lavaman", "story": 1}, {"type": "Vaskë", "story": 1}, {"type": "Lavatriçe", "story": -1}
 		],
 		"composites": [
-			{"code": "MJ-01", "area": 236.4}, {"code": "MT-01", "area": 92.0}, {"code": "MN-01", "area": 120.0},
-			{"code": "DY-01", "area": 61.0}, {"code": "DY-02", "area": 142.5}, {"code": "DY-06", "area": 142.5}, {"code": "KP-02", "area": 168.0}, {"code": "TH-01", "area": 81.5}
+			{"code": "MJ-001", "area": 236.4}, {"code": "MT-001", "area": 92.0}, {"code": "MB-002", "area": 120.0},
+			{"code": "DY-001", "area": 61.0}, {"code": "DY-002", "area": 142.5}, {"code": "DY-006", "area": 142.5}, {"code": "KP-002", "area": 168.0}, {"code": "TH-001", "area": 81.5}
 		],
 		"elements": { "E:column:v": 6.8, "E:beam:v": 9.4, "E:stair:n": 2, "E:roof:eaves:l": 52.0, "E:roof:ridge:l": 14.0 } })");
 

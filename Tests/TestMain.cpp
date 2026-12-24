@@ -13,6 +13,7 @@
 #include "Core/Insulation.hpp"
 #include "Core/QaQc.hpp"
 #include "Core/Export.hpp"
+#include "Core/Permits.hpp"
 #include "Core/License.hpp"
 #include "Core/Revision.hpp"
 #include "Core/Reports.hpp"
@@ -214,7 +215,7 @@ static void TestBoq (const Catalog& cat)
 		"openings": [ {"kind": "window", "width": 1.2, "height": 1.5, "story": 0}, {"kind": "door", "type": "Derë hyrëse", "width": 1.0, "height": 2.1, "story": 0},
 					  {"kind": "door", "type": "Door", "width": 0.9, "height": 2.1, "story": 0} ],
 		"objects": [ {"type": "WC"}, {"type": "Lavaman"}, {"type": "Divan"} ],
-		"composites": [ {"code": "MJ-01", "area": 100.0}, {"code": "TH-01", "area": 90.0}, {"code": "XX-99", "area": 3.0} ],
+		"composites": [ {"code": "MJ-001", "area": 100.0}, {"code": "TH-001", "area": 90.0}, {"code": "XX-99", "area": 3.0} ],
 		"elements": { "E:column:v": 2.0 } })");
 	Json::Value project = Json::Value::Parse (R"({"bts": 100})");
 	std::vector<std::string> notes;
@@ -231,7 +232,7 @@ static void TestBoq (const Catalog& cat)
 	CHECK_NEAR (q["I:sanitary:n"], 2.0, 1e-9);
 	CHECK_NEAR (q["GJ"], 90.0, 1e-9);
 	CHECK_NEAR (q["EXC:v"], 90.0 * 1.15, 1e-6);
-	CHECK (src["L:EPS-F:MJ:a"].count ("MJ-01") == 1);
+	CHECK (src["L:EPS-F:MJ:a"].count ("MJ-001") == 1);
 	CHECK (notes.size () == 1);							// XX-99 mungon ne katalog
 
 	BoqOptions opt;
@@ -429,11 +430,11 @@ static bool HasTask (const std::vector<PlanTask>& ts, const std::string& id, std
 static void TestModelBased (const Catalog& cat)
 {
 	std::printf ("Vetem cfare ka modeli (fizika, pershkrimi, plani)\n");
-	// modeli: mure MJ-01 (ETICS), pllake DY-02 (jo e mbeshtjellesit? ka umax), kulm i rrafshet KR-01, pa shkalle, pa kulm te pjerret
+	// modeli: mure MJ-001 (ETICS), pllake DY-002 (jo e mbeshtjellesit? ka umax), kulm i rrafshet KR-001, pa shkalle, pa kulm te pjerret
 	Json::Value model = Json::Value::Parse (R"({
-		"composites": [ { "code": "MJ-01", "name": "MJ-01 Mur", "area": 120.0 },
-		                { "code": "KR-01", "name": "KR-01 Kulm", "area": 80.0 },
-		                { "code": "MN-01", "name": "MN-01 Ndares", "area": 40.0 } ],
+		"composites": [ { "code": "MJ-001", "name": "MJ-001 Mur", "area": 120.0 },
+		                { "code": "KR-001", "name": "KR-001 Kulm", "area": 80.0 },
+		                { "code": "MB-002", "name": "MB-002 Ndares", "area": 40.0 } ],
 		"elements": { "E:slab:conc:v": 12.0 },
 		"openings": [ { "kind": "window" } ],
 		"zones": [] })");
@@ -443,14 +444,14 @@ static void TestModelBased (const Catalog& cat)
 	CHECK (f.Has ("roof:flat") && !f.Has ("roof:pitched"));
 	CHECK (!f.Has ("stairs") && f.Has ("windows") && !f.Has ("doors"));
 
-	// fizika: vetem kompozitat e mbeshtjellesit qe jane ne model (MN-01 jo, asgje nga katalogu)
+	// fizika: vetem kompozitat e mbeshtjellesit qe jane ne model (MB-002 jo, asgje nga katalogu)
 	const std::vector<std::string> phys = Reports::PhysicsComposites (cat, model, {});
 	CHECK (phys.size () == 2);
-	CHECK (std::find (phys.begin (), phys.end (), "MJ-01") != phys.end ());
-	CHECK (std::find (phys.begin (), phys.end (), "MN-01") == phys.end ());
+	CHECK (std::find (phys.begin (), phys.end (), "MJ-001") != phys.end ());
+	CHECK (std::find (phys.begin (), phys.end (), "MB-002") == phys.end ());
 	// kod i zgjedhur qe nuk eshte ne model -> nuk merret
-	CHECK (Reports::PhysicsComposites (cat, model, { "MJ-05" }).empty ());
-	CHECK (Reports::PhysicsComposites (cat, model, { "KR-01" }).size () == 1);
+	CHECK (Reports::PhysicsComposites (cat, model, { "MJ-005" }).empty ());
+	CHECK (Reports::PhysicsComposites (cat, model, { "KR-001" }).size () == 1);
 	// pa kompozita ne model -> asgje (jo i gjithe katalogu) dhe elaborati nuk krijohet
 	Json::Value empty = Json::Value::MakeObject ();
 	CHECK (Reports::PhysicsComposites (cat, empty, {}).empty ());
@@ -458,15 +459,15 @@ static void TestModelBased (const Catalog& cat)
 	const auto ph = Reports::BuildingPhysics (cat, Json::Value::MakeObject (), Json::Value::MakeObject (), model, {});
 	CHECK (!ph.empty ());
 	if (!ph.empty ()) {
-		CHECK (ph[0].content.find ("MJ-01") != std::string::npos);
-		CHECK (ph[0].content.find ("MJ-05") == std::string::npos);
-		CHECK (ph[0].content.find ("KP-01") == std::string::npos);
+		CHECK (ph[0].content.find ("MJ-001") != std::string::npos);
+		CHECK (ph[0].content.find ("MJ-005") == std::string::npos);
+		CHECK (ph[0].content.find ("KP-001") == std::string::npos);
 	}
 	// pershkrimi teknik: vetem kompozitat e modelit
 	const ReportOutput td = Reports::TechnicalDescription (cat, Json::Value::MakeObject (), Json::Value::MakeObject (), model);
-	CHECK (td.content.find ("MJ-01") != std::string::npos);
-	CHECK (td.content.find ("MJ-02") == std::string::npos);
-	CHECK (td.content.find ("KP-02") == std::string::npos);
+	CHECK (td.content.find ("MJ-001") != std::string::npos);
+	CHECK (td.content.find ("MJ-002") == std::string::npos);
+	CHECK (td.content.find ("KP-002") == std::string::npos);
 	Json::Value noOpen = model;
 	noOpen.Set ("openings", Json::Value::MakeArray ());
 	const ReportOutput td2 = Reports::TechnicalDescription (cat, Json::Value::MakeObject (), Json::Value::MakeObject (), noOpen);
@@ -500,7 +501,7 @@ static void TestModelBased (const Catalog& cat)
 	CHECK (!rep.empty () && rep[0].content.find ("nuk ekzistojn") != std::string::npos);
 
 	// fasade e ventiluar + kulm i pjerret + shkalle
-	Json::Value m2 = Json::Value::Parse (R"({ "composites": [ { "code": "MJ-05", "area": 50 }, { "code": "KP-01", "area": 90 } ],
+	Json::Value m2 = Json::Value::Parse (R"({ "composites": [ { "code": "MJ-005", "area": 50 }, { "code": "KP-001", "area": 90 } ],
 		"elements": { "E:stair:n": 2, "E:slab:conc:roof:a": 100 }, "openings": [ { "kind": "door" } ] })");
 	PlanParameters p2 = p;
 	p2.model = ModelFeatures::FromModel (m2);
@@ -553,7 +554,7 @@ static void TestV07 (const Catalog& catIn)
 {
 	std::printf ("v0.7: izolimi, myku, urat termike, kompozitat e zyres\n");
 	Catalog cat = catIn;
-	const Composite* mj = cat.FindComposite ("MJ-01");
+	const Composite* mj = cat.FindComposite ("MJ-001");
 	CHECK (mj != nullptr);
 	if (mj == nullptr) return;
 	CHECK (Insulation::InsulationLayer (*mj) == 2);
@@ -577,14 +578,14 @@ static void TestV07 (const Catalog& catIn)
 	CHECK_NEAR (r2.options[0].priceM2, 30.0 + 1.2 * r2.options[0].thickness * 100.0, 1e-6);
 	CHECK_NEAR (r2.options[0].volume, 100.0 * r2.options[0].thickness, 1e-9);
 
-	// myku: muri i izoluar ka fRsi te larte; pllaka pa izolim (TH-02) me te ulet
+	// myku: muri i izoluar ka fRsi te larte; pllaka pa izolim (TH-002) me te ulet
 	const MouldResult m1 = Insulation::Mould (*mj, 20.0, 0.5, -10.0);
 	CHECK (m1.ok && m1.fRsi > 0.9);
 	CHECK (m1.fRsiMin > 0.5 && m1.fRsiMin < 0.8);
 	CHECK_NEAR (m1.thetaSi, -10.0 + m1.fRsi * 30.0, 1e-9);
 	// theta_si,min: ps(theta) = 0,5*ps(20)/0,8
 	CHECK_NEAR (BuildingPhysics::SaturationPressure (m1.thetaSiMin), 0.5 * BuildingPhysics::SaturationPressure (20.0) / 0.8, 0.5);
-	const Composite* th = cat.FindComposite ("TH-02");
+	const Composite* th = cat.FindComposite ("TH-002");
 	if (th) { const MouldResult m2 = Insulation::Mould (*th, 20.0, 0.5, -10.0); CHECK (m2.fRsi < m1.fRsi); }
 
 	// urat termike
@@ -607,7 +608,7 @@ static void TestV07 (const Catalog& catIn)
 
 	// elaborati i fizikes: myku dhe urat termike
 	{
-		Json::Value pm = Json::Value::Parse (R"({ "composites": [ { "code": "MJ-01", "area": 200 }, { "code": "KR-01", "area": 100 } ], "openings": [ { "kind": "window", "width": 1.2, "height": 1.4 } ], "stories": [ { "index": 0 }, { "index": 1 } ] })");
+		Json::Value pm = Json::Value::Parse (R"({ "composites": [ { "code": "MJ-001", "area": 200 }, { "code": "KR-001", "area": 100 } ], "openings": [ { "kind": "window", "width": 1.2, "height": 1.4 } ], "stories": [ { "index": 0 }, { "index": 1 } ] })");
 		Json::Value pp = Json::Value::Parse (R"({ "gjurma": 100, "lartesia": 7 })");
 		const auto ph = Reports::BuildingPhysics (cat, pp, Json::Value::MakeObject (), pm, {});
 		CHECK (!ph.empty () && ph[0].content.find ("EN ISO 13788") != std::string::npos && ph[0].content.find ("EN ISO 14683") != std::string::npos);
@@ -615,22 +616,22 @@ static void TestV07 (const Catalog& catIn)
 	}
 
 	// kompozitat e zyres: kod i ri dhe shtresa me renditje ndertimi
-	Json::Value extra = Json::Value::Parse (R"([ { "code": "MJ-11", "name": "MJ-11 Mur i zyres", "usage": "wall", "umax": "mur_jashtem",
+	Json::Value extra = Json::Value::Parse (R"([ { "code": "MJ-011", "name": "MJ-011 Mur i zyres", "usage": "wall", "umax": "mur_jashtem",
 		"layers": [ { "m": "LLA-DEK", "d": 5, "finish": true, "order": 3 }, { "m": "EPS-G", "d": 140, "order": 2 }, { "m": "BLL-QER25", "d": 250, "core": true, "order": 1 } ] } ])");
 	std::string err;
 	CHECK (cat.MergeComposites (extra, &err));
-	const Composite* z = cat.FindComposite ("MJ-11");
+	const Composite* z = cat.FindComposite ("MJ-011");
 	CHECK (z != nullptr && z->layers.size () == 3 && z->layers[0].order == 3);
-	CHECK (cat.FindComposite ("MJ-01") != nullptr);
-	Json::Value bad = Json::Value::Parse (R"([ { "code": "MJ-12", "name": "x", "layers": [ { "m": "NUK-EKZISTON", "d": 10 } ] } ])");
+	CHECK (cat.FindComposite ("MJ-001") != nullptr);
+	Json::Value bad = Json::Value::Parse (R"([ { "code": "MJ-012", "name": "x", "layers": [ { "m": "NUK-EKZISTON", "d": 10 } ] } ])");
 	CHECK (!cat.MergeComposites (bad, &err));
-	CHECK (cat.FindComposite ("MJ-12") == nullptr && cat.FindComposite ("MJ-11") != nullptr);
+	CHECK (cat.FindComposite ("MJ-012") == nullptr && cat.FindComposite ("MJ-011") != nullptr);
 }
 
 static void TestV08 (const Catalog& cat)
 {
 	std::printf ("v0.8: materialet, finimet, progresi, standardet, perputhshmeria\n");
-	Json::Value model = Json::Value::Parse (R"({ "composites": [ { "code": "MJ-01", "area": 100 } ], "elements": { "E:column:v": 3.5, "E:slab:conc:v": 20, "E:slab:conc:ground:v": 8 },
+	Json::Value model = Json::Value::Parse (R"({ "composites": [ { "code": "MJ-001", "area": 100 } ], "elements": { "E:column:v": 3.5, "E:slab:conc:v": 20, "E:slab:conc:ground:v": 8 },
 		"zones": [ { "story": 0, "number": "1.01", "name": "Banjo", "area": 5, "perimeter": 9, "height": 2.6 }, { "story": 0, "number": "1.02", "name": "KUZHINA", "area": 10, "wallsSurf": 30 },
 		           { "story": 1, "number": "2.01", "name": "Dhoma e gjumit", "area": 14 } ], "stories": [ { "index": 0, "name": "Përdhesa" }, { "index": 1, "name": "Kati 1" } ] })");
 	const Json::Value mt = Reports::MaterialTotals (cat, model);
@@ -695,7 +696,7 @@ static void TestV09 (const Catalog& cat)
 		"zones": [ { "story": 0, "number": "1", "name": "Qëndrimi ditor", "area": 18.2 }, { "story": 0, "number": "2", "name": "Dhoma e gjumit", "area": 10.5 }, { "story": 0, "number": "3", "name": "Korridor", "area": 4 } ],
 		"stairs": [ { "id": "SH-1", "story": 0, "riser": 0.175, "tread": 0.28, "width": 1.10 }, { "id": "SH-2", "story": 1, "riser": 0.20, "tread": 0.24, "width": 0.90 } ],
 		"openings": [ { "kind": "door", "id": "D1", "story": 0, "width": 1.0 }, { "kind": "door", "id": "D2", "story": 1, "width": 0.7 }, { "kind": "window", "width": 1.2 } ],
-		"composites": [ { "code": "MJ-01", "area": 300 }, { "code": "MJ-05", "area": 20 }, { "code": "DY-02", "area": 200 }, { "code": "DY-01", "area": 100 }, { "code": "KR-01", "area": 100 } ] })");
+		"composites": [ { "code": "MJ-001", "area": 300 }, { "code": "MJ-005", "area": 20 }, { "code": "DY-002", "area": 200 }, { "code": "DY-001", "area": 100 }, { "code": "KR-001", "area": 100 } ] })");
 	const Json::Value rooms = Checks::Rooms (cr, model);
 	CHECK (rooms.Size () == 2);	// korridori nuk ka kriter
 	CHECK (rooms[static_cast<size_t> (0)].GetBool ("ok") && !rooms[static_cast<size_t> (1)].GetBool ("ok"));
@@ -722,8 +723,8 @@ static void TestV09 (const Catalog& cat)
 	CHECK (Checks::Report (cat, project, Json::Value::MakeObject (), model, "")[0].content.find ("Blondel") != std::string::npos);
 
 	// detajet: vetem me kompozitat e modelit
-	CHECK (Details::PickComposite (cat, model, "MJ")->code == "MJ-01");
-	CHECK (Details::PickComposite (cat, model, "KP-01|KP-02") == nullptr);
+	CHECK (Details::PickComposite (cat, model, "MJ")->code == "MJ-001");
+	CHECK (Details::PickComposite (cat, model, "KP-001|KP-002") == nullptr);
 	const Json::Value av = Details::Available (cat, model, "");
 	std::set<std::string> ids;
 	for (const Json::Value& d : av.AsArray ()) ids.insert (d.GetString ("id"));
@@ -746,7 +747,7 @@ static void TestV10 (const Catalog& cat)
 		"zones": [ { "story": 0, "number": "1", "name": "Dhoma", "area": 12, "x": 1, "y": 1 }, { "story": 0, "number": "1", "name": "", "area": 0.2, "x": 5, "y": 1 } ],
 		"walls": [ { "id": "W1", "story": 0, "x1": 0, "y1": 0, "x2": 5, "y2": 0, "t": 0.3 }, { "id": "W2", "story": 0, "x1": 5, "y1": 0, "x2": 0, "y2": 0.005, "t": 0.3 }, { "id": "W3", "story": 0, "x1": 0, "y1": 0, "x2": 0.02, "y2": 0, "t": 0.3 } ],
 		"openings": [ { "kind": "window", "id": "F1", "story": 0, "x": 2, "y": 0, "width": 1.2, "height": 1.4 }, { "kind": "window", "id": "F2", "story": 0, "x": 2.005, "y": 0, "width": 1.2, "height": 1.4 } ],
-		"composites": [ { "code": "TH-02", "area": 80 } ], "unknownComposites": [ { "name": "Muri im", "area": 40 } ] })");
+		"composites": [ { "code": "TH-002", "area": 80 } ], "unknownComposites": [ { "name": "Muri im", "area": 40 } ] })");
 	Json::Value project = Json::Value::Parse (R"({ "emri": "Test", "faza_kodi": "PKR" })");
 	Json::Value docs = Json::Value::Parse (R"({ "T01": "2026-12-24 10:00" })");
 	const Json::Value is = QaQc::Run (cat, model, project, docs, "");
@@ -767,7 +768,7 @@ static void TestV10 (const Catalog& cat)
 	}
 	CHECK (dupW == 1 && dupO == 1 && shortW == 1);
 	CHECK (noName == 1 && dupNum == 1 && tiny == 1 && unknown == 1);
-	CHECK (envelope == 1);	// TH-02 nuk ka Umax: modeli pa kompozita te mbeshtjellesit
+	CHECK (envelope == 1);	// TH-002 nuk ka Umax: modeli pa kompozita te mbeshtjellesit
 	CHECK (fields == static_cast<int> (QaQc::RequiredFields ().size ()) - 2);	// emri dhe faza_kodi jane plotesuar
 	CHECK (missingDoc >= 2 && t01 == 0);	// T01 eshte gjeneruar; fizika dhe paramasa jo
 	CHECK (QaQc::Run (cat, model, project, docs, "geometry").Size () == 3);
@@ -786,13 +787,63 @@ static void TestV10 (const Catalog& cat)
 	CHECK (d.blocks.size () >= 4);
 }
 
+static void TestV11 (const Catalog& cat)
+{
+	std::printf ("v1.1: emrat, trashesite, formularet, deklaratat, profilet\n");
+	CHECK (Catalog::NormalizeCode ("MJ-01") == "MJ-001" && Catalog::NormalizeCode ("MN-01") == "MB-002" && Catalog::NormalizeCode ("MB-001") == "MB-001");
+	CHECK (Catalog::NormalizeCode ("Mur").empty () && Catalog::NormalizeCode ("MJ-1x").empty ());
+	for (const Composite& c : cat.Composites ()) CHECK (c.name.find ("ARBS") == std::string::npos && Catalog::NormalizeCode (c.code) == c.code);
+	CHECK (cat.FindComposite ("MJ-001")->name == "Muri i jashtëm me termoizolim EPS");
+	// trashesia me dore: EPS 10 -> 15 cm ndryshon U; katalogu i kopjuar tregon te materialet e veta
+	Catalog other;
+	std::string err;
+	{
+		Catalog tmp = cat;
+		CHECK (tmp.ApplyThickness (Json::Value::Parse (R"({ "MJ-001": [5, 5, 150, 250, 20], "KR-001": [1] })"), &err));
+		CHECK (tmp.FindComposite ("KR-001")->layers.size () == 9);
+		other = tmp;
+	}
+	const Composite* mj = other.FindComposite ("MJ-001");
+	CHECK (std::fabs (mj->TotalThickness () - 0.430) < 1e-9 && mj->layers[2].material == other.FindMaterial ("EPS-F"));
+	CHECK (BuildingPhysics::ComputeU (*mj, 0.35).u < BuildingPhysics::ComputeU (*cat.FindComposite ("MJ-001"), 0.35).u - 0.05);
+	CHECK (!other.ApplyThickness (Json::Value::Parse (R"({ "MJ-001": [5, 5, 0, 250, 20] })"), &err) && !err.empty ());
+	CHECK (std::fabs (other.FindComposite ("MJ-001")->TotalThickness () - 0.430) < 1e-9);
+	// kompozita e zyres me kod dhe emer te vjeter
+	Catalog off = cat;
+	CHECK (off.MergeComposites (Json::Value::Parse (R"([ { "code": "MJ-11", "name": "MJ-11 Mur i zyrës", "usage": "wall", "umax": "mur_jashtem", "layers": [ { "m": "EPS-F", "d": 100 }, { "m": "BLL-QER25", "d": 250, "core": true } ] } ])"), &err));
+	CHECK (off.FindComposite ("MJ-011") != nullptr && off.FindComposite ("MJ-011")->name == "Mur i zyrës");
+	// formularet
+	const Json::Value project = Json::Value::Parse (R"({ "emri": "Shtëpi", "nr": "12", "investitori": "Arta K.", "parcela": "123-4", "sip_parceles": 500, "gjurma": 150, "bts": 400, "formularet": { "kushte": { "tel": "044", "agjent": "Jo" } }, "projektuesit_roleve": { "konstruksion": { "emri": "Ilir B.", "titulli": "Ing.", "licenca": "77" } } })");
+	const Json::Value office = Json::Value::Parse (R"({ "kompania": "Zyra", "arkitekti": "Era M.", "licenca": "55" })");
+	const Json::Value model = Json::Value::Parse (R"({ "zones": [ { "area": 100 }, { "area": 50.5 } ] })");
+	auto value = [] (const Json::Value& form, const std::string& key) {
+		for (const Json::Value& s : form["sections"].AsArray ()) for (const Json::Value& f : s["fields"].AsArray ()) if (f.GetString ("key") == key) return f.GetString ("value");
+		return std::string ("?");
+	};
+	const Json::Value k = Permits::Form (cat, "kushte", project, office, model);
+	CHECK (k["sections"].Size () == 6 && value (k, "emri") == "Arta K." && value (k, "tel") == "044" && value (k, "ishpk") == "30,0" && value (k, "isn") == "0,80");
+	const Json::Value l2 = Permits::Form (cat, "leje2", project, office, model);
+	CHECK (l2["sections"].Size () == 9 && value (l2, "neto") == "150,50" && value (l2, "p_kon").find ("Ilir B.") != std::string::npos && value (l2, "p_ark").find ("Era M.") != std::string::npos);
+	for (const char* id : { "kushte", "leje1", "leje2", "rrenim" }) {
+		const auto r = Permits::FormReport (Permits::Form (cat, id, project, office, model), project, office);
+		CHECK (r.size () == 2 && r[0].content.compare (0, 2, "PK") == 0 && r[1].content.find ("Arta K.") != std::string::npos);
+	}
+	CHECK (Permits::Form (cat, "x", project, office, model).IsObject () == false);
+	const Json::Value ds = Permits::Designers (cat, project, office);
+	CHECK (Permits::DesignerDocs (ds, "vendimi", project, office).size () == 2 && Permits::DesignerDocs (ds, "deklaratat", project, office).size () == 4);
+	// profilet: materialet ekzistojne, konturet kane se paku 3 pika
+	CHECK (cat.Profiles ()["profiles"].Size () == 8);
+	for (const Json::Value& p : cat.Profiles ()["profiles"].AsArray ())
+		for (const Json::Value& q : p["parts"].AsArray ()) CHECK (cat.FindMaterial (q.GetString ("m")) != nullptr && q["p"].Size () >= 3);
+}
+
 static void TestMenu (const Catalog& cat)
 {
 	std::printf ("Menyja\n");
 	const Json::Value& groups = cat.Menu ()["groups"];
 	CHECK (groups.Size () == 17);
 	static const std::set<std::string> sections = { "profile", "template", "composites", "techdesc", "boq", "physics", "insolation",
-		"schedules", "plan", "license", "history", "settings", "about", "docs", "planned", "projects", "compedit", "insulation", "graphics", "favorites", "standards", "dims", "details", "qaqc", "ai", "aicfg", "exportdocs" };
+		"schedules", "plan", "license", "history", "settings", "about", "docs", "planned", "projects", "compedit", "insulation", "graphics", "favorites", "standards", "dims", "details", "qaqc", "ai", "aicfg", "exportdocs", "permits", "designers", "titleblock", "profiles" };
 	int planned = 0, live = 0;
 	for (size_t g = 0; g < groups.Size (); ++g) {
 		const Json::Value& grp = groups[g];
@@ -813,7 +864,7 @@ static void TestMenu (const Catalog& cat)
 		}
 	}
 	CHECK (groups[static_cast<size_t> (16)].GetBool ("single"));
-	CHECK (live == 85 && planned == 0);		// nderrohet kur nje modul i planifikuar implementohet
+	CHECK (live == 89 && planned == 0);		// nderrohet kur nje modul i planifikuar implementohet
 }
 
 static void TestLicense ()
@@ -933,6 +984,7 @@ int main (int argc, char** argv)
 	TestV08 (cat);
 	TestV09 (cat);
 	TestV10 (cat);
+	TestV11 (cat);
 	std::printf ("\n%d kontrolle, %d deshtime\n", checks, failures);
 	return failures == 0 ? 0 : 1;
 }

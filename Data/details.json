@@ -4,14 +4,14 @@
 {
  "version": 1,
  "details": [
-  { "id": "D01", "group": "wall", "name": "Mur i jashtëm – pllakë ndërkatëshe", "kind": "wall-slab", "wall": "MJ", "slab": "DY-02|DY-03", "psi": "IF" },
+  { "id": "D01", "group": "wall", "name": "Mur i jashtëm – pllakë ndërkatëshe", "kind": "wall-slab", "wall": "MJ", "slab": "DY-002|DY-003", "psi": "IF" },
   { "id": "D02", "group": "wall", "name": "Kënd i jashtëm i murit (prerje horizontale)", "kind": "corner", "wall": "MJ", "psi": "C" },
-  { "id": "D03", "group": "foundation", "name": "Mur i jashtëm – dysheme mbi tokë – themel", "kind": "wall-ground", "wall": "MJ", "slab": "DY-01|TH-01|TH-02", "psi": "GF" },
-  { "id": "D04", "group": "foundation", "name": "Mur bodrumi në kontakt me tokën – pllakë themeli", "kind": "wall-ground", "wall": "MT|TH-03", "slab": "TH-01|TH-02|DY-01", "psi": "GF" },
-  { "id": "D05", "group": "roof", "name": "Mur i jashtëm – kulm i rrafshët me atikë", "kind": "wall-flatroof", "wall": "MJ", "roof": "KR|KP-03", "psi": "R" },
-  { "id": "D06", "group": "roof", "name": "Mur i jashtëm – kulm i pjerrët (strehë)", "kind": "wall-pitched", "wall": "MJ", "roof": "KP-01|KP-02", "psi": "RP" },
+  { "id": "D03", "group": "foundation", "name": "Mur i jashtëm – dysheme mbi tokë – themel", "kind": "wall-ground", "wall": "MJ", "slab": "DY-001|TH-001|TH-002", "psi": "GF" },
+  { "id": "D04", "group": "foundation", "name": "Mur bodrumi në kontakt me tokën – pllakë themeli", "kind": "wall-ground", "wall": "MT|TH-003", "slab": "TH-001|TH-002|DY-001", "psi": "GF" },
+  { "id": "D05", "group": "roof", "name": "Mur i jashtëm – kulm i rrafshët me atikë", "kind": "wall-flatroof", "wall": "MJ", "roof": "KR|KP-003", "psi": "R" },
+  { "id": "D06", "group": "roof", "name": "Mur i jashtëm – kulm i pjerrët (strehë)", "kind": "wall-pitched", "wall": "MJ", "roof": "KP-001|KP-002", "psi": "RP" },
   { "id": "D07", "group": "window", "name": "Shpallet e dritares (prerje horizontale)", "kind": "window-reveal", "wall": "MJ", "psi": "W" },
   { "id": "D08", "group": "window", "name": "Pragu i dritares (prerje vertikale)", "kind": "window-sill", "wall": "MJ", "psi": "W" },
-  { "id": "D09", "group": "bridge", "name": "Ballkon konzolë – mur i jashtëm", "kind": "balcony", "wall": "MJ", "slab": "DY-02|DY-03", "psi": "B" }
+  { "id": "D09", "group": "bridge", "name": "Ballkon konzolë – mur i jashtëm", "kind": "balcony", "wall": "MJ", "slab": "DY-002|DY-003", "psi": "B" }
  ]
 }

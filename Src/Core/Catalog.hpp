@@ -24,6 +24,10 @@ struct City {
 
 class Catalog {
 public:
+	Catalog () = default;
+	Catalog (const Catalog& o) { *this = o; }		// shtresat tregojne te materialet e ketij katalogu, jo te burimit
+	Catalog& operator= (const Catalog& o);
+
 	static const std::vector<std::string>& FileNames ();	// emrat e skedareve te te dhenave
 
 	bool LoadFromDirectory (const std::string& dir, std::string* error = nullptr);
@@ -54,6 +58,8 @@ public:
 	const Json::Value& Menu () const          { return menuJson; }		// Data/menu.json (17 grupet)
 	const Json::Value& Checks () const        { return checksJson; }		// Data/checks.json
 	const Json::Value& Details () const       { return detailsJson; }		// Data/details.json
+	const Json::Value& Permits () const       { return permitsJson; }		// Data/permits.json
+	const Json::Value& Profiles () const      { return profilesJson; }		// Data/profiles.json
 	const Json::Value& Finishes () const      { return finishesJson; }		// Data/finishes.json
 	const Json::Value& Standards () const     { return standardsJson; }		// Data/standards.json
 	const Json::Value& GraphicStandard () const { return graphicJson; }	// Data/graphic_standard.json
@@ -73,10 +79,15 @@ public:
 	// Permbledhje per UI (materiale + kompozita me U te llogaritur)
 	Json::Value CompositeSummary () const;
 
+	// "MJ-01" -> "MJ-001" (kodet para v1.1); muret ndarese "MN-01" -> "MB-002". Kodi i ri kthehet i pandryshuar; "" nese s'eshte kod.
+	static std::string NormalizeCode (const std::string& code);
+	// Trashesite e vendosura me dore ne projekt: { "MJ-001": [5, 5, 150, 250, 20] } ne mm, nje vlere per cdo shtrese
+	bool ApplyThickness (const Json::Value& map, std::string* error);
+
 private:
 	bool Build (std::string* error);
 
-	Json::Value materialsJson, compositesJson, citiesJson, holidaysJson, planJson, phasesJson, layersJson, documentsJson, pricesJson, destinationsJson, menuJson, i18nJson, thermalBridgesJson, finishesJson, standardsJson, graphicJson, checksJson, detailsJson;
+	Json::Value materialsJson, compositesJson, citiesJson, holidaysJson, planJson, phasesJson, layersJson, documentsJson, pricesJson, destinationsJson, menuJson, i18nJson, thermalBridgesJson, finishesJson, standardsJson, graphicJson, checksJson, detailsJson, permitsJson, profilesJson;
 	std::deque<Material>   materials;		// deque: adresat mbeten te qendrueshme
 	std::vector<Composite> composites;
 	std::vector<City>      cities;

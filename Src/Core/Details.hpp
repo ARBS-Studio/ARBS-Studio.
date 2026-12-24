@@ -16,7 +16,7 @@ namespace ARBS {
 
 class Details {
 public:
-	// kompozita me siperfaqen me te madhe ne model qe perputhet me "MJ" ose "DY-01|TH-01"; nullptr nese s'ka
+	// kompozita me siperfaqen me te madhe ne model qe perputhet me "MJ" ose "DY-001|TH-001"; nullptr nese s'ka
 	static const Composite* PickComposite (const Catalog& cat, const Json::Value& model, const std::string& pattern);
 	// detajet qe mund te vizatohen per kete model: [{ id, group, name, kind, wall, slab, roof, psi }]
 	static Json::Value Available (const Catalog& cat, const Json::Value& model, const std::string& group);

@@ -89,8 +89,7 @@ Json::Value CmdOpenProject (const Json::Value& req)
 // Kompozitat e zyres ruhen ne profilin e zyres ("kompozitat_zyres") ne formatin e Data/composites.json.
 bool ValidCompositeCode (const std::string& code)
 {
-	return code.size () == 5 && std::isupper (static_cast<unsigned char> (code[0])) && std::isupper (static_cast<unsigned char> (code[1])) &&
-		   code[2] == '-' && std::isdigit (static_cast<unsigned char> (code[3])) && std::isdigit (static_cast<unsigned char> (code[4]));
+	return code.size () == 6 && Catalog::NormalizeCode (code) == code;
 }
 
 Json::Value CompositeSummaryJson (const Catalog& cat, const Composite& c)
@@ -118,8 +117,17 @@ Json::Value CmdOfficeComposites (const Json::Value&)
 {
 	const Catalog& cat = GetCatalog ();
 	Json::Value r = Ok ();
-	const Json::Value list = ProjectStore::LoadOffice ()["kompozitat_zyres"];
-	r.Set ("composites", list.IsArray () ? list : Json::Value::MakeArray ());
+	Json::Value list = Json::Value::MakeArray ();
+	for (const Json::Value& e : ProjectStore::LoadOffice ()["kompozitat_zyres"].AsArray ()) {	// kodet e vjetra me dy shifra
+		Json::Value c = e;
+		const std::string code = Catalog::NormalizeCode (e.GetString ("code"));
+		const std::string nm = e.GetString ("name");
+		const size_t sp = nm.find (' ');
+		if (!code.empty ()) c.Set ("code", code);
+		if (sp != std::string::npos && !Catalog::NormalizeCode (nm.substr (0, sp)).empty ()) c.Set ("name", nm.substr (sp + 1));
+		list.Push (c);
+	}
+	r.Set ("composites", list);
 	Json::Value sum = Json::Value::MakeArray ();
 	for (const Json::Value& c : list.AsArray ())
 		if (const Composite* comp = cat.FindComposite (c.GetString ("code"))) sum.Push (CompositeSummaryJson (cat, *comp));
@@ -143,7 +151,7 @@ Json::Value CmdOfficeComposites (const Json::Value&)
 Json::Value CmdCheckComposite (const Json::Value& req)
 {
 	const Json::Value& c = req["composite"];
-	if (!ValidCompositeCode (c.GetString ("code"))) return Fail ("Kodi i kompozit\xC3\xABs duhet t\xC3\xAB ket\xC3\xAB formatin XX-00 (p.sh. MJ-11).");
+	if (!ValidCompositeCode (c.GetString ("code"))) return Fail ("Kodi i kompozit\xC3\xABs duhet t\xC3\xAB ket\xC3\xAB formatin XX-000 (p.sh. MJ-011).");
 	Catalog tmp = GetCatalog ();
 	Json::Value one = Json::Value::MakeArray ();
 	one.Push (c);
@@ -160,15 +168,13 @@ Json::Value CmdSaveOfficeComposite (const Json::Value& req)
 {
 	Json::Value c = req["composite"];
 	const std::string code = c.GetString ("code");
-	if (!ValidCompositeCode (code)) return Fail ("Kodi i kompozit\xC3\xABs duhet t\xC3\xAB ket\xC3\xAB formatin XX-00 (p.sh. MJ-11).");
-	std::string name = c.GetString ("name");
-	if (name.rfind (code, 0) != 0) name = code + " " + name;
-	c.Set ("name", name);
+	if (!ValidCompositeCode (code)) return Fail ("Kodi i kompozit\xC3\xABs duhet t\xC3\xAB ket\xC3\xAB formatin XX-000 (p.sh. MJ-011).");
+	if (c.GetString ("name").empty ()) return Fail ("Kompozita nuk ka em\xC3\xABr.");
 	Json::Value office = ProjectStore::LoadOffice ();
 	Json::Value list = Json::Value::MakeArray ();
 	bool replaced = false;
 	for (const Json::Value& x : office["kompozitat_zyres"].AsArray ()) {
-		if (x.GetString ("code") == code) { list.Push (c); replaced = true; }
+		if (Catalog::NormalizeCode (x.GetString ("code")) == code) { list.Push (c); replaced = true; }
 		else list.Push (x);
 	}
 	if (!replaced) list.Push (c);
@@ -186,7 +192,7 @@ Json::Value CmdDeleteOfficeComposite (const Json::Value& req)
 	Json::Value office = ProjectStore::LoadOffice ();
 	Json::Value list = Json::Value::MakeArray ();
 	for (const Json::Value& x : office["kompozitat_zyres"].AsArray ())
-		if (x.GetString ("code") != code) list.Push (x);
+		if (Catalog::NormalizeCode (x.GetString ("code")) != code) list.Push (x);
 	std::string err;
 	if (!SetOfficeComposites (list, &err)) return Fail (err);
 	office.Set ("kompozitat_zyres", list);

@@ -6,8 +6,8 @@
 //
 // "q": lista e termave [çelësi, faktori]; sasia = Σ faktori × vlera e çelësit nga modeli:
 //   L:<material>:<grupi>:a | v   sipërfaqja (m²) / vëllimi (m³) i shtresës së kompozitës
-//                                grupi = prefiksi i kodit (MJ, MT, MB, MN, DY, TH, KR, KP) ose * (të gjitha)
-//   C:<kodi ose prefiksi>:a      sipërfaqja e kompozitës (p.sh. C:KP:a, C:MJ-05:a)
+//                                grupi = prefiksi i kodit (MJ, MT, MB, DY, TH, KR, KP) ose * (të gjitha)
+//   C:<kodi ose prefiksi>:a      sipërfaqja e kompozitës (p.sh. C:KP:a, C:MJ-005:a)
 //   E:wall:conc:v|a, E:wall:mas:v|a, E:slab:conc:v|a, E:roof:a, E:column:v, E:beam:v,
 //   E:roof:eaves:l, E:roof:ridge:l, E:stair:n          elementet bazike (pa kompozitë) dhe gjatësitë e kulmit
 //   Z:a, Z:wet:a, Z:wet:n        zonat (neto), nyjet sanitare
@@ -324,11 +324,11 @@
    "d": "Beton i armuar për pllaka në tokë (pllakë mbi themele / mbi tampon)",
    "q": [
     [
-     "L:BET-AR:DY-01:v",
+     "L:BET-AR:DY-001:v",
      1
     ],
     [
-     "L:BET-AR:DY-03:v",
+     "L:BET-AR:DY-003:v",
      1
     ],
     [
@@ -494,11 +494,11 @@
      1
     ],
     [
-     "C:DY-01:a",
+     "C:DY-001:a",
      -1
     ],
     [
-     "C:DY-03:a",
+     "C:DY-003:a",
      -1
     ]
    ],
@@ -549,15 +549,15 @@
    "d": "Beton i armuar për pllaka të meskatit dhe ballkone",
    "q": [
     [
-     "L:BET-AR:DY-02:v",
+     "L:BET-AR:DY-002:v",
      1
     ],
     [
-     "L:BET-AR:DY-04:v",
+     "L:BET-AR:DY-004:v",
      1
     ],
     [
-     "L:BET-AR:DY-05:v",
+     "L:BET-AR:DY-005:v",
      1
     ],
     [
@@ -1136,11 +1136,11 @@
    "d": "Konstruksioni i drurit të kulmit (mahi, fetë, shtyllëza, rrëza) nga pisha klasa C24, me impregnim",
    "q": [
     [
-     "C:KP-01:a",
+     "C:KP-001:a",
      1
     ],
     [
-     "C:KP-02:a",
+     "C:KP-002:a",
      1
     ]
    ],
@@ -1430,7 +1430,7 @@
    "d": "Fasadë e ventiluar – nënkonstruksion alumini dhe veshje me pllaka qeramike/HPL",
    "q": [
     [
-     "C:MJ-05:a",
+     "C:MJ-005:a",
      1
     ]
    ],
@@ -1445,7 +1445,7 @@
    "d": "Termoizolim i murit ndaj shkallëve/hapësirës së pangrohur me EPS dhe llaç armues",
    "q": [
     [
-     "L:EPS-F:MN:a",
+     "L:EPS-F:MB:a",
      1
     ]
    ],

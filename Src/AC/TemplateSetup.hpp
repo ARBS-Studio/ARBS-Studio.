@@ -27,6 +27,11 @@ public:
 	// Pa ndryshuar asgje: cka do te krijohet, cka ekziston dhe cka do te perditesohet (Preview -> Konfirmo)
 	static Json::Value Preview (const SetupOptions& opt);
 
+	// Komande me Undo (vetem per elemente; atributet kerkojne RunCommand)
+	static GSErrCode RunUndoable (const char* name, const std::function<GSErrCode ()>& fn);
+	// Tabela e fletes (kornize, te dhenat e projektit me autotext, logoja) ne masterat ARBS A4-A0
+	static Json::Value TitleBlockInfo ();
+	static Json::Value CreateTitleBlocks (const Json::Value& office, const std::string& logoPng);
 	static GSErrCode RunCommand (const char* name, const std::function<GSErrCode ()>& fn);
 
 	static bool FindAttributeByName (API_AttrTypeID type, const GS::UniString& name, API_AttributeIndex* index);

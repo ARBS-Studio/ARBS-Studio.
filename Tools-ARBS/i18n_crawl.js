@@ -15,17 +15,19 @@ for (const l of ['en-US', 'de-DE']) i18n[l] = JSON.parse(fs.readFileSync(path.jo
 const PALETTE = 'file://' + path.join(ROOT, 'Src', 'UI', 'arbs_palette.html').replace(/\\/g, '/');
 cat.i18n = i18n;
 const comp0 = cat.composites[0];
+const DATA = f => JSON.parse(fs.readFileSync(path.join(ROOT, 'Data', f), 'utf8').split('\n').filter(l => !l.trim().startsWith('//')).join('\n'));
+const PERMITS = DATA('permits.json');
 const MOCK = {
   init: { ok: true, version: '0.6.0', catalog: cat, office: { gjuha: lang, kompania: 'ARBS', cmimet: {} }, folder: 'C:/Docs/ARBS',
           project: { emri: 'Banesa', nr: '12', destinimi_kodi: 'BK', bts: 1200, paramasa: {} }, plan: {},
           license: { usable: true, state: 'trial', daysLeft: 9, trialEnd: '02.01.2027', to: '20.11.2027', warn: true, number: 'ARBS-1234', customer: 'Zyra' } },
   modelSummary: { ok: true, stories: [{ index: 0, name: 'Përdhesa' }, { index: -1, name: 'Bodrumi' }], floorsAbove: 3, floorsBelow: 1, netArea: 420, doors: 12, windows: 20, objects: 5,
-                  composites: [{ code: 'MJ-01', name: 'MJ-01 Mur', area: 120 }, { code: 'KR-01', name: 'KR-01 Kulm', area: 80 }], unknownComposites: [{ name: 'Muri im', area: 20 }], zones: 14 },
+                  composites: [{ code: 'MJ-001', name: 'MJ-001 Mur', area: 120 }, { code: 'KR-001', name: 'KR-001 Kulm', area: 80 }], unknownComposites: [{ name: 'Muri im', area: 20 }], zones: 14 },
   history: { ok: true, entries: [{ id: 2, kind: 'project', date: '2026-12-24 10:02', author: 'A', reason: 'Të dhënat e projektit', keys: ['bts'] }, { id: 1, kind: 'plan', date: 'x', reason: 'Plani dinamik', keys: [] }, { id: 3, kind: 'boq', date: 'x', reason: 'Zgjidhjet e paramasës', keys: [] }] },
   restoreRevision: { ok: true, kind: 'project', project: { emri: 'X' }, entries: [] },
   setupTemplate: { ok: true, preview: { layers: { create: 40, keep: 8 }, combinations: { create: 10, update: ['a'] }, phases: ['PK'], viewMap: true, layoutBook: true, sheetsMax: 22, deletes: 0 },
                    report: { created: { layers: 40, combinations: 10, views: 12, sheets: 20 }, updated: { layers: 1 }, errors: ['gabim test'] } },
-  createComposites: { ok: true, preview: { materials: { create: ['ARBS · Bllok'], update: ['b'], keep: 3 }, composites: { create: ['MJ-01'], update: ['MJ-02'], keep: ['MJ-03'] } }, report: { materials: 3, composites: 2, updated: 1, errors: ['e'] } },
+  createComposites: { ok: true, preview: { materials: { create: ['ARBS · Bllok'], update: ['b'], keep: 3 }, composites: { create: ['MJ-001'], update: ['MJ-002'], keep: ['MJ-003'] } }, report: { materials: 3, composites: 2, updated: 1, errors: ['e'] } },
   billOfQuantities: { ok: true, files: ['C:/a/Paramasa.xlsx'], boq: { works: 100000, contingencyRate: 5, contingency: 5000, net: 105000, vatRate: 18, vat: 18900, total: 123900, bts: 1200, perM2: 87.5,
      groups: [{ id: '01', name: 'Punimet përgatitore', total: 5000, lines: [{ code: '01.01', desc: 'Pozicion', qty: 10, unit: 'm²', price: 5, total: 50, source: 'modeli', estimated: true }] }], notes: [] },
      parts: [{ name: 'Blloku B1', bts: 600, net: 50000, total: 59000, perM2: 83 }],
@@ -45,17 +47,17 @@ const MOCK = {
   saveProject: { ok: true, projectInfo: 12 }, saveOffice: { ok: true }, savePrices: { ok: true, count: 3 }, saveBoqSettings: { ok: true }, setLocation: { ok: true },
   setLanguage: { ok: true, menuItems: 80 }, open: { ok: true }, log: { ok: true, path: 'C:/log.txt' },
   projects: { ok: true, projects: [{ path: 'C:/P/Banesa.pln', file: 'Banesa.pln', nr: '12', emri: 'Banesa', destinimi: 'Objekt banimi', date: '2026-12-24 10:00' }, { path: '', file: 'TW', teamwork: true, emri: 'Kompleksi', date: '2026-12-20 09:00' }] },
-  officeComposites: { ok: true, composites: [{ code: 'MJ-11', name: 'MJ-11 Mur i zyrës', usage: 'wall', umax: 'mur_jashtem', layers: [{ m: 'EPS-F', d: 120, order: 2 }, { m: 'BLL-QER25', d: 250, core: true, order: 1 }] }],
-    summary: [{ code: 'MJ-11', u: 0.27 }], catalog: cat.composites.slice(0, 3).map(function (c) { return { code: c.code, name: c.name, usage: c.usage, umax: 'mur_jashtem', layers: [{ m: 'EPS-F', d: 100 }, { m: 'BLL-QER25', d: 250, core: true }] }; }),
+  officeComposites: { ok: true, composites: [{ code: 'MJ-011', name: 'MJ-011 Mur i zyrës', usage: 'wall', umax: 'mur_jashtem', layers: [{ m: 'EPS-F', d: 120, order: 2 }, { m: 'BLL-QER25', d: 250, core: true, order: 1 }] }],
+    summary: [{ code: 'MJ-011', u: 0.27 }], catalog: cat.composites.slice(0, 3).map(function (c) { return { code: c.code, name: c.name, usage: c.usage, umax: 'mur_jashtem', layers: [{ m: 'EPS-F', d: 100 }, { m: 'BLL-QER25', d: 250, core: true }] }; }),
     materials: [{ id: 'EPS-F', name: 'EPS-F', group: 'Termoizolim', lambda: 0.038 }, { id: 'BLL-QER25', name: 'Bllok', group: 'Murature', lambda: 0.2 }] },
-  checkComposite: { ok: true, summary: { code: 'MJ-11', u: 0.27, umax: 0.35, compliant: true, thickness: 370, arealMass: 250, glaser: 'Pa kondensim', condensation: false, fRsi: 0.93, mouldOk: true } },
+  checkComposite: { ok: true, summary: { code: 'MJ-011', u: 0.27, umax: 0.35, compliant: true, thickness: 370, arealMass: 250, glaser: 'Pa kondensim', condensation: false, fRsi: 0.93, mouldOk: true } },
   saveOfficeComposite: { ok: true, composites: [], summary: [], catalog: [] }, deleteOfficeComposite: { ok: true, composites: [], summary: [], catalog: [] },
-  insulation: { ok: true, umax: 0.35, umaxLabel: 'Muri i jashtëm', result: { code: 'MJ-01', targetU: 0.3, currentU: 0.32, area: 120, options: [{ material: 'EPS-F', name: 'EPS-F', lambda: 0.038, thickness: 0.12, u: 0.29, volume: 14.4, hasPrice: true, priceM2: 40.4, cost: 4848 }, { material: 'EPS-G', name: 'EPS-G', lambda: 0.031, thickness: 0.1, u: 0.28, volume: 12, hasPrice: false }] } },
-  physicsExtras: { ok: true, climate: { thetaI: 20, thetaE: -10 }, phi: 0.5, mould: [{ code: 'MJ-01', name: 'Mur', u: 0.3, fRsi: 0.92, fRsiMin: 0.7, thetaSi: 17.6, ok: true }, { code: 'TH-02', name: 'x', u: 2.1, fRsi: 0.47, fRsiMin: 0.7, thetaSi: 4.2, ok: false }],
+  insulation: { ok: true, umax: 0.35, umaxLabel: 'Muri i jashtëm', result: { code: 'MJ-001', targetU: 0.3, currentU: 0.32, area: 120, options: [{ material: 'EPS-F', name: 'EPS-F', lambda: 0.038, thickness: 0.12, u: 0.29, volume: 14.4, hasPrice: true, priceM2: 40.4, cost: 4848 }, { material: 'EPS-G', name: 'EPS-G', lambda: 0.031, thickness: 0.1, u: 0.28, volume: 12, hasPrice: false }] } },
+  physicsExtras: { ok: true, climate: { thetaI: 20, thetaE: -10 }, phi: 0.5, mould: [{ code: 'MJ-001', name: 'Mur', u: 0.3, fRsi: 0.92, fRsiMin: 0.7, thetaSi: 17.6, ok: true }, { code: 'TH-002', name: 'x', u: 2.1, fRsi: 0.47, fRsiMin: 0.7, thetaSi: 4.2, ok: false }],
     junctions: [{ id: 'W', name: 'Dritare/derë – shpallet (korniza në rrafshin e izolimit)', psi: 0.05 }, { id: 'GF', name: 'Mur i jashtëm – pllakë mbi tokë / bodrum', psi: 0.3 }], defaults: { W: 20, GF: 40 }, lengths: { W: 20, GF: 40 }, psi: {}, bridges: { hTB: 13, envelopeArea: 400, deltaU: 0.033 } },
   teamwork: { ok: true, teamwork: { teamwork: false } },
   graphicStandard: { ok: true, name: 'ARBS Studio – ISO 128', changes: 2, pens: [{ index: 1, use: 'Vija ndihmëse, shrafura, mobilie', now: 0.1, new: 0.13, change: true }, { index: 5, use: 'Mure dhe pllaka në prerje', now: 0.5, new: 0.5, change: false }], changed: 1 },
-  favorites: { ok: true, composites: [{ code: 'MJ-01', name: 'MJ-01 Mur', usage: 'wall' }], created: 1, errors: [] },
+  favorites: { ok: true, composites: [{ code: 'MJ-001', name: 'MJ-001 Mur', usage: 'wall' }], created: 1, errors: [] },
   standards: { ok: true, verify: 'x', items: [{ kind: 'law', code: 'Ligji Nr. 04/L-110', title: 'për Ndërtim', use: 'Përshkrimi teknik, fazat e dokumentimit, template' }], files: ['C:/a/T08.html'] },
   compliance: { ok: true, files: ['C:/a/T09.html'] },
   materialsSchedule: { ok: true, files: ['C:/a/A26.html'], rows: [{ id: 'EPS-F', name: 'EPS', volume: 1 }] },
@@ -65,6 +67,11 @@ const MOCK = {
   details: { ok: true, details: [{ id: 'D01', name: 'Mur i jashtëm – pllakë ndërkatëshe', svg: '<svg width="10" height="10"></svg>' }], all: 9 },
   qaqc: { ok: true, issues: [{ id: 'Q001', severity: 'error', category: 'geometry', element: 'Mur W1 / W2', location: 'Përdhesa', message: 'Mure të dyfishta në të njëjtin vend: sasitë dhe kostot dyfishohen.', fix: 'Fshini njërin nga muret.' }, { id: 'Q002', severity: 'warning', category: 'bim', element: 'Zona 1', location: 'x', message: 'Zona nuk ka numër.', fix: 'Numërojini zonat (Zone › Numri).' }] },
   exportDocs: { ok: true, files: ['C:/a/T01.pdf'], errors: [] }, exportSettings: { ok: true, formats: ['pdf'] },
+  compositeThickness: { ok: true, changed: 1, trashesite: { 'MJ-001': [5, 5, 150, 250, 20] }, composites: cat.composites },
+  permitForm: { ok: true, form: { id: 'kushte', ref: PERMITS.forms[0].ref, note: PERMITS.note, sections: PERMITS.forms[0].sections.map(function (x) { return { title: x.title, fields: x.fields.map(function (f) { return Object.assign({ value: '', auto: '', type: 'text' }, f); }) }; }) }, formularet: {}, files: ['C:/a/L01.docx'] },
+  designers: { ok: true, designers: PERMITS.roles.map(function (r) { return Object.assign({ emri: '', titulli: '', licenca: '' }, r); }), projektuesit_roleve: {}, files: ['C:/a/L10.docx'] },
+  titleBlock: { ok: true, info: [{ name: 'A3 horizontale', w: 420, h: 297, exists: true }, { name: 'A1 horizontale', w: 841, h: 594, exists: false }], report: { masters: 2, errors: [] } },
+  profiles: { ok: true, profiles: DATA('profiles.json').profiles.map(function (p, i) { return Object.assign({ exists: i === 0 }, p); }), report: { profiles: 7, errors: [] } },
   aiContext: { ok: true, context: {} }, viewImage: { ok: false, error: 'x' }
 };
 (async () => {
@@ -88,7 +95,7 @@ const MOCK = {
     for (const k in m) miss[k] = (miss[k] || 0) + m[k];
     await pg.close();
   };
-  const sections = ['profile', 'template', 'composites', 'techdesc', 'boq', 'physics', 'insolation', 'schedules', 'plan', 'modules', 'history', 'settings', 'about', 'license', 'projects', 'compedit', 'insulation', 'graphics', 'favorites', 'standards', 'dims', 'details', 'qaqc', 'ai', 'aicfg', 'exportdocs'];
+  const sections = ['profile', 'template', 'composites', 'techdesc', 'boq', 'physics', 'insolation', 'schedules', 'plan', 'modules', 'history', 'settings', 'about', 'license', 'projects', 'compedit', 'insulation', 'graphics', 'favorites', 'standards', 'dims', 'details', 'qaqc', 'ai', 'aicfg', 'exportdocs', 'permits', 'designers', 'titleblock', 'profiles'];
   const groups = cat.menu;
   const actions = [];
   groups.forEach(g => g.items.forEach((it, i) => { if (it.name !== '-') actions.push(it.action === 'planned' ? 'planned:' + g.code + ':' + (i + 1) : it.action); }));

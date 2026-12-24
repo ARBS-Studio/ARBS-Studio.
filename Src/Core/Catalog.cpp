@@ -14,7 +14,7 @@ const std::vector<std::string>& Catalog::FileNames ()
 		"materials.json", "composites.json", "cities.json", "holidays.json",
 		"plan_template.json", "phases.json", "layers.json", "documents.json", "prices.json",
 		"destinations.json", "menu.json", "i18n_en-US.json", "i18n_de-DE.json", "thermal_bridges.json",
-		"finishes.json", "standards.json", "graphic_standard.json", "checks.json", "details.json"
+		"finishes.json", "standards.json", "graphic_standard.json", "checks.json", "details.json", "permits.json", "profiles.json"
 	};
 	return names;
 }
@@ -58,7 +58,7 @@ bool Catalog::LoadFromStrings (const std::map<std::string, std::string>& files, 
 	if (files.find ("menu.json") != files.end () && !parse ("menu.json", menuJson)) return false;
 	// finimet, standardet, standardi grafik (opsionale)
 	struct Optional { const char* name; Json::Value* target; };
-	const Optional optional[] = { { "finishes.json", &finishesJson }, { "standards.json", &standardsJson }, { "graphic_standard.json", &graphicJson }, { "checks.json", &checksJson }, { "details.json", &detailsJson } };
+	const Optional optional[] = { { "finishes.json", &finishesJson }, { "standards.json", &standardsJson }, { "graphic_standard.json", &graphicJson }, { "checks.json", &checksJson }, { "details.json", &detailsJson }, { "permits.json", &permitsJson }, { "profiles.json", &profilesJson } };
 	for (const Optional& opt : optional) {
 		*opt.target = Json::Value::MakeObject ();
 		if (files.find (opt.name) != files.end () && !parse (opt.name, *opt.target)) return false;
@@ -87,13 +87,99 @@ std::string Catalog::Translate (const std::string& lang, const std::string& sq) 
 	return v.IsString () && !v.AsString ().empty () ? v.AsString () : sq;
 }
 
+Catalog& Catalog::operator= (const Catalog& o)
+{
+	if (this == &o) return *this;
+	materialsJson = o.materialsJson;
+	compositesJson = o.compositesJson;
+	citiesJson = o.citiesJson;
+	holidaysJson = o.holidaysJson;
+	planJson = o.planJson;
+	phasesJson = o.phasesJson;
+	layersJson = o.layersJson;
+	documentsJson = o.documentsJson;
+	pricesJson = o.pricesJson;
+	destinationsJson = o.destinationsJson;
+	menuJson = o.menuJson;
+	i18nJson = o.i18nJson;
+	thermalBridgesJson = o.thermalBridgesJson;
+	finishesJson = o.finishesJson;
+	standardsJson = o.standardsJson;
+	graphicJson = o.graphicJson;
+	checksJson = o.checksJson;
+	detailsJson = o.detailsJson;
+	permitsJson = o.permitsJson;
+	profilesJson = o.profilesJson;
+	materials = o.materials;
+	composites = o.composites;
+	cities = o.cities;
+	fills = o.fills;
+	for (Composite& c : composites)
+		for (Layer& l : c.layers)
+			if (l.material != nullptr) l.material = FindMaterial (l.material->id);
+	return *this;
+}
+
+std::string Catalog::NormalizeCode (const std::string& code)
+{
+	auto up = [] (char c) { return c >= 'A' && c <= 'Z'; };
+	auto dg = [] (char c) { return c >= '0' && c <= '9'; };
+	const size_t n = code.size ();
+	if ((n != 5 && n != 6) || !up (code[0]) || !up (code[1]) || code[2] != '-') return "";
+	for (size_t i = 3; i < n; ++i) if (!dg (code[i])) return "";
+	if (n == 6) return code;
+	if (code.compare (0, 3, "MN-") == 0) {
+		if (code == "MN-01") return "MB-002";
+		if (code == "MN-02") return "MB-003";
+		if (code == "MN-03") return "MB-004";
+		return "MB-1" + code.substr (3);
+	}
+	return code.substr (0, 3) + "0" + code.substr (3);
+}
+
+bool Catalog::ApplyThickness (const Json::Value& map, std::string* error)
+{
+	if (!map.IsObject ()) return true;
+	Json::Value list = compositesJson["composites"];
+	bool any = false;
+	for (Json::Value& c : list.AsArray ()) {
+		const Json::Value& d = map[c.GetString ("code")];
+		if (!d.IsArray () || d.Size () != c["layers"].Size ()) continue;	// kompozita ka ndryshuar shtresat: vlerat e vjetra nuk vlejne
+		Json::Value layers = c["layers"];
+		bool ok = true;
+		for (size_t i = 0; i < d.Size (); ++i) {
+			const double v = d[i].IsNumber () ? d[i].AsNumber () : 0.0;
+			if (v < 0.1 || v > 3000.0) { ok = false; break; }
+			layers.AsArray ()[i].Set ("d", v);
+		}
+		if (!ok) {
+			if (error) *error = c.GetString ("code") + ": trash\xC3\xABsia duhet t\xC3\xAB jet\xC3\xAB 0,1 \xE2\x80\x93 3000 mm.";
+			return false;
+		}
+		c.Set ("layers", layers);
+		any = true;
+	}
+	if (!any) return true;
+	const Json::Value backup = compositesJson;
+	compositesJson.Set ("composites", list);
+	if (Build (error)) return true;
+	compositesJson = backup;
+	Build (nullptr);
+	return false;
+}
+
 bool Catalog::MergeComposites (const Json::Value& extra, std::string* error)
 {
 	if (!extra.IsArray () || extra.Size () == 0) return true;
 	Json::Value list = compositesJson["composites"];
-	for (const Json::Value& c : extra.AsArray ()) {
-		const std::string code = c.GetString ("code");
+	for (const Json::Value& e : extra.AsArray ()) {
+		const std::string code = NormalizeCode (e.GetString ("code"));
 		if (code.empty ()) continue;
+		Json::Value c = e;
+		c.Set ("code", code);
+		std::string nm = e.GetString ("name");		// emri pa kodin perpara
+		const size_t sp = nm.find (' ');
+		if (sp != std::string::npos && !NormalizeCode (nm.substr (0, sp)).empty ()) c.Set ("name", nm.substr (sp + 1));
 		bool replaced = false;
 		for (Json::Value& x : list.AsArray ())
 			if (x.GetString ("code") == code) { x = c; replaced = true; }

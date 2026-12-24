@@ -13,14 +13,17 @@
       { "name": "Hap projektin...", "action": "projects", "prompt": "Lista e projekteve të ARBS Studio (Projects Manager)" },
       { "name": "Informacioni i projektit...", "action": "profile", "prompt": "Investitori, lokacioni, kadastra, kategoria dhe destinimi" },
       { "name": "Parametrat e projektit...", "action": "profile/params", "prompt": "Sipërfaqet, etazhiteti, lartësia, distancat dhe treguesit urbanistikë" },
-      { "name": "Sinkronizimi me Project Info", "action": "profile/sync", "prompt": "Ruan të dhënat e projektit dhe i shkruan në Project Info të Archicad-it" }
+      { "name": "Sinkronizimi me Project Info", "action": "profile/sync", "prompt": "Ruan të dhënat e projektit dhe i shkruan në Project Info të Archicad-it" },
+      { "name": "Formularët (kushte, leje ndërtimore, leje rrënimi)...", "action": "permits", "prompt": "Kërkesat për kushte ndërtimore, leje ndërtimore dhe leje rrënimi, të plotësuara nga projekti" },
+      { "name": "Vendimi dhe deklaratat e projektuesve...", "action": "designers", "prompt": "Vendimi për projektuesit përgjegjës dhe deklarata për secilin projektues" }
     ]},
     { "code": "02", "name": "Template-t dhe standardet", "items": [
       { "name": "Template arkitektonike...", "action": "template", "prompt": "Shtresat, kombinimet, View Map dhe Layout Book sipas fazave PK / PI / PKR / PZ" },
       { "name": "Standardet BIM (shtresat dhe emërtimi)...", "action": "template/standards", "prompt": "Shtresat ARBS dhe rregullat e emërtimit të fletëve, pamjeve dhe skedarëve" },
       { "name": "Standardet grafike", "action": "graphics", "prompt": "Graphic Overrides dhe Pen Sets" },
       { "name": "Favorites", "action": "favorites", "prompt": "Favorites për muret, pllakat dhe kulmet me kompozitat ARBS" },
-      { "name": "Kombinimet e shtresave...", "action": "template/combinations", "prompt": "12 kombinimet e shtresave sipas fazave dhe disiplinave" }
+      { "name": "Kombinimet e shtresave...", "action": "template/combinations", "prompt": "12 kombinimet e shtresave sipas fazave dhe disiplinave" },
+      { "name": "Tabela e fletës me logo...", "action": "titleblock", "prompt": "Korniza dhe tabela e fletës me të dhënat e projektit dhe logon e zyrës" }
     ]},
     { "code": "03", "name": "Kompozitat", "items": [
       { "name": "Gjeneruesi i kompozitave...", "action": "composites", "prompt": "Krijon materialet dhe kompozitat tipike të Kosovës me vlerat termike" },
@@ -28,7 +31,8 @@
       { "name": "Redakto kompozitën", "action": "compedit", "prompt": "Redaktimi i shtresave, trashësive dhe materialeve" },
       { "name": "Renditja e ndërtimit", "action": "compedit/order", "prompt": "Renditja kronologjike e shtresave, e ndarë nga renditja fizike" },
       { "name": "Analiza termike", "action": "physics", "prompt": "U dhe kontrolli kundrejt Umax për kompozitat e modelit" },
-      { "name": "Valido kompozitat", "action": "physics", "prompt": "Kontrolli i U, kondensimit dhe kodit ARBS të kompozitave" }
+      { "name": "Valido kompozitat", "action": "physics", "prompt": "Kontrolli i U, kondensimit dhe kodit ARBS të kompozitave" },
+      { "name": "Profilet komplekse...", "action": "profiles", "prompt": "Themele, atika, mure rrethuese dhe korniza si profile të Archicad-it" }
     ]},
     { "code": "04", "name": "Përshkrimi teknik", "items": [
       { "name": "Gjenero përshkrimin teknik", "action": "techdesc", "prompt": "Gjeneron përshkrimin teknik (Word) nga modeli dhe të dhënat e projektit" },
