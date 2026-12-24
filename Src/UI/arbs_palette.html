@@ -183,7 +183,9 @@
           if (/^\{\d+\}$/.test(x)) { order.push(+x.slice(1, -1)); return '(\\d+(?:[.,]\\d+)*)'; }
           return x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         }).join('');
-        this.wild.push([new RegExp('^' + re + '$'), this.dict[k], order]);
+        // "Fjale {*}" (p.sh. "Mur {*}" per "Mur W1"): pjesa duhet te nise me shkronje te madhe ose shifer,
+        // qe tekstet e katalogut ("Mur i jashtem ...") te mos perkthehen gjysmerisht
+        this.wild.push([new RegExp('^' + re + '$'), this.dict[k], order, /^[^\s{]+ \{\*\}$/.test(k)]);
       }
       document.documentElement.setAttribute('lang', this.lang.slice(0, 2));
     },
@@ -201,7 +203,7 @@
         // "{*}" = pjese e lire (emer, etikete); perkthehet vete nese njihet
         for (let i = 0; i < this.wild.length && out == null; ++i) {
           const w = this.wild[i], m = n.match(w[0]);
-          if (!m) continue;
+          if (!m || (w[3] && /^[a-zà-ž]/.test(m[1]))) continue;
           const stars = [], numsW = {};
           w[2].forEach(function (o, j) { if (o === '*') stars.push(m[j + 1]); else numsW[o] = m[j + 1]; });
           let si = 0;
@@ -398,7 +400,7 @@
 
   function filesHtml (r) {
     if (!r || !r.files || !r.files.length) return '';
-    return '<div class="files">' + r.files.map(function (f) { return '<a data-open="' + esc(f) + '">' + esc(f.split(/[\\/]/).pop()) + '</a>'; }).join('') + '</div>';
+    return '<div class="files">' + r.files.map(function (f) { return '<a data-raw data-open="' + esc(f) + '">' + esc(f.split(/[\\/]/).pop()) + '</a>'; }).join('') + '</div>';
   }
 
   document.addEventListener('click', function (e) {
@@ -1833,7 +1835,7 @@
     aicfg: function () {
       const A = S.office.ai || {};
       let h = '<h2>Konfigurimi i AI</h2><p class="sub">Çelësi i Claude API ruhet vetëm në preferencat e Archicad-it në këtë kompjuter; nuk ruhet në projekt dhe nuk shfaqet i plotë.</p><div class="card">';
-      h += '<label class="f"><span>Çelësi i Claude API' + (A.key ? ' (i ruajtur: ••••' + esc(String(A.key).slice(-4)) + ')' : '') + '</span><input type="password" id="aiKey" placeholder="sk-ant-…" autocomplete="off"></label>';
+      h += '<label class="f"><span>Çelësi i Claude API' + (A.key ? ' (i ruajtur: ••••' + esc(String(A.key).slice(-4)) + ')' : '') + '</span><input type="password" id="aiKey" placeholder="sk-ant-…" data-raw autocomplete="off"></label>';
       h += '<label class="f"><span>Modeli</span><select id="aiModel">' + [['claude-sonnet-5-5', 'Claude Sonnet 5.5'], ['claude-opus-5-5', 'Claude Opus 5.5'], ['claude-haiku-5-5', 'Claude Haiku 5.5']].map(function (m) { return '<option data-raw value="' + m[0] + '"' + ((A.model || 'claude-sonnet-5-5') === m[0] ? ' selected' : '') + '>' + m[1] + '</option>'; }).join('') + '</select></label>';
       h += '<label class="chk"><input type="checkbox" id="aiPriv"' + (A.privacy === false ? '' : ' checked') + '><span>Privatësia: mos dërgo të dhënat personale (investitori, adresa, parcela)</span></label>';
       h += '<div class="btns"><button class="b" id="aiSave">Ruaj</button><button class="b s" id="aiTest">Provo lidhjen</button>' + (A.key ? '<button class="b s" id="aiDel">Fshi çelësin</button>' : '') + '</div><div id="aiCfgOut"></div></div>';
