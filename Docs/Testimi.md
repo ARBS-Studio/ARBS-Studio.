@@ -4,6 +4,19 @@ Testet automatike (CI) mbulojnë motorin Core. Ky është testimi që ARBS Studi
 
 Përdorni një kopje të një projekti real dhe, kur kërkohet, një projekt testues.
 
+## v0.6.0 – gjuhët
+
+| Nr. | Hapi | Rezultati i pritur | OK |
+| --- | --- | --- | --- |
+| 1 | Instaloni setup-in v0.6.0, hapni projektin dhe paletën | Paleta dhe menyja në shqip (si më parë) | |
+| 2 | Paleta › Cilësimet › Gjuha: **English (en-GB)** | Paleta kalon menjëherë në anglisht; mesazhi «Language changed. The ARBS Studio menu has been updated.» | |
+| 3 | Hapni menynë **ARBS Studio** | Artikujt në anglisht. Shënoni nëse titujt e grupeve (01. … 17.) mbeten në shqip: Archicad mund të mos e lejojë ndryshimin e tyre | |
+| 4 | Kaloni nëpër të gjitha seksionet e paletës | Asnjë tekst shqip në ndërfaqe, përveç emrave nga modeli/katalogu (kompozitat, materialet, pozicionet e paramasës, fletët) | |
+| 5 | Gjeneroni përshkrimin teknik ose paramasën | Dokumentet mbeten në shqip (për leje) | |
+| 6 | Gjuha: **Deutsch (de-DE)**, rinisni Archicad-in | Menyja dhe paleta hapen në gjermanisht | |
+| 7 | Gjuha: **Shqip (sq-AL)** | Gjithçka kthehet në shqip pa rinisje | |
+| 8 | Shtresat, materialet, kompozitat ekzistuese | Asnjë riemërtim në Archicad | |
+
 ## v0.5.0
 
 | Nr. | Hapi | Rezultati i pritur | OK |

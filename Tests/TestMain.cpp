@@ -518,6 +518,32 @@ static void TestModelBased (const Catalog& cat)
 	CHECK (f4.Has ("roof:pitched") && f4.Has ("facade") && !f4.Has ("openings"));
 }
 
+static void TestI18n (const Catalog& cat)
+{
+	std::printf ("Gjuhet (en-GB, de-DE)\n");
+	CHECK (cat.I18n ()["en-GB"].IsObject ());
+	CHECK (cat.I18n ()["de-DE"].IsObject ());
+	CHECK (cat.Translate ("sq-AL", "Paramasa") == "Paramasa");
+	CHECK (cat.Translate ("en-GB", "Rreth ARBS Studio") == "About ARBS Studio");
+	CHECK (cat.Translate ("de-DE", "Rreth ARBS Studio") == u8"\u00dcber ARBS Studio");
+	CHECK (cat.Translate ("fr-FR", "Paramasa") == "Paramasa");
+	CHECK (cat.Translate ("en-GB", "Tekst qe nuk ekziston") == "Tekst qe nuk ekziston");
+	// cdo artikull i menyse ka perkthim ne te dy gjuhet (menyja e Archicad-it perkthehet me SetMenuItemText)
+	int missing = 0;
+	for (const char* lang : { "en-GB", "de-DE" }) {
+		if (cat.Translate (lang, "Paleta ARBS Studio") == "Paleta ARBS Studio") ++missing;
+		for (const Json::Value& g : cat.Menu ()["groups"].AsArray ()) {
+			if (g.GetString ("name") != "QA/QC" && cat.Translate (lang, g.GetString ("name")) == g.GetString ("name")) { ++missing; std::printf ("  pa perkthim (%s): %s\n", lang, g.GetString ("name").c_str ()); }
+			for (const Json::Value& it : g["items"].AsArray ()) {
+				const std::string n = it.GetString ("name");
+				if (n == "-" || n == "QA/QC") continue;
+				if (cat.Translate (lang, n) == n) { ++missing; std::printf ("  pa perkthim (%s): %s\n", lang, n.c_str ()); }
+			}
+		}
+	}
+	CHECK (missing == 0);
+}
+
 static void TestMenu (const Catalog& cat)
 {
 	std::printf ("Menyja\n");
@@ -614,6 +640,39 @@ int main (int argc, char** argv)
 		std::printf ("Nuk u ngarkuan te dhenat: %s\n", err.c_str ());
 		return 2;
 	}
+	// mjet per testet e paletes: katalogu si ne CatalogForUi (Src/AC/Commands.cpp)
+	if (argc > 3 && std::string (argv[2]) == "--ui-catalog") {
+		Json::Value c = Json::Value::MakeObject ();
+		c.Set ("phases", cat.Phases ()["phases"]);
+		c.Set ("naming", cat.Phases ()["naming"]);
+		c.Set ("disciplines", cat.Phases ()["disciplines"]);
+		c.Set ("layers", cat.Layers ()["layers"]);
+		Json::Value combos = Json::Value::MakeArray ();
+		for (const Json::Value& cb : cat.Layers ()["combinations"].AsArray ()) combos.Push (Json::Value (cb.GetString ("name")));
+		c.Set ("combinations", combos);
+		c.Set ("composites", cat.CompositeSummary ());
+		c.Set ("umaxSource", cat.UMaxSource ());
+		c.Set ("menu", cat.Menu ()["groups"]);
+		c.Set ("i18n", cat.I18n ());
+		Json::Value cities = Json::Value::MakeArray ();
+		for (const City& city : cat.Cities ()) {
+			Json::Value o = Json::Value::MakeObject ();
+			o.Set ("id", city.id);
+			o.Set ("name", city.name);
+			cities.Push (o);
+		}
+		c.Set ("cities", cities);
+		c.Set ("projectFields", cat.Documents ()["projectFields"]);
+		c.Set ("law", cat.Holidays ().GetString ("law"));
+		c.Set ("prices", BillOfQuantities::PriceList (cat));
+		c.Set ("destinations", cat.Destinations ());
+		FILE* f = std::fopen (argv[3], "wb");
+		if (f == nullptr) return 3;
+		const std::string out = c.Dump ();
+		std::fwrite (out.data (), 1, out.size (), f);
+		std::fclose (f);
+		return 0;
+	}
 	std::printf ("Katalogu: %zu materiale, %zu kompozita, %zu qytete\n", cat.Materials ().size (), cat.Composites ().size (), cat.Cities ().size ());
 	TestJson ();
 	TestDates ();
@@ -627,6 +686,7 @@ int main (int argc, char** argv)
 	TestRevision ();
 	TestMenu (cat);
 	TestModelBased (cat);
+	TestI18n (cat);
 	std::printf ("\n%d kontrolle, %d deshtime\n", checks, failures);
 	return failures == 0 ? 0 : 1;
 }

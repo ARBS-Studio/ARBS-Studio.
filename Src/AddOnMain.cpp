@@ -9,6 +9,12 @@
 #include "RS.hpp"
 
 #include "AC/ArbsPalette.hpp"
+#include "AC/ArbsUtils.hpp"
+#include "AC/MenuLanguage.hpp"
+#include "AC/ProjectStore.hpp"
+#include "Core/Catalog.hpp"
+
+#include <cstdio>
 
 using ARBS::AC::ArbsPalette;
 
@@ -36,6 +42,40 @@ static GSErrCode MenuCommandHandler (const API_MenuParams* menuParams)
 	return NoError;
 }
 
+// Tekstet e menyse ne gjuhen e zgjedhur (celesi i perkthimit = emri shqip nga Data/menu.json)
+int ARBS::AC::ApplyMenuLanguage (const std::string& lang)
+{
+	const ARBS::Catalog& cat = ARBS::AC::GetCatalog ();
+	int changed = 0;
+	auto set = [&] (short resId, Int32 index, const std::string& sq) {
+		API_MenuItemRef ref {};
+		ref.menuResID = resId;
+		ref.itemIndex = index;
+		GS::UniString text = ARBS::AC::ToUni (cat.Translate (lang, sq));
+		if (ACAPI_MenuItem_SetMenuItemText (&ref, nullptr, &text) == NoError) ++changed;
+	};
+	set (ID_ARBS_MENU, 1, "Paleta ARBS Studio");
+	for (Int32 g = 0; g < ARBS_MENU_GROUPS; ++g) {
+		const short resId = static_cast<short> (ID_ARBS_MENU + 1 + g);
+		if (!kMenuGroupSingle[g]) {
+			// titulli i nenmenyse (nese Archicad e lejon; perndryshe mbetet ne shqip)
+			char code[8];
+			std::snprintf (code, sizeof (code), "%02d. ", static_cast<int> (g + 1));
+			API_MenuItemRef ref {};
+			ref.menuResID = resId;
+			ref.itemIndex = 0;
+			GS::UniString title = ARBS::AC::ToUni (std::string (code) + cat.Translate (lang, kMenuGroupNames[g]));
+			if (ACAPI_MenuItem_SetMenuItemText (&ref, nullptr, &title) == NoError) ++changed;
+		}
+		for (Int32 i = 0; i < ARBS_MENU_MAX_ITEMS; ++i) {
+			const char* name = kMenuNames[g][i];
+			if (name == nullptr || name[0] == '\0') continue;
+			set (resId, i + 1, name);
+		}
+	}
+	return changed;
+}
+
 API_AddonType CheckEnvironment (API_EnvirParams* envir)
 {
 	RSGetIndString (&envir->addOnInfo.name, ID_ADDON_INFO, 1, ACAPI_GetOwnResModule ());
@@ -61,6 +101,12 @@ GSErrCode Initialize (void)
 	for (short k = 0; k < ID_ARBS_MENU_COUNT; ++k) {
 		err = ACAPI_MenuItem_InstallMenuHandler (static_cast<short> (ID_ARBS_MENU + k), MenuCommandHandler);
 		if (err != NoError) return err;
+	}
+
+	// gjuha e perdoruesit (profili i zyres); shqipja eshte ne burimet GRC
+	{
+		const std::string lang = ARBS::AC::ProjectStore::LoadOffice ().GetString ("gjuha", "sq-AL");
+		if (lang != "sq-AL" && !lang.empty ()) ARBS::AC::ApplyMenuLanguage (lang);
 	}
 
 	err = ACAPI_Notification_CatchSelectionChange (ArbsPalette::SelectionChangeHandler);

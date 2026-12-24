@@ -82,7 +82,36 @@ def actions(menu):
         cells += ['""'] * (n - len(cells))
         lines.append("\t{ %s },\t// %s" % (", ".join(cells), g["code"]))
     lines.append("};")
+    # tekstet shqip (celesat e perkthimit) per ACAPI_MenuItem_SetMenuItemText
+    lines.append("// kMenuNames[grupi][artikulli-1]: emri shqip (UTF-8); kMenuGroupNames[grupi]: emri i nenmenyse (titulli = \"GG. emri\").")
+    lines.append("static const char* const kMenuNames[ARBS_MENU_GROUPS][ARBS_MENU_MAX_ITEMS] = {")
+    for g in menu["groups"]:
+        cells = [cstr("" if it["name"] == "-" else it["name"]) for it in g["items"]]
+        cells += ['""'] * (n - len(cells))
+        lines.append("\t{ %s }," % ", ".join(cells))
+    lines.append("};")
+    lines.append("static const char* const kMenuGroupNames[ARBS_MENU_GROUPS] = {")
+    for g in menu["groups"]:
+        lines.append("\t%s,\t// %s" % (cstr(g["name"]), g["code"]))
+    lines.append("};")
+    lines.append("static const bool kMenuGroupSingle[ARBS_MENU_GROUPS] = { %s };" % ", ".join("true" if g.get("single") else "false" for g in menu["groups"]))
     return "\n".join(lines) + "\n"
+
+
+def cstr(s):
+    """Varg C++ vetem ASCII: bajtet jo-ASCII si \\xNN, i ndare ("" "") kur pason shifer heksadecimale."""
+    out, prev_hex = [], False
+    for b in s.encode("utf-8"):
+        c = chr(b)
+        if b >= 0x80:
+            out.append("\\x%02X" % b)
+            prev_hex = True
+            continue
+        if prev_hex and c in "0123456789abcdefABCDEF":
+            out.append('" "')
+        prev_hex = False
+        out.append("\\" + c if c in '"\\' else c)
+    return '"' + "".join(out) + '"'
 
 
 def main():

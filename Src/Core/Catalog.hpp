@@ -51,6 +51,9 @@ public:
 	const Json::Value& Prices () const        { return pricesJson; }
 	const Json::Value& Destinations () const  { return destinationsJson; }
 	const Json::Value& Menu () const          { return menuJson; }		// Data/menu.json (17 grupet)
+	const Json::Value& I18n () const          { return i18nJson; }		// { "en-GB": {sq: tekst}, "de-DE": {...} }
+	// Perkthimi i nje teksti shqip; kthen tekstin shqip kur mungon perkthimi ose lang = sq-AL
+	std::string Translate (const std::string& lang, const std::string& sq) const;
 	const Json::Value* FindDestination (const std::string& code) const;
 	const Json::Value& CitiesJson () const    { return citiesJson; }
 	const Json::Value& MaterialsJson () const { return materialsJson; }
@@ -65,7 +68,7 @@ public:
 private:
 	bool Build (std::string* error);
 
-	Json::Value materialsJson, compositesJson, citiesJson, holidaysJson, planJson, phasesJson, layersJson, documentsJson, pricesJson, destinationsJson, menuJson;
+	Json::Value materialsJson, compositesJson, citiesJson, holidaysJson, planJson, phasesJson, layersJson, documentsJson, pricesJson, destinationsJson, menuJson, i18nJson;
 	std::deque<Material>   materials;		// deque: adresat mbeten te qendrueshme
 	std::vector<Composite> composites;
 	std::vector<City>      cities;

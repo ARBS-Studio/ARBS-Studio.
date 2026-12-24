@@ -1,0 +1,113 @@
+// ARBS Studio - kalon neper te gjitha seksionet dhe butonat e paletes ne gjuhen e dhene
+// dhe nxjerr tekstet e nderfaqes qe nuk kane perkthim (pa te dhenat e katalogut dhe te modelit prove).
+// Perdorimi:
+//   <build>/arbs_tests Data --ui-catalog uicat.json      (katalogu si ne Archicad)
+//   node Tools-ARBS/i18n_crawl.js en-GB uicat.json [mungesat.json]
+// Kerkon Playwright (npm i playwright; npx playwright install chromium).
+const { chromium } = require('playwright');
+const fs = require('fs');
+const path = require('path');
+const ROOT = path.resolve(__dirname, '..');
+const lang = process.argv[2] || 'en-GB', catFile = process.argv[3] || 'uicat.json', outFile = process.argv[4] || ('i18n_missing_' + lang + '.json');
+const cat = JSON.parse(fs.readFileSync(catFile, 'utf8'));
+const i18n = {};
+for (const l of ['en-GB', 'de-DE']) i18n[l] = JSON.parse(fs.readFileSync(path.join(ROOT, 'Data', 'i18n_' + l + '.json'), 'utf8')).strings;
+const PALETTE = 'file://' + path.join(ROOT, 'Src', 'UI', 'arbs_palette.html').replace(/\\/g, '/');
+cat.i18n = i18n;
+const comp0 = cat.composites[0];
+const MOCK = {
+  init: { ok: true, version: '0.6.0', catalog: cat, office: { gjuha: lang, kompania: 'ARBS', cmimet: {} }, folder: 'C:/Docs/ARBS',
+          project: { emri: 'Banesa', nr: '12', destinimi_kodi: 'BK', bts: 1200, paramasa: {} }, plan: {},
+          license: { usable: true, state: 'trial', daysLeft: 9, trialEnd: '02.01.2027', to: '20.11.2027', warn: true, number: 'ARBS-1234', customer: 'Zyra' } },
+  modelSummary: { ok: true, stories: [{ index: 0, name: 'Përdhesa' }, { index: -1, name: 'Bodrumi' }], floorsAbove: 3, floorsBelow: 1, netArea: 420, doors: 12, windows: 20, objects: 5,
+                  composites: [{ code: 'MJ-01', name: 'MJ-01 Mur', area: 120 }, { code: 'KR-01', name: 'KR-01 Kulm', area: 80 }], unknownComposites: [{ name: 'Muri im', area: 20 }], zones: 14 },
+  history: { ok: true, entries: [{ id: 2, kind: 'project', date: '2026-12-24 10:02', author: 'A', reason: 'Të dhënat e projektit', keys: ['bts'] }, { id: 1, kind: 'plan', date: 'x', reason: 'Plani dinamik', keys: [] }, { id: 3, kind: 'boq', date: 'x', reason: 'Zgjidhjet e paramasës', keys: [] }] },
+  restoreRevision: { ok: true, kind: 'project', project: { emri: 'X' }, entries: [] },
+  setupTemplate: { ok: true, preview: { layers: { create: 40, keep: 8 }, combinations: { create: 10, update: ['a'] }, phases: ['PK'], viewMap: true, layoutBook: true, sheetsMax: 22, deletes: 0 },
+                   report: { created: { layers: 40, combinations: 10, views: 12, sheets: 20 }, updated: { layers: 1 }, errors: ['gabim test'] } },
+  createComposites: { ok: true, preview: { materials: { create: ['ARBS · Bllok'], update: ['b'], keep: 3 }, composites: { create: ['MJ-01'], update: ['MJ-02'], keep: ['MJ-03'] } }, report: { materials: 3, composites: 2, updated: 1, errors: ['e'] } },
+  billOfQuantities: { ok: true, files: ['C:/a/Paramasa.xlsx'], boq: { works: 100000, contingencyRate: 5, contingency: 5000, net: 105000, vatRate: 18, vat: 18900, total: 123900, bts: 1200, perM2: 87.5,
+     groups: [{ id: '01', name: 'Punimet përgatitore', total: 5000, lines: [{ code: '01.01', desc: 'Pozicion', qty: 10, unit: 'm²', price: 5, total: 50, source: 'modeli', estimated: true }] }], notes: [] },
+     parts: [{ name: 'Blloku B1', bts: 600, net: 50000, total: 59000, perM2: 83 }],
+     editor: { groups: [{ id: '01', name: 'Punimet përgatitore', items: [{ code: '01.01', desc: 'Pozicion', unit: 'm²', qty: 10, auto: 10, source: 'nga modeli', price: 5, include: true }] }] } },
+  technicalDescription: { ok: true, files: ['C:/a/T01.html'] },
+  buildingPhysics: { ok: true, files: ['C:/a/T02.html'] },
+  insolation: { ok: true, files: ['C:/a/T03.html'] },
+  schedule: { ok: true, files: ['C:/a/S.html'], count: 12 },
+  dynamicPlan: { ok: true, start: '2027-03-01', finish: '2027-12-01', workingDays: 180, calendarDays: 275, files: ['C:/a/P.html'],
+     holidays: [{ name: 'Dita e Pavarësisë', observed: '2027-02-17', shifted: true, estimated: true }],
+     tasks: [{ wbs: '1.1', name: 'Fasada', duration: 10, start: '2027-05-01', finish: '2027-05-14', critical: true }],
+     blocks: [{ code: 'B1', name: 'Blloku B1', start: '2027-03-01', finish: '2027-10-01', workingDays: 150 }],
+     excluded: [{ id: 'kulmi', name: 'Konstruksioni i kulmit', reason: 'modeli nuk ka kulm të pjerrët' }] },
+  structureInfo: { ok: true, blocks: [{ code: 'B1', name: 'Blloku B1', foot: 300, net: 900, entrances: 2, units: 8 }], entrances: 2, unitZones: 8, rooms: 40 },
+  units: { ok: true, units: [{ block: 'B1', entrance: 'H1', story: 1, number: '1', kind: 'Banesë', net: 70, rooms: [] }], files: ['C:/a/U.html'] },
+  activateLicense: { ok: true, license: { usable: true, state: 'active', daysLeft: 300, to: '20.11.2027' } },
+  saveProject: { ok: true, projectInfo: 12 }, saveOffice: { ok: true }, savePrices: { ok: true, count: 3 }, saveBoqSettings: { ok: true }, setLocation: { ok: true },
+  setLanguage: { ok: true, menuItems: 80 }, open: { ok: true }, log: { ok: true, path: 'C:/log.txt' }
+};
+(async () => {
+  const b = await chromium.launch();
+  const miss = {};
+  const errs = [];
+  const visit = async (pending, act) => {
+    const pg = await b.newPage({ viewport: { width: 430, height: 900 } });
+    pg.on('pageerror', e => errs.push(pending + ': ' + e.message));
+    await pg.addInitScript(([MOCK, pending]) => {
+      window.ARBSMock = function (cmd, req) {
+        if (cmd === 'pending') { const p = pending; pending = ''; return { ok: true, section: p, auto: false }; }
+        if (cmd === 'license' && req && req.fail) return { ok: false, error: 'x' };
+        return JSON.parse(JSON.stringify(MOCK[cmd] || { ok: true }));
+      };
+    }, [MOCK, pending]);
+    await pg.goto(PALETTE);
+    await pg.waitForTimeout(500);
+    if (act) { try { await act(pg); } catch (e) { errs.push(pending + ' act: ' + e.message.split('\n')[0]); } }
+    const m = await pg.evaluate(() => window.ARBS_L10N.miss);
+    for (const k in m) miss[k] = (miss[k] || 0) + m[k];
+    await pg.close();
+  };
+  const sections = ['profile', 'template', 'composites', 'techdesc', 'boq', 'physics', 'insolation', 'schedules', 'plan', 'modules', 'history', 'settings', 'about', 'license'];
+  const groups = cat.menu;
+  const actions = [];
+  groups.forEach(g => g.items.forEach((it, i) => { if (it.name !== '-') actions.push(it.action === 'planned' ? 'planned:' + g.code + ':' + (i + 1) : it.action); }));
+  for (const s of sections.concat(actions)) await visit(s);
+  // klikime ne cdo buton te cdo seksioni (nje nga nje)
+  for (const s of sections) {
+    const pg0 = await b.newPage();
+    await pg0.addInitScript(([MOCK, s]) => { window.ARBSMock = function (cmd) { if (cmd === 'pending') return { ok: true, section: s }; return JSON.parse(JSON.stringify(MOCK[cmd] || { ok: true })); }; }, [MOCK, s]);
+    await pg0.goto(PALETTE); await pg0.waitForTimeout(400);
+    const n = await pg0.$$eval('#main button, #main summary, #main .comp h3, #main [data-mg], #main input[type=checkbox]', e => e.length);
+    await pg0.close();
+    for (let i = 0; i < n; ++i) {
+      for (const ok of [false, true]) {
+        await visit(s, async pg => {
+          const el = (await pg.$$('#main button, #main summary, #main .comp h3, #main [data-mg], #main input[type=checkbox]'))[i];
+          if (!el) return;
+          await el.click({ timeout: 1000 }).catch(() => {});
+          await pg.waitForTimeout(250);
+          if (await pg.$('#dlg')) { await pg.click(ok ? '#dlgOk' : '#dlgNo', { timeout: 1000 }).catch(() => {}); await pg.waitForTimeout(200); }
+          // klikime te dyta ne rezultate (p.sh. grupet e paramases)
+          const more = await pg.$$('#main .bqg, #main details summary');
+          for (const x of more.slice(0, 3)) await x.click({ timeout: 500 }).catch(() => {});
+        });
+        if (!ok) { /* vetem nje here kur s'ka dialog */ }
+      }
+    }
+  }
+  // largo te dhenat (katalogu, modeli prove): nuk jane tekste te nderfaqes
+  const tmpl = function (t) { let i = 0; return t.replace(/\s+/g, ' ').trim().replace(/\d+(?:[.,]\d+)*/g, function () { return '{' + (i++) + '}'; }); };
+  const data = new Set();
+  const walk = function (v) { if (typeof v === 'string') data.add(tmpl(v)); else if (v && typeof v === 'object') Object.values(v).forEach(walk); };
+  ['composites', 'prices', 'layers', 'combinations', 'cities'].forEach(function (k) { walk(cat[k]); });
+  (cat.phases || []).forEach(function (p) { walk((p.sheets || []).map(function (s) { return s.name; })); });
+  walk(MOCK);
+  // tekste pa fjale per t'u perkthyer, ose emra qe mbeten ne shqip (zonat «Blloku B1», kontaktet)
+  ['U {0}', 'U {0} ≤ {1}', '{0} cm', '{0} m²', 'v{0}', '× {0}', '€/m²', 'max', 'auto', 'Mob: +{0}', 'service@arbsstudio.com',
+   'ARBS Studio · service@arbsstudio.com · Mob: +{0}', '«Banesa»', '«Blloku B{0}»', '«Hyrja H{0}»'].forEach(function (k) { data.add(k); });
+  const out = {};
+  Object.keys(miss).sort().forEach(function (k) { if (!data.has(k) && !/^[IVX]+\. /.test(k)) out[k] = miss[k]; });
+  fs.writeFileSync(outFile, JSON.stringify(out, null, 1));
+  console.log(lang + ': tekste pa perkthim:', Object.keys(out).length, '(' + outFile + ')', 'gabime JS:', errs.length);
+  errs.slice(0, 10).forEach(e => console.log('  ', e));
+  await b.close();
+})();

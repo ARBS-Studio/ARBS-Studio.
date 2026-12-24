@@ -159,6 +159,103 @@
 (function () {
   'use strict';
 
+  // ---------------------------------------------------------------- gjuha (sq-AL burimi; en-GB, de-DE nga Data/i18n_*.json)
+  // Teksti shqip eshte celesi. Perkthehen nyjet e tekstit dhe atributet placeholder/title kur futen ne faqe;
+  // numrat behen {0},{1}..., "{*}" ne fjalor = cdo tekst (emra nga modeli/katalogu).
+  const L10N = {
+    lang: 'sq-AL', dict: null, wild: [], all: {}, miss: {}, obs: null,
+    norm: function (t) { return t.replace(/\s+/g, ' ').trim(); },
+    set: function (lang, all) {
+      if (all) this.all = all;
+      this.lang = (lang === 'en-GB' || lang === 'de-DE') ? lang : 'sq-AL';
+      this.dict = this.lang === 'sq-AL' ? null : (this.all[this.lang] || {});
+      this.wild = [];
+      if (this.dict) for (const k in this.dict) {
+        if (k.indexOf('{*}') < 0) continue;
+        // pjeset: {*} = tekst i lire, {n} = numer; perkthimi i perdor me te njejtat shenja
+        const order = [];
+        const re = k.split(/(\{\*\}|\{\d+\})/).map(function (x) {
+          if (x === '{*}') { order.push('*'); return '(.+?)'; }
+          if (/^\{\d+\}$/.test(x)) { order.push(+x.slice(1, -1)); return '(\\d+(?:[.,]\\d+)*)'; }
+          return x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }).join('');
+        this.wild.push([new RegExp('^' + re + '$'), this.dict[k], order]);
+      }
+      document.documentElement.setAttribute('lang', this.lang.slice(0, 2));
+    },
+    // perkthen nje tekst; quiet: pa e regjistruar si mungese (per pjeset e {*})
+    t: function (src, quiet) {
+      if (!this.dict || !src) return src;
+      const n = this.norm(src);
+      if (!n || !/[A-Za-zÀ-ž]/.test(n)) return src;
+      let out = this.dict[n];
+      const nums = [];
+      const key = n.replace(/\d+(?:[.,]\d+)*/g, function (m) { nums.push(m); return '{' + (nums.length - 1) + '}'; });
+      const fill = function (x) { return x.replace(/\{(\d+)\}/g, function (m, i) { return nums[+i] != null ? nums[+i] : m; }); };
+      if (out == null && nums.length && this.dict[key] != null) out = fill(this.dict[key]);
+      if (out == null) {
+        // "{*}" = pjese e lire (emer, etikete); perkthehet vete nese njihet
+        for (let i = 0; i < this.wild.length && out == null; ++i) {
+          const w = this.wild[i], m = n.match(w[0]);
+          if (!m) continue;
+          const stars = [], numsW = {};
+          w[2].forEach(function (o, j) { if (o === '*') stars.push(m[j + 1]); else numsW[o] = m[j + 1]; });
+          let si = 0;
+          out = w[1].replace(/\{\*\}|\{(\d+)\}/g, function (x, d) {
+            if (d != null) return numsW[+d] != null ? numsW[+d] : x;
+            const part = stars[si++] || '';
+            return /[\\/@]|\.\w{2,4}$/.test(part) ? part : L10N.t(part);
+          });
+        }
+      }
+      if (out == null) { if (!quiet) this.miss[key] = (this.miss[key] || 0) + 1; return src; }
+      // ruaj hapesirat anesore te tekstit origjinal
+      const lead = src.match(/^\s*/)[0], tail = src.match(/\s*$/)[0];
+      return lead + out + tail;
+    },
+    // nyja ruan tekstin shqip (orig) dhe daljen e fundit (out): ndryshimi i gjuhes perkthen perseri nga shqipja
+    orig: new WeakMap(), out: new WeakMap(),
+    node: function (nd) {
+      if (nd.nodeType === 3) {
+        const p = nd.parentNode;
+        if (p && (p.nodeName === 'SCRIPT' || p.nodeName === 'STYLE' || p.nodeName === 'TEXTAREA' || (p.closest && p.closest('[data-raw]')))) return;
+        const cur = nd.nodeValue;
+        const src = (this.out.has(nd) && this.out.get(nd) === cur) ? this.orig.get(nd) : cur;
+        const v = this.dict ? this.t(src) : src;
+        this.orig.set(nd, src); this.out.set(nd, v);
+        if (v !== cur) nd.nodeValue = v;
+        return;
+      }
+      if (nd.nodeType !== 1 || nd.hasAttribute('data-raw')) return;
+      ['placeholder', 'title', 'aria-label'].forEach(function (a) {
+        if (!nd.hasAttribute(a)) return;
+        const k = 'data-sq-' + a, cur = nd.getAttribute(a);
+        const src = (nd.hasAttribute(k) && nd.getAttribute('data-tr-' + a) === cur) ? nd.getAttribute(k) : cur;
+        const v = L10N.dict ? L10N.t(src) : src;
+        nd.setAttribute(k, src); nd.setAttribute('data-tr-' + a, v);
+        if (v !== cur) nd.setAttribute(a, v);
+      });
+      for (let c = nd.firstChild; c; c = c.nextSibling) this.node(c);
+    },
+    watch: function () {
+      if (this.obs) return;
+      this.obs = new MutationObserver(function (list) {
+        list.forEach(function (m) {
+          if (m.type === 'characterData') { if (L10N.out.get(m.target) !== m.target.nodeValue) L10N.node(m.target); }
+          else m.addedNodes.forEach(function (n) { L10N.node(n); });
+        });
+      });
+      this.obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+    }
+  };
+  const T = function (s) { return L10N.t(s); };
+  // teksti shqip origjinal i nje elementi (edhe kur ekrani eshte ne gjuhe tjeter)
+  function sqText (el) {
+    if (!el) return '';
+    return Array.prototype.map.call(el.childNodes, function (n) { return n.nodeType === 3 ? (L10N.orig.get(n) || n.nodeValue) : sqText(n); }).join('');
+  }
+  window.ARBS_L10N = L10N;	// per testet (mbulimi i perkthimit)
+
   // ---------------------------------------------------------------- ikonat
   const I = {
     profile: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.2-3.6 3.8-5.5 7-5.5s5.8 1.9 7 5.5"/>',
@@ -384,7 +481,7 @@
       (c.phases || []).forEach(function (p) {
         h += '<div class="phase"><label class="chk"><input type="checkbox" data-phase="' + p.code + '" checked><span><b>' + p.code + ' – ' + esc(p.name) + '</b><small>' + esc(p.purpose) + '</small></span></label>';
         h += '<details><summary>Dokumentet dhe fletat (' + (p.sheets || []).length + ')</summary><ul>' + (p.documents || []).map(function (d) { return '<li>' + esc(d) + '</li>'; }).join('') + '</ul>';
-        h += '<ul>' + (p.sheets || []).map(function (s) { return '<li>' + esc(s.d + ' · ' + s.name + (s.scale ? ' ' + s.scale : '') + (s.perStorey ? ' (për çdo kat)' : '')) + '</li>'; }).join('') + '</ul></details></div>';
+        h += '<ul>' + (p.sheets || []).map(function (s) { return '<li><span data-raw>' + esc(s.d + ' · ' + s.name + (s.scale ? ' ' + s.scale : '')) + '</span>' + (s.perStorey ? ' (për çdo kat)' : '') + '</li>'; }).join('') + '</ul></details></div>';
       });
       h += '</div><div class="card"><h3>Çfarë krijohet</h3>';
       [['layers', 'Shtresat (' + ((c.layers || []).length) + ') – A, K, S, I, D, P, X'], ['combinations', 'Kombinimet e shtresave (' + ((c.combinations || []).length) + ')'],
@@ -465,8 +562,8 @@
     settings: function () {
       const dark = document.documentElement.getAttribute('data-theme') === 'dark';
       let h = '<h2>Cilësimet</h2><p class="sub">Preferencat e paletës dhe të përdoruesit.</p>';
-      h += '<div class="card"><h3>Gjuha</h3><label class="f"><span>Gjuha e ndërfaqes</span><select id="setLang"><option value="sq" selected>Shqip (sq-AL) · parazgjedhje</option><option value="en" disabled>English (en-GB) · vjen në v0.6</option><option value="de" disabled>Deutsch (de-DE) · vjen në v0.6</option></select></label>';
-      h += '<p class="note">Gjuha e dokumenteve do të zgjidhet veçmas për çdo eksport. Ndryshimi i gjuhës nuk riemërton kurrë shtresat, materialet ose kompozitat ekzistuese në Archicad.</p></div>';
+      h += '<div class="card"><h3>Gjuha</h3><label class="f"><span>Gjuha e ndërfaqes</span><select id="setLang">' + [['sq-AL', 'Shqip (sq-AL)'], ['en-GB', 'English (en-GB)'], ['de-DE', 'Deutsch (de-DE)']].map(function (o) { return '<option data-raw value="' + o[0] + '"' + (L10N.lang === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>';
+      h += '<p class="note">Gjuha ndryshon menynë ARBS Studio dhe paletën. Dokumentet për leje (përshkrimi teknik, paramasa, elaboratet) mbeten në shqip. Ndryshimi i gjuhës nuk riemërton kurrë shtresat, materialet ose kompozitat ekzistuese në Archicad.</p></div>';
       h += '<div class="card"><h3>Pamja</h3><label class="chk"><input type="checkbox" id="setDark"' + (dark ? ' checked' : '') + '><span>Tema e errët e paletës</span></label></div>';
       h += '<div class="card"><h3>Profili i zyrës</h3><p class="note">Kompania, arkitekti, licenca profesionale dhe kontaktet përdoren në të gjitha dokumentet.</p><div class="btns"><button class="b s" id="toProfile">Hap profilin</button><button class="b s" id="toLicense">Licenca e abonimit</button></div></div>';
       return h;
@@ -475,7 +572,7 @@
     about: function () {
       const L = S.license || {};
       let h = '<h2>Rreth ARBS Studio</h2><p class="sub">Add-on për Archicad 28, 29 dhe 30 · Republika e Kosovës</p>';
-      h += '<div class="card"><div class="kv"><b>Versioni</b><span>' + esc(S.version || '') + '</span><b>Licenca</b><span>' + esc(L.state === 'active' ? 'aktive deri më ' + (L.to || '') : (L.state === 'trial' ? 'provë, edhe ' + L.daysLeft + ' ditë' : 'jo aktive')) + '</span><b>Gjuha</b><span>Shqip (sq-AL)</span><b>Kontakti</b><span>ARBS Studio · service@arbsstudio.com · Mob: +38345591070</span></div></div>';
+      h += '<div class="card"><div class="kv"><b>Versioni</b><span>' + esc(S.version || '') + '</span><b>Licenca</b><span>' + esc(L.state === 'active' ? 'aktive deri më ' + (L.to || '') : (L.state === 'trial' ? 'provë, edhe ' + L.daysLeft + ' ditë' : 'jo aktive')) + '</span><b>Gjuha</b><span data-raw>' + ({ 'sq-AL': 'Shqip (sq-AL)', 'en-GB': 'English (en-GB)', 'de-DE': 'Deutsch (de-DE)' })[L10N.lang] + '</span><b>Kontakti</b><span>ARBS Studio · service@arbsstudio.com · Mob: +38345591070</span></div></div>';
       h += '<div class="card"><h3>Parimi i punës</h3><p class="note">ARBS analizon dhe propozon, ju shqyrtoni dhe konfirmoni, pastaj ARBS ekzekuton. Çdo ndryshim në projektin aktiv tregohet më parë dhe kërkon konfirmimin tuaj; të dhënat e ARBS mbahen me histori versionesh.</p></div>';
       return h;
     },
@@ -826,6 +923,16 @@
     },
     settings: function () {
       $('setDark').onchange = function () { setTheme($('setDark').checked ? 'dark' : 'light'); };
+      $('setLang').onchange = function () {
+        const lang = $('setLang').value;
+        const o = Object.assign({}, S.office, { gjuha: lang });
+        call('saveOffice', { office: o }).then(function (r) {
+          if (!r || !r.ok) { status(esc((r && r.error) || 'Gjuha nuk u ruajt.'), 'err'); return; }
+          S.office = o;
+          L10N.set(lang); L10N.node(document.body);
+          call('setLanguage', { lang: lang }).then(function (m) { status(m && m.ok ? 'Gjuha u ndryshua. Menyja ARBS Studio u përditësua.' : 'Gjuha u ndryshua në paletë.', 'ok'); });
+        });
+      };
       $('toProfile').onclick = function () { open('profile'); };
       $('toLicense').onclick = function () { open('license'); };
     },
@@ -910,7 +1017,7 @@
             run('units', {}, 'Specifikimi i njësive u gjenerua').then(function (r) { if (r && r.ok) $('schedOut').innerHTML = '<p class="note">Njësi: <b>' + (r.units || []).length + '</b> (' + (r.source === 'manual' ? 'të përcaktuara me dorë' : 'nga zonat e modelit') + ')</p>' + filesHtml(r); });
             return;
           }
-          run('schedule', { kind: k, selectionOnly: $('selOnly').checked }, b.querySelector('b').textContent + ' u gjenerua')
+          run('schedule', { kind: k, selectionOnly: $('selOnly').checked }, sqText(b.querySelector('b')) + ' u gjenerua')
             .then(function (r) { if (r && r.ok) $('schedOut').innerHTML = '<p class="note">Elemente: <b>' + (r.count || 0) + '</b></p>' + filesHtml(r); });
         };
       });
@@ -1249,6 +1356,7 @@
     if (!r || !r.ok) { status(esc((r && r.error) || 'Nisja dështoi.') + ' <a href="#" id="retry">Provo përsëri</a>', 'err'); open('profile');
       var rt = PRetry(); if (rt) rt.onclick = function (e) { e.preventDefault(); boot(); }; return; }
     S.catalog = r.catalog; S.office = r.office || {}; S.project = r.project || {}; S.plan = r.plan || {};
+    L10N.set(S.office.gjuha, r.catalog.i18n || {}); L10N.watch(); L10N.node(document.body);
     if (r.logo) { $('logo').src = r.logo; $('logo').style.display = ''; }
     $('ver').textContent = 'v' + r.version;
     S.version = r.version;

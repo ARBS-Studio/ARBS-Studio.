@@ -11,9 +11,20 @@ Një ndryshim bëhet **Completed** vetëm pasi ARBS Studio e konfirmon në Archi
 
 | Versioni | Data | Fazat | Statusi |
 | --- | --- | --- | --- |
+| v0.6.0 | 2026-12-24 | 04 | Awaiting Approval |
 | v0.5.1 | 2026-12-24 | 01–03 (rregullim) | Awaiting Approval |
 | v0.5.0 | 2026-12-24 | 01–03 | Awaiting Approval |
 | v0.4.3 | 2026-12-05 | – (baseline) | Completed |
+
+## v0.6.0 – Faza 04: gjuhët
+
+| ID | Moduli | Përshkrimi | Skedarët | Para → pas | Testet | Statusi |
+| --- | --- | --- | --- | --- | --- | --- |
+| CHG-0601 | Gjuhët | Ndërfaqja e paletës në shqip (sq-AL, parazgjedhje), anglisht (en-GB) dhe gjermanisht (de-DE); ndërrimi pa rinisje te Cilësimet › Gjuha; gjuha ruhet në profilin e zyrës | `Src/UI/arbs_palette.html`, `Data/i18n_*.json`, `Src/Core/Catalog.*`, `Src/AC/Commands.cpp` | 0.5.1 → 0.6.0 | `TestI18n`; Playwright në 3 gjuhë (0 tekste pa përkthim) | Awaiting Approval |
+| CHG-0602 | Integrimi me Archicad | Menyja ARBS Studio në gjuhën e përdoruesit (`ACAPI_MenuItem_SetMenuItemText`), në nisje dhe kur ndryshohet gjuha | `Src/AddOnMain.cpp`, `Src/AC/MenuLanguage.hpp`, `Tools-ARBS/gen_menu.py`, `Src/AC/MenuActions.inc` | 0.5.1 → 0.6.0 | `TestI18n` (çdo artikull i menysë ka përkthim) | Awaiting Approval |
+| CHG-0603 | Kontrolli i përkthimit | Kontrolli automatik (mbulimi, vendmbajtësit, HTML, shqip e mbetur, drejtshkrimi britanik, forma «Sie», terminologjia e detyrueshme) në CI; mbledhja e teksteve nga paleta; skill-et e rishikimit en-GB dhe de-DE | `Tools-ARBS/check_i18n.py`, `Tools-ARBS/i18n_crawl.js`, `Tools-ARBS/i18n_extract.py`, `Data/i18n_glossary.json`, `Skills/*`, `.github/workflows/build.yml` | – → 0.6.0 | 672 tekste × 2 gjuhë, 0 gabime | Awaiting Approval |
+
+Dokumentet për leje (përshkrimi teknik, paramasa, elaboratet) dhe të dhënat e katalogut (kompozitat, materialet, pozicionet e paramasës, emrat e fletëve dhe të shtresave) mbeten në shqip në v0.6.
 
 ## v0.5.1 – Vetëm çfarë ka modeli
 

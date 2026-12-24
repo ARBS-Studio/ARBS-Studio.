@@ -351,7 +351,7 @@
 'STR#' 32536 "ARBS Studio prompt 16" {
 /* [   ] */		"ARBS Studio"
 /* [   ] */		"16. Cilësimet"
-/* [  1] */			"Shqip (parazgjedhje); English dhe Deutsch vijnë në v0.6"
+/* [  1] */			"Shqip, English ose Deutsch"
 /* [  2] */			"Tema e paletës dhe profili i zyrës"
 /* [  3] */			"Çelësi i Claude API dhe privatësia"
 /* [  4] */			"Shtresat, kombinimet dhe fletët"

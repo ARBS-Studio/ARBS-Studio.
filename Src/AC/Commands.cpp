@@ -7,6 +7,7 @@
 #include "AC/CompositeBuilder.hpp"
 #include "AC/LicenseStore.hpp"
 #include "Core/Revision.hpp"
+#include "AC/MenuLanguage.hpp"
 #include "AC/ModelReader.hpp"
 #include "AC/ProjectStore.hpp"
 #include "AC/TemplateSetup.hpp"
@@ -105,6 +106,7 @@ Json::Value CatalogForUi ()
 	c.Set ("composites", cat.CompositeSummary ());
 	c.Set ("umaxSource", cat.UMaxSource ());
 	c.Set ("menu", cat.Menu ()["groups"]);
+	c.Set ("i18n", cat.I18n ());
 	Json::Value cities = Json::Value::MakeArray ();
 	for (const City& city : cat.Cities ()) {
 		Json::Value o = Json::Value::MakeObject ();
@@ -341,6 +343,16 @@ Json::Value CmdBuildingPhysics (const Json::Value& req)
 		return Fail ("N\xC3\xAB model nuk u gjet asnj\xC3\xAB kompozit\xC3\xAB ARBS e mb\xC3\xABshtjell\xC3\xABsit (MJ-, MT-, MB-, DY-, KR-, KP-, TH-) e p\xC3\xABrdorur n\xC3\xAB mure, pllaka ose kulme. "
 					 "Elaborati i fizik\xC3\xABs p\xC3\xABrfshin vet\xC3\xABm kompozitat e modelit, prandaj nuk u gjenerua.");
 	return SaveAndOpen (project, Reports::BuildingPhysics (GetCatalog (), project, ProjectStore::OfficeForReports (), model, codes), true);
+}
+
+// Gjuha e menyse ARBS Studio (paleta e ka ruajtur ne profilin e zyres)
+Json::Value CmdSetLanguage (const Json::Value& req)
+{
+	const std::string lang = req.GetString ("lang", "sq-AL");
+	if (lang != "sq-AL" && lang != "en-GB" && lang != "de-DE") return Fail ("Gjuh\xC3\xAB e panjohur: " + lang);
+	Json::Value r = Ok ();
+	r.Set ("menuItems", ApplyMenuLanguage (lang));
+	return r;
 }
 
 Json::Value CmdModelSummary (const Json::Value&)
@@ -768,6 +780,7 @@ std::string Commands::Handle (const std::string& request)
 		{ "log", CmdLog },
 		{ "clientLog", CmdClientLog },
 		{ "history", CmdHistory },
+		{ "setLanguage", CmdSetLanguage },
 		{ "restoreRevision", CmdRestoreRevision },
 		{ "license", CmdLicense },
 		{ "activateLicense", CmdActivateLicense },

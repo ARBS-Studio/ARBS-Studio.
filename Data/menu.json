@@ -119,7 +119,7 @@
       { "name": "Historia e versioneve...", "action": "history", "prompt": "Versionet e të dhënave të ARBS në këtë projekt dhe rikthimi i tyre" }
     ]},
     { "code": "16", "name": "Cilësimet", "items": [
-      { "name": "Gjuha", "action": "settings/language", "prompt": "Shqip (parazgjedhje); English dhe Deutsch vijnë në v0.6" },
+      { "name": "Gjuha", "action": "settings/language", "prompt": "Shqip, English ose Deutsch" },
       { "name": "Preferencat e përdoruesit...", "action": "settings", "prompt": "Tema e paletës dhe profili i zyrës" },
       { "name": "Konfigurimi i AI", "action": "planned", "since": "1.0", "prompt": "Çelësi i Claude API dhe privatësia" },
       { "name": "Cilësimet BIM...", "action": "template", "prompt": "Shtresat, kombinimet dhe fletët" },
