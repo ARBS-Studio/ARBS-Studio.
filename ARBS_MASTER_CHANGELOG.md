@@ -11,6 +11,7 @@ Një ndryshim bëhet **Completed** vetëm pasi ARBS Studio e konfirmon në Archi
 
 | Versioni | Data | Fazat | Statusi |
 | --- | --- | --- | --- |
+| v1.0.1 | 2026-12-24 | rregullim | Awaiting Approval |
 | v1.0.0 | 2026-12-24 | 13–15 | Awaiting Approval |
 | v0.9.0 | 2026-12-24 | 11–12 | Awaiting Approval |
 | v0.8.0 | 2026-12-24 | 08–10 | Awaiting Approval |
@@ -20,6 +21,15 @@ Një ndryshim bëhet **Completed** vetëm pasi ARBS Studio e konfirmon në Archi
 | v0.5.1 | 2026-12-24 | 01–03 (rregullim) | Awaiting Approval |
 | v0.5.0 | 2026-12-24 | 01–03 | Awaiting Approval |
 | v0.4.3 | 2026-12-05 | – (baseline) | Completed |
+
+## v1.0.1 – Rregullimi i rrëzimit në nisje dhe i nënmenyve
+
+| ID | Moduli | Përshkrimi | Skedarët | Para → pas | Testet | Statusi |
+| --- | --- | --- | --- | --- | --- | --- |
+| CHG-1011 | Nisja e paletës | **Archicad-i rrëzohej sapo hapej paleta (v0.7–v1.0.0).** `Teamwork::Status` fshinte treguesit e `API_ProjectInfo`, të cilët i fshin përsëri destruktori i strukturës (fshirje e dyfishtë). Tani treguesit bëhen `nullptr` pas fshirjes; e njëjta mbrojtje te lista e projekteve, hapja e projektit dhe eksporti i pamjes për AI | `Src/AC/Teamwork.cpp`, `Src/AC/CommandsV07.inc`, `Src/AC/CommandsV10.inc` | init: rrëzim → OK | Archicad 29 (log: `START init` pa `END`) | Awaiting Approval |
+| CHG-1012 | Menyja 01.5 | «Sinkronizimi me Project Info» shkruante menjëherë në Project Info; tani kërkon konfirmim | paleta | – | prova e 85 nënmenyve | Awaiting Approval |
+| CHG-1013 | Menyja 07 | «Skema e dyerve», «… e dritareve», «… e hapësirave», «… e sipërfaqeve» gjeneronin të gjitha skemat njëherësh; tani secila gjeneron vetëm skemën e vet | `Data/menu.json`, paleta | 5 skema → 1 | prova e 85 nënmenyve | Awaiting Approval |
+| CHG-1014 | Menyja 06, 10, 13 | Izolimi, detajet dhe standardet hapeshin dy herë (dy kërkesa në Archicad për një klikim) | paleta | 2 → 1 kërkesë | prova e 85 nënmenyve | Awaiting Approval |
 
 ## v1.0.0 – Fazat 13–15: QA/QC, AI, Skills, PDF/DOCX, versioni 1.0
 

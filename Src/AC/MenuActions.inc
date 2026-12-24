@@ -9,7 +9,7 @@ static const char* const kMenuActions[ARBS_MENU_GROUPS][ARBS_MENU_MAX_ITEMS] = {
 	{ "techdesc", "profile", "techdesc/arch", "techdesc/struct", "techdesc/spec", "", "" },	// 04
 	{ "physics", "physics", "physics/bridges", "physics/mould", "", "insolation", "" },	// 05
 	{ "insulation/wall", "insulation/roof", "insulation/floor", "insulation/foundation", "insulation/compare", "", "" },	// 06
-	{ "schedules", "schedules", "schedules", "schedules/materials", "schedules/finishes", "schedules", "" },	// 07
+	{ "schedules/door", "schedules/window", "schedules/zones", "schedules/materials", "schedules/finishes", "schedules/areas", "" },	// 07
 	{ "plan", "plan/calendar", "plan", "plan/progress", "", "", "" },	// 08
 	{ "dims/rooms", "dims/stairs", "dims/ramps", "dims/access", "", "", "" },	// 09
 	{ "details/wall", "details/foundation", "details/roof", "details/window", "details/bridge", "", "" },	// 10

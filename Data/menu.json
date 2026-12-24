@@ -53,12 +53,12 @@
       { "name": "Krahasimi i materialeve", "action": "insulation/compare", "prompt": "EPS, XPS dhe lesh mineral: trashësia, sasia dhe kostoja" }
     ]},
     { "code": "07", "name": "Skemat BIM", "items": [
-      { "name": "Skema e dyerve", "action": "schedules", "prompt": "Gjeneron nga modeli skemat e dyerve, dritareve, inventarit dhe sipërfaqeve" },
-      { "name": "Skema e dritareve", "action": "schedules", "prompt": "Gjeneron nga modeli skemat e dyerve, dritareve, inventarit dhe sipërfaqeve" },
-      { "name": "Skema e hapësirave", "action": "schedules", "prompt": "Tabela e sipërfaqeve sipas zonave" },
+      { "name": "Skema e dyerve", "action": "schedules/door", "prompt": "Skema e dyerve nga modeli" },
+      { "name": "Skema e dritareve", "action": "schedules/window", "prompt": "Skema e dritareve nga modeli" },
+      { "name": "Skema e hapësirave", "action": "schedules/zones", "prompt": "Tabela e sipërfaqeve sipas zonave" },
       { "name": "Skema e materialeve", "action": "schedules/materials", "prompt": "Materialet e modelit me sasitë" },
       { "name": "Skema e finimeve", "action": "schedules/finishes", "prompt": "Dyshemetë, muret dhe tavanet sipas hapësirave" },
-      { "name": "Skema e sipërfaqeve", "action": "schedules", "prompt": "Tabela e sipërfaqeve sipas kateve dhe njësive" }
+      { "name": "Skema e sipërfaqeve", "action": "schedules/areas", "prompt": "Tabela e sipërfaqeve sipas kateve dhe njësive" }
     ]},
     { "code": "08", "name": "Plani dinamik", "items": [
       { "name": "Aktivitetet e ndërtimit", "action": "plan", "prompt": "Plani dinamik me sipërfaqet dhe katet e modelit" },

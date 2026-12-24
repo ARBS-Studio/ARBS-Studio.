@@ -258,8 +258,8 @@
 'STR#' 32527 "ARBS Studio prompt 07" {
 /* [   ] */		"ARBS Studio"
 /* [   ] */		"07. Skemat BIM"
-/* [  1] */			"Gjeneron nga modeli skemat e dyerve, dritareve, inventarit dhe sipërfaqeve"
-/* [  2] */			"Gjeneron nga modeli skemat e dyerve, dritareve, inventarit dhe sipërfaqeve"
+/* [  1] */			"Skema e dyerve nga modeli"
+/* [  2] */			"Skema e dritareve nga modeli"
 /* [  3] */			"Tabela e sipërfaqeve sipas zonave"
 /* [  4] */			"Materialet e modelit me sasitë"
 /* [  5] */			"Dyshemetë, muret dhe tavanet sipas hapësirave"

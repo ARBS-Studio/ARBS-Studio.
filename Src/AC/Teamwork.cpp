@@ -11,11 +11,21 @@ namespace AC {
 
 namespace {
 
+void ReleaseProjectInfo (API_ProjectInfo& i)
+{
+	delete i.location;      i.location = nullptr;
+	delete i.location_team; i.location_team = nullptr;
+	delete i.projectPath;   i.projectPath = nullptr;
+	delete i.projectName;   i.projectName = nullptr;
+}
+
 struct ProjectInfoHolder {
 	API_ProjectInfo info {};
 	bool ok = false;
 	ProjectInfoHolder () { ok = ACAPI_ProjectOperation_Project (&info) == NoError; }
-	~ProjectInfoHolder () { delete info.location; delete info.location_team; delete info.projectPath; delete info.projectName; }
+	// API_ProjectInfo i liron vete treguesit ne destruktor (API 28+): pas fshirjes i bejme nullptr,
+	// perndryshe destruktori i fshin perseri dhe Archicad-i rrezohet (v0.7-v1.0.0, nisja e paletes).
+	~ProjectInfoHolder () { ReleaseProjectInfo (info); }
 };
 
 }	// namespace

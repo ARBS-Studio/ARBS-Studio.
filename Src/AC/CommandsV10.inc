@@ -143,7 +143,7 @@ Json::Value CmdViewImage (const Json::Value&)
 	pp.colorDepth = APIColorDepth_TC24;
 	pp.crop = true;
 	const GSErrCode err = ACAPI_ProjectOperation_Save (&fsp, &pp);
-	delete fsp.file;
+	delete fsp.file; fsp.file = nullptr;
 	if (err != NoError) return Fail ("Pamja aktive nuk u eksportua (kodi " + std::to_string (static_cast<long long> (err)) + "). Hapni nj\xC3\xAB plan, prerje ose fasad\xC3\xAB.");
 	std::string png;
 	if (!ReadFileBytes (LocationToUtf8 (loc), &png)) return Fail ("Pamja nuk u lexua.");

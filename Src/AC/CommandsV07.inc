@@ -36,7 +36,8 @@ void RecordRecentProject ()
 	if (!pi.untitled && pi.location != nullptr) path = LocationToUtf8 (*pi.location);
 	const std::string name = pi.projectName != nullptr ? ToUtf8 (*pi.projectName) : std::string ();
 	const bool tw = pi.teamwork;
-	delete pi.location; delete pi.location_team; delete pi.projectPath; delete pi.projectName;
+	delete pi.location; pi.location = nullptr; delete pi.location_team; pi.location_team = nullptr;
+	delete pi.projectPath; pi.projectPath = nullptr; delete pi.projectName; pi.projectName = nullptr;	// destruktori i API_ProjectInfo i fshin perseri
 	if (path.empty () && !tw) return;
 	const Json::Value p = ProjectStore::LoadProject ();
 	Json::Value office = ProjectStore::LoadOffice ();
@@ -79,7 +80,7 @@ Json::Value CmdOpenProject (const Json::Value& req)
 	op.useStoredLib = true;
 	op.file = new IO::Location (loc);
 	const GSErrCode err = ACAPI_ProjectOperation_Open (&op);
-	delete op.file;
+	delete op.file; op.file = nullptr;
 	if (err != NoError) return Fail ("Projekti nuk u hap (kodi " + std::to_string (static_cast<long long> (err)) + "): " + path);
 	return Ok ();
 }

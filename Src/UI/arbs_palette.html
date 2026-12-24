@@ -1282,17 +1282,20 @@
     schedules: function () {
       const kinds = [['door', 'Skema e dyerve'], ['window', 'Skema e dritareve'], ['inventory', 'Skema e inventarit'], ['zones', 'Tabela e sipërfaqeve']];
       if (isMulti()) kinds.push(['units', 'Specifikimi i njësive']);
-      let html = '', i = 0;
-      (function next () {
-        if (i >= kinds.length) { status('U krye: skemat nga modeli u gjeneruan', 'ok'); return; }
-        const k = kinds[i++];
-        run(k[0] === 'units' ? 'units' : 'schedule', { kind: k[0], selectionOnly: false }, k[1] + ' u gjenerua').then(function (r) {
-          if (r && r.ok) { html += '<p class="note"><b>' + k[1] + '</b> · ' + (k[0] === 'units' ? 'njësi: ' + (r.units || []).length : 'elemente: ' + (r.count || 0)) + '</p>' + filesHtml(r); if ($('schedOut')) $('schedOut').innerHTML = html; }
-          next();
-        });
-      })();
+      scheduleOne(kinds);
     }
   };
+  function scheduleOne (kinds) {
+    let html = '', i = 0;
+    (function next () {
+      if (i >= kinds.length) { status('U krye: skemat nga modeli u gjeneruan', 'ok'); return; }
+      const k = kinds[i++];
+      run(k[0] === 'units' ? 'units' : 'schedule', { kind: k[0], selectionOnly: false }, k[1] + ' u gjenerua').then(function (r) {
+        if (r && r.ok) { html += '<p class="note"><b>' + k[1] + '</b> · ' + (k[0] === 'units' ? 'njësi: ' + (r.units || []).length : 'elemente: ' + (r.count || 0)) + '</p>' + filesHtml(r); if ($('schedOut')) $('schedOut').innerHTML = html; }
+        next();
+      });
+    })();
+  }
   // nenmenyja "Paramasa dhe parallogaria"
   function scrollToCard (el) { if (el) { const c = el.closest('.card') || el; $('main').scrollTop = c.offsetTop - 8; } }
   const ACTION = {
@@ -1326,6 +1329,8 @@
     if (action.indexOf('planned:') === 0) { const p = action.split(':'); S.planned = { g: p[1], i: Number(p[2]) }; open('planned'); return; }
     if (action === 'docs/folder') { if (!$('main').innerHTML) open(S.section); call('open', {}).then(function (r) { status(r && r.ok ? 'Dosja e dokumenteve u hap' : esc((r && r.error) || 'Dosja nuk u hap.'), r && r.ok ? 'ok' : 'err'); }); return; }
     const parts = action.split('/');
+    // keto veprime vendosin gjendjen dhe e hapin vete seksionin: pa hapje te dyfishte (dy kerkesa ne Archicad)
+    if (ACTION[action] && /^(insulation|details|dims|qaqc|ai)\/|^standards\/(kosovo|en|sken|eurocode)$/.test(action)) { ACTION[action](); return; }
     open(parts[0]);
     if (parts[1] && ACTION[action]) ACTION[action]();
     else if (auto && AUTO[parts[0]]) AUTO[parts[0]]();
@@ -1341,7 +1346,18 @@
       });
     },
     'profile/params': function () { scrollToSel('[data-proj="sip_parceles"]'); },
-    'profile/sync': function () { const c = $('pushInfo'); if (c) c.checked = true; click('saveProject'); },
+    'profile/sync': function () {
+      // ndryshim ne projekt: vetem pas konfirmimit (jo menjehere nga menyja)
+      confirmDialog('Sinkronizimi me Project Info', '<p>Të dhënat e projektit ruhen dhe shkruhen në <b>Project Info</b> të Archicad-it.</p><p class="note">Mund të zhbëhet me Undo të Archicad-it.</p>', 'Ruaj dhe sinkronizo').then(function (ok) {
+        if (!ok) return;
+        const c = $('pushInfo'); if (c) c.checked = true; click('saveProject');
+      });
+    },
+    // nje skeme e vetme per artikullin e menyse (jo te gjitha njeheresh)
+    'schedules/door': function () { scheduleOne([['door', 'Skema e dyerve']]); },
+    'schedules/window': function () { scheduleOne([['window', 'Skema e dritareve']]); },
+    'schedules/zones': function () { scheduleOne([['zones', 'Tabela e sipërfaqeve']]); },
+    'schedules/areas': function () { scheduleOne(isMulti() ? [['zones', 'Tabela e sipërfaqeve'], ['units', 'Specifikimi i njësive']] : [['zones', 'Tabela e sipërfaqeve']]); },
     'template/standards': function () { scrollToSel('[data-opt="layers"]'); },
     'template/combinations': function () { scrollToSel('[data-opt="combinations"]'); },
     'composites/materials': function () { document.querySelectorAll('.comp').forEach(function (c) { c.classList.add('open'); }); },
