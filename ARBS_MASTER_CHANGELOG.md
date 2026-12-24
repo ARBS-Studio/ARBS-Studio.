@@ -11,10 +11,19 @@ Një ndryshim bëhet **Completed** vetëm pasi ARBS Studio e konfirmon në Archi
 
 | Versioni | Data | Fazat | Statusi |
 | --- | --- | --- | --- |
-| v0.6.0 | 2026-12-24 | 04 | Awaiting Approval |
+| v0.6.1 | 2026-12-24 | 04 (anglishtja amerikane) | Awaiting Approval |
+| v0.6.0 | 2026-12-24 | 04 | de-DE: Approved; en-GB → en-US në v0.6.1 |
 | v0.5.1 | 2026-12-24 | 01–03 (rregullim) | Awaiting Approval |
 | v0.5.0 | 2026-12-24 | 01–03 | Awaiting Approval |
 | v0.4.3 | 2026-12-05 | – (baseline) | Completed |
+
+## v0.6.1 – Anglishtja amerikane
+
+| ID | Moduli | Përshkrimi | Skedarët | Para → pas | Testet | Statusi |
+| --- | --- | --- | --- | --- | --- | --- |
+| CHG-0604 | Gjuhët | Anglishtja kalon nga britanike (en-GB) në amerikane (en-US), sipas kërkesës së ARBS Studio: drejtshkrimi (license, story, analyze, color), termat (quantity takeoff, bid schedule, lot, property line, apartment), Archicad USA (Favorites); numrat 1,234.56 dhe datat MM/DD/YYYY në paletë. Profilet me en-GB kalojnë vetë në en-US. Kontrolli automatik tani kap drejtshkrimin britanik; skill-i `arbs-translation-en-us` zëvendëson `arbs-translation-en-gb` | `Data/i18n_en-US.json`, `Data/i18n_glossary.json`, `Tools-ARBS/check_i18n.py`, `Skills/arbs-translation-en-us`, `Src/UI/arbs_palette.html`, `Src/AddOnMain.cpp`, `Src/AC/Commands.cpp`, `Src/Core/Catalog.cpp` | 0.6.0 → 0.6.1 | `TestI18n`; 672 tekste, 0 gabime | Awaiting Approval |
+
+Gjermanishtja (de-DE) u miratua nga ARBS Studio më 24.12.2026.
 
 ## v0.6.0 – Faza 04: gjuhët
 

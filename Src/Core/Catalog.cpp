@@ -13,7 +13,7 @@ const std::vector<std::string>& Catalog::FileNames ()
 	static const std::vector<std::string> names = {
 		"materials.json", "composites.json", "cities.json", "holidays.json",
 		"plan_template.json", "phases.json", "layers.json", "documents.json", "prices.json",
-		"destinations.json", "menu.json", "i18n_en-GB.json", "i18n_de-DE.json"
+		"destinations.json", "menu.json", "i18n_en-US.json", "i18n_de-DE.json"
 	};
 	return names;
 }
@@ -57,7 +57,7 @@ bool Catalog::LoadFromStrings (const std::map<std::string, std::string>& files, 
 	if (files.find ("menu.json") != files.end () && !parse ("menu.json", menuJson)) return false;
 	// fjaloret e gjuheve (celesi = teksti shqip); opsionale
 	i18nJson = Json::Value::MakeObject ();
-	for (const char* lang : { "en-GB", "de-DE" }) {
+	for (const char* lang : { "en-US", "de-DE" }) {
 		const std::string name = std::string ("i18n_") + lang + ".json";
 		if (files.find (name) == files.end ()) continue;
 		Json::Value d;

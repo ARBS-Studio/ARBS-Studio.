@@ -520,24 +520,24 @@ static void TestModelBased (const Catalog& cat)
 
 static void TestI18n (const Catalog& cat)
 {
-	std::printf ("Gjuhet (en-GB, de-DE)\n");
-	CHECK (cat.I18n ()["en-GB"].IsObject ());
+	std::printf ("Gjuhet (en-US, de-DE)\n");
+	CHECK (cat.I18n ()["en-US"].IsObject ());
 	CHECK (cat.I18n ()["de-DE"].IsObject ());
 	CHECK (cat.Translate ("sq-AL", "Paramasa") == "Paramasa");
-	CHECK (cat.Translate ("en-GB", "Rreth ARBS Studio") == "About ARBS Studio");
+	CHECK (cat.Translate ("en-US", "Rreth ARBS Studio") == "About ARBS Studio");
 	CHECK (cat.Translate ("de-DE", "Rreth ARBS Studio") == u8"\u00dcber ARBS Studio");
 	CHECK (cat.Translate ("fr-FR", "Paramasa") == "Paramasa");
-	CHECK (cat.Translate ("en-GB", "Tekst qe nuk ekziston") == "Tekst qe nuk ekziston");
+	CHECK (cat.Translate ("en-US", "Tekst qe nuk ekziston") == "Tekst qe nuk ekziston");
 	// cdo artikull i menyse ka perkthim ne te dy gjuhet (menyja e Archicad-it perkthehet me SetMenuItemText)
 	int missing = 0;
-	for (const char* lang : { "en-GB", "de-DE" }) {
+	for (const char* lang : { "en-US", "de-DE" }) {
 		if (cat.Translate (lang, "Paleta ARBS Studio") == "Paleta ARBS Studio") ++missing;
 		for (const Json::Value& g : cat.Menu ()["groups"].AsArray ()) {
-			if (g.GetString ("name") != "QA/QC" && cat.Translate (lang, g.GetString ("name")) == g.GetString ("name")) { ++missing; std::printf ("  pa perkthim (%s): %s\n", lang, g.GetString ("name").c_str ()); }
+			if (!cat.I18n ()[lang][g.GetString ("name")].IsString ()) { ++missing; std::printf ("  pa perkthim (%s): %s\n", lang, g.GetString ("name").c_str ()); }
 			for (const Json::Value& it : g["items"].AsArray ()) {
 				const std::string n = it.GetString ("name");
 				if (n == "-" || n == "QA/QC") continue;
-				if (cat.Translate (lang, n) == n) { ++missing; std::printf ("  pa perkthim (%s): %s\n", lang, n.c_str ()); }
+				if (!cat.I18n ()[lang][n].IsString ()) { ++missing; std::printf ("  pa perkthim (%s): %s\n", lang, n.c_str ()); }
 			}
 		}
 	}

@@ -2,16 +2,16 @@
 // dhe nxjerr tekstet e nderfaqes qe nuk kane perkthim (pa te dhenat e katalogut dhe te modelit prove).
 // Perdorimi:
 //   <build>/arbs_tests Data --ui-catalog uicat.json      (katalogu si ne Archicad)
-//   node Tools-ARBS/i18n_crawl.js en-GB uicat.json [mungesat.json]
+//   node Tools-ARBS/i18n_crawl.js en-US uicat.json [mungesat.json]
 // Kerkon Playwright (npm i playwright; npx playwright install chromium).
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
-const lang = process.argv[2] || 'en-GB', catFile = process.argv[3] || 'uicat.json', outFile = process.argv[4] || ('i18n_missing_' + lang + '.json');
+const lang = process.argv[2] || 'en-US', catFile = process.argv[3] || 'uicat.json', outFile = process.argv[4] || ('i18n_missing_' + lang + '.json');
 const cat = JSON.parse(fs.readFileSync(catFile, 'utf8'));
 const i18n = {};
-for (const l of ['en-GB', 'de-DE']) i18n[l] = JSON.parse(fs.readFileSync(path.join(ROOT, 'Data', 'i18n_' + l + '.json'), 'utf8')).strings;
+for (const l of ['en-US', 'de-DE']) i18n[l] = JSON.parse(fs.readFileSync(path.join(ROOT, 'Data', 'i18n_' + l + '.json'), 'utf8')).strings;
 const PALETTE = 'file://' + path.join(ROOT, 'Src', 'UI', 'arbs_palette.html').replace(/\\/g, '/');
 cat.i18n = i18n;
 const comp0 = cat.composites[0];

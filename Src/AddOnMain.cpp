@@ -105,7 +105,8 @@ GSErrCode Initialize (void)
 
 	// gjuha e perdoruesit (profili i zyres); shqipja eshte ne burimet GRC
 	{
-		const std::string lang = ARBS::AC::ProjectStore::LoadOffice ().GetString ("gjuha", "sq-AL");
+		std::string lang = ARBS::AC::ProjectStore::LoadOffice ().GetString ("gjuha", "sq-AL");
+		if (lang == "en-GB") lang = "en-US";	// v0.6.0 kishte en-GB
 		if (lang != "sq-AL" && !lang.empty ()) ARBS::AC::ApplyMenuLanguage (lang);
 	}
 

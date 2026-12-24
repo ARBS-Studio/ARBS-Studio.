@@ -51,7 +51,7 @@ public:
 	const Json::Value& Prices () const        { return pricesJson; }
 	const Json::Value& Destinations () const  { return destinationsJson; }
 	const Json::Value& Menu () const          { return menuJson; }		// Data/menu.json (17 grupet)
-	const Json::Value& I18n () const          { return i18nJson; }		// { "en-GB": {sq: tekst}, "de-DE": {...} }
+	const Json::Value& I18n () const          { return i18nJson; }		// { "en-US": {sq: tekst}, "de-DE": {...} }
 	// Perkthimi i nje teksti shqip; kthen tekstin shqip kur mungon perkthimi ose lang = sq-AL
 	std::string Translate (const std::string& lang, const std::string& sq) const;
 	const Json::Value* FindDestination (const std::string& code) const;

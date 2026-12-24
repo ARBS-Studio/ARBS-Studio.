@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""ARBS Studio - kontrolli automatik i perkthimeve (en-GB, de-DE).
+"""ARBS Studio - kontrolli automatik i perkthimeve (en-US, de-DE).
 
 Kontrollon Data/i18n_<lang>.json kundrejt Data/i18n_keys.json (tekstet shqip te nderfaqes) dhe
 Data/i18n_glossary.json (terminologjia e detyrueshme). Perdoret nga CI dhe nga skill-et
-Skills/arbs-translation-en-gb dhe Skills/arbs-translation-de-de.
+Skills/arbs-translation-en-us dhe Skills/arbs-translation-de-de.
 
-Perdorimi:  python3 Tools-ARBS/check_i18n.py [--lang en-GB] [--report raport.md] [--strict]
+Perdorimi:  python3 Tools-ARBS/check_i18n.py [--lang en-US] [--report raport.md] [--strict]
 Kodi i daljes: 0 = pa gabime, 1 = ka gabime (paralajmerimet nuk e ndalin, pervec me --strict).
 """
 import argparse
@@ -15,21 +15,26 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LANGS = ["en-GB", "de-DE"]
+LANGS = ["en-US", "de-DE"]
 PH = re.compile(r"\{(?:\d+|\*)\}")
 TAG = re.compile(r"</?[a-zA-Z][^>]*>")
 ALB_CHARS = re.compile(r"[ëçËÇ]")
 ALB_WORDS = re.compile(r"(?<![\w-])(dhe|të|për|në|nga|është|janë|nuk|një|sipas|së)(?![\w-])", re.I)
 
-# drejtshkrimi britanik (en-GB): format amerikan -> britanik
-US_UK = {
-    r"\bcolou?r": None, r"\bcolor": "colour", r"\bcenter": "centre", r"\bmeter\b": "metre", r"\bmeters\b": "metres",
-    r"\banalyze": "analyse", r"\borganiz": "organis", r"\boptimiz": "optimis", r"\bcatalog\b": "catalogue",
-    r"\bbehavior": "behaviour", r"\blicense\b(?!d)": "licence (emer)", r"\bcanceled": "cancelled", r"\bmodeling": "modelling",
-    r"\bfavor": "favour", r"\bstory\b": "storey", r"\bstories\b": "storeys", r"\bgray": "grey", r"\bfiber": "fibre",
-    r"\bliter": "litre", r"\bprogram\b(?! file)": "programme", r"\bvisualiz": "visualis", r"\bauthoriz": "authoris",
-    r"\bsummariz": "summaris", r"\bcategoriz": "categoris", r"\binitializ": "initialis", r"\bsynchroniz": "synchronis",
+# drejtshkrimi amerikan (en-US): format britanik -> amerikan
+UK_US = {
+    r"\bcolour": "color", r"\bcentre": "center", r"\bmetres?\b": "meter", r"\banalys(e|es|ed|ing)\b": "analyze",
+    r"\b\w+is(e|ed|es|ing|ation)\b": None, r"\bcatalogue": "catalog", r"\bbehaviour": "behavior", r"\blicence": "license",
+    r"\bcancelled": "canceled", r"\bmodelling": "modeling", r"\bfavour": "favor", r"\bstoreys?\b": "story / stories",
+    r"\bgrey": "gray", r"\bfibre": "fiber", r"\blitre": "liter", r"\bprogramme": "program / schedule",
+    r"\bmould": "mold", r"\bneighbour": "neighbor", r"\bflats?\b(?! roof)": "apartment", r"\bcar park": "parking garage",
+    r"\bbill of quantities": "quantity takeoff", r"\bwhilst\b": "while",
 }
+# -ise/-isation britanike (recognise, synchronise, organisation); perjashtime qe jane edhe amerikane
+UK_ISE = re.compile(r"\b\w+(is(e|ed|es|ing)|isation)\b", re.I)
+US_ISE_OK = {"otherwise", "precise", "concise", "promise", "premise", "expertise", "exercise", "advise", "advised", "comprise", "comprises",
+             "surprise", "enterprise", "supervise", "supervised", "revise", "revised", "devise", "noise", "raise", "raised", "praise",
+             "rise", "arise", "wise", "likewise", "clockwise", "franchise", "merchandise", "televise", "improvise", "compromise", "disguise", "paradise", "excise", "incise"}
 EN_IN_DE = re.compile(r"(?<![\w-])(the|and|with|from|for|of|is|are|not|please|click)(?![\w-])", re.I)
 DE_INFORMAL = re.compile(r"(?<![\w-])(du|dich|dir|dein|deine|deinen|deinem|deiner|euch|euer)(?![\w-])")
 
@@ -80,10 +85,13 @@ def check(lang, keys, glossary, strict):
             warns.append(("pikesimi ne fund ndryshon (%r -> %r)" % (ep_s, ep_t), k, t))
         if len(k) <= 24 and len(t) > max(30, len(k) * 1.8):
             warns.append(("teksti i shkurter u zgjat shume (butona/meny)", k, t))
-        if lang == "en-GB":
-            for pat, uk in US_UK.items():
-                if uk and re.search(pat, t, re.I):
-                    errors.append(("drejtshkrim amerikan -> %s" % uk, k, t))
+        if lang == "en-US":
+            for pat, us in UK_US.items():
+                if us and re.search(pat, t, re.I):
+                    errors.append(("drejtshkrim britanik -> %s" % us, k, t))
+            for m in UK_ISE.finditer(t):
+                if m.group(0).lower() not in US_ISE_OK:
+                    errors.append(("drejtshkrim britanik -ise -> -ize: %s" % m.group(0), k, t))
         if lang == "de-DE":
             if EN_IN_DE.search(re.sub(r"\b(Layout Book|View Map|Project Info|Teamwork|BIMx|Archicad|ARBS Studio)\b", "", t)):
                 warns.append(("fjale angleze ne gjermanisht", k, t))

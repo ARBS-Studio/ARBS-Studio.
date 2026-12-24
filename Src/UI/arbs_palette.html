@@ -159,7 +159,7 @@
 (function () {
   'use strict';
 
-  // ---------------------------------------------------------------- gjuha (sq-AL burimi; en-GB, de-DE nga Data/i18n_*.json)
+  // ---------------------------------------------------------------- gjuha (sq-AL burimi; en-US, de-DE nga Data/i18n_*.json)
   // Teksti shqip eshte celesi. Perkthehen nyjet e tekstit dhe atributet placeholder/title kur futen ne faqe;
   // numrat behen {0},{1}..., "{*}" ne fjalor = cdo tekst (emra nga modeli/katalogu).
   const L10N = {
@@ -167,7 +167,8 @@
     norm: function (t) { return t.replace(/\s+/g, ' ').trim(); },
     set: function (lang, all) {
       if (all) this.all = all;
-      this.lang = (lang === 'en-GB' || lang === 'de-DE') ? lang : 'sq-AL';
+      if (lang === 'en-GB') lang = 'en-US';	// v0.6.0 kishte en-GB
+      this.lang = (lang === 'en-US' || lang === 'de-DE') ? lang : 'sq-AL';
       this.dict = this.lang === 'sq-AL' ? null : (this.all[this.lang] || {});
       this.wild = [];
       if (this.dict) for (const k in this.dict) {
@@ -343,7 +344,8 @@
   const S = { section: 'profile', catalog: null, office: {}, project: {}, plan: {}, model: null, busy: false };
   const $ = function (id) { return document.getElementById(id); };
   const esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); };
-  const num = function (v, d) { return (Number(v) || 0).toFixed(d == null ? 2 : d).replace('.', ','); };
+  // formati i numrave: 1.234,56 (sq, de) ose 1,234.56 (en-US, vetem presja dhjetore ndryshon ketu)
+  const num = function (v, d) { const x = (Number(v) || 0).toFixed(d == null ? 2 : d); return L10N.lang === 'en-US' ? x : x.replace('.', ','); };
 
   function status (text, kind) {
     const m = $('msg');
@@ -562,7 +564,7 @@
     settings: function () {
       const dark = document.documentElement.getAttribute('data-theme') === 'dark';
       let h = '<h2>Cilësimet</h2><p class="sub">Preferencat e paletës dhe të përdoruesit.</p>';
-      h += '<div class="card"><h3>Gjuha</h3><label class="f"><span>Gjuha e ndërfaqes</span><select id="setLang">' + [['sq-AL', 'Shqip (sq-AL)'], ['en-GB', 'English (en-GB)'], ['de-DE', 'Deutsch (de-DE)']].map(function (o) { return '<option data-raw value="' + o[0] + '"' + (L10N.lang === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>';
+      h += '<div class="card"><h3>Gjuha</h3><label class="f"><span>Gjuha e ndërfaqes</span><select id="setLang">' + [['sq-AL', 'Shqip (sq-AL)'], ['en-US', 'English (en-US)'], ['de-DE', 'Deutsch (de-DE)']].map(function (o) { return '<option data-raw value="' + o[0] + '"' + (L10N.lang === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>';
       h += '<p class="note">Gjuha ndryshon menynë ARBS Studio dhe paletën. Dokumentet për leje (përshkrimi teknik, paramasa, elaboratet) mbeten në shqip. Ndryshimi i gjuhës nuk riemërton kurrë shtresat, materialet ose kompozitat ekzistuese në Archicad.</p></div>';
       h += '<div class="card"><h3>Pamja</h3><label class="chk"><input type="checkbox" id="setDark"' + (dark ? ' checked' : '') + '><span>Tema e errët e paletës</span></label></div>';
       h += '<div class="card"><h3>Profili i zyrës</h3><p class="note">Kompania, arkitekti, licenca profesionale dhe kontaktet përdoren në të gjitha dokumentet.</p><div class="btns"><button class="b s" id="toProfile">Hap profilin</button><button class="b s" id="toLicense">Licenca e abonimit</button></div></div>';
@@ -572,7 +574,7 @@
     about: function () {
       const L = S.license || {};
       let h = '<h2>Rreth ARBS Studio</h2><p class="sub">Add-on për Archicad 28, 29 dhe 30 · Republika e Kosovës</p>';
-      h += '<div class="card"><div class="kv"><b>Versioni</b><span>' + esc(S.version || '') + '</span><b>Licenca</b><span>' + esc(L.state === 'active' ? 'aktive deri më ' + (L.to || '') : (L.state === 'trial' ? 'provë, edhe ' + L.daysLeft + ' ditë' : 'jo aktive')) + '</span><b>Gjuha</b><span data-raw>' + ({ 'sq-AL': 'Shqip (sq-AL)', 'en-GB': 'English (en-GB)', 'de-DE': 'Deutsch (de-DE)' })[L10N.lang] + '</span><b>Kontakti</b><span>ARBS Studio · service@arbsstudio.com · Mob: +38345591070</span></div></div>';
+      h += '<div class="card"><div class="kv"><b>Versioni</b><span>' + esc(S.version || '') + '</span><b>Licenca</b><span>' + esc(L.state === 'active' ? 'aktive deri më ' + (L.to || '') : (L.state === 'trial' ? 'provë, edhe ' + L.daysLeft + ' ditë' : 'jo aktive')) + '</span><b>Gjuha</b><span data-raw>' + ({ 'sq-AL': 'Shqip (sq-AL)', 'en-US': 'English (en-US)', 'de-DE': 'Deutsch (de-DE)' })[L10N.lang] + '</span><b>Kontakti</b><span>ARBS Studio · service@arbsstudio.com · Mob: +38345591070</span></div></div>';
       h += '<div class="card"><h3>Parimi i punës</h3><p class="note">ARBS analizon dhe propozon, ju shqyrtoni dhe konfirmoni, pastaj ARBS ekzekuton. Çdo ndryshim në projektin aktiv tregohet më parë dhe kërkon konfirmimin tuaj; të dhënat e ARBS mbahen me histori versionesh.</p></div>';
       return h;
     },
@@ -1234,8 +1236,15 @@
     if (justActivated) open('license');
     return true;
   }
-  function money (v) { const n = Math.round((Number(v) || 0) * 100) / 100; const p = n.toFixed(2).split('.'); return p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + p[1]; }
-  function fmt (iso) { if (!iso) return ''; const p = String(iso).split('-'); return p.length === 3 ? p[2] + '.' + p[1] + '.' + p[0] : iso; }
+  function money (v) {
+    const n = Math.round((Number(v) || 0) * 100) / 100; const p = n.toFixed(2).split('.');
+    const us = L10N.lang === 'en-US';
+    return p[0].replace(/\B(?=(\d{3})+(?!\d))/g, us ? ',' : '.') + (us ? '.' : ',') + p[1];
+  }
+  function fmt (iso) {
+    if (!iso) return ''; const p = String(iso).split('-'); if (p.length !== 3) return iso;
+    return L10N.lang === 'en-US' ? p[1] + '/' + p[2] + '/' + p[0] : p[2] + '.' + p[1] + '.' + p[0];
+  }
 
   // ---------------------------------------------------------------- nisja
   // ---------------------------------------------------------------- veprimet nga menyja ARBS Studio

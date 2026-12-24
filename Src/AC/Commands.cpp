@@ -348,8 +348,9 @@ Json::Value CmdBuildingPhysics (const Json::Value& req)
 // Gjuha e menyse ARBS Studio (paleta e ka ruajtur ne profilin e zyres)
 Json::Value CmdSetLanguage (const Json::Value& req)
 {
-	const std::string lang = req.GetString ("lang", "sq-AL");
-	if (lang != "sq-AL" && lang != "en-GB" && lang != "de-DE") return Fail ("Gjuh\xC3\xAB e panjohur: " + lang);
+	std::string lang = req.GetString ("lang", "sq-AL");
+	if (lang == "en-GB") lang = "en-US";
+	if (lang != "sq-AL" && lang != "en-US" && lang != "de-DE") return Fail ("Gjuh\xC3\xAB e panjohur: " + lang);
 	Json::Value r = Ok ();
 	r.Set ("menuItems", ApplyMenuLanguage (lang));
 	return r;
