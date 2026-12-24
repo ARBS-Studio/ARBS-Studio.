@@ -74,7 +74,7 @@ Json::Value QaQc::Run (const Catalog& cat, const Json::Value& model, const Json:
 		if (model["zones"].Size () == 0)
 			a.Add ("bim", "warning", "Modeli", 0, "\xE2\x80\x93", "Modeli nuk ka zona: tabelat e sip\xC3\xABrfaqeve, finimet dhe kontrollet e hap\xC3\xABsirave mbeten bosh.", "Vendosni zonat me vegl\xC3\xABn Zone.");
 		for (const Json::Value& u : model["unknownComposites"].AsArray ())
-			a.Add ("bim", "info", u.GetString ("name"), 0, Html::Num (u.GetNumber ("area"), 1) + " m\xC2\xB2", "Kompozit\xC3\xAB pa kod ARBS: nuk merret n\xC3\xAB fizik\xC3\xAB, n\xC3\xAB paramas\xC3\xAB sipas shtresave dhe n\xC3\xAB detaje.", "P\xC3\xABrdorni nj\xC3\xAB kompozit\xC3\xAB ARBS ose krijoni nj\xC3\xAB kompozit\xC3\xAB t\xC3\xAB zyr\xC3\xABs me kod (XX-00).");
+			a.Add ("bim", "info", u.GetString ("name"), 0, Html::Num (u.GetNumber ("area"), 1) + " m\xC2\xB2", "Kompozit\xC3\xAB pa kod ARBS: nuk merret n\xC3\xAB fizik\xC3\xAB, n\xC3\xAB paramas\xC3\xAB sipas shtresave dhe n\xC3\xAB detaje.", "P\xC3\xABrdorni nj\xC3\xAB kompozit\xC3\xAB ARBS ose krijoni nj\xC3\xAB kompozit\xC3\xAB t\xC3\xAB zyr\xC3\xABs me kod (XX-000).");
 		for (const Json::Value& m : model["misc"].AsArray ())
 			a.Add ("bim", "info", m.GetString ("name"), 0, m.GetString ("kind"), "Element me material/profil pa pozicion n\xC3\xAB paramas\xC3\xAB (" + Html::Num (m.GetNumber ("area"), 1) + " m\xC2\xB2).", "P\xC3\xABrdorni kompozita ARBS ose caktoni \xC3\xA7mimin te \xC2\xABPun\xC3\xAB t\xC3\xAB ndryshme\xC2\xBB.");
 	}

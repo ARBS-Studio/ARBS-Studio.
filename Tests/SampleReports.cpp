@@ -7,6 +7,7 @@
 #include "Core/Details.hpp"
 #include "Core/Export.hpp"
 #include "Core/QaQc.hpp"
+#include "Core/Permits.hpp"
 #include "Core/DynamicPlan.hpp"
 #include "Core/Reports.hpp"
 #include "Core/Structure.hpp"
@@ -186,5 +187,9 @@ int main (int argc, char** argv)
 	for (const ReportOutput& r : Checks::Report (cat, cp, office, cm, "")) Save (outDir, r);
 	for (const ReportOutput& r : QaQc::Report (cat, cp, office, QaQc::Run (cat, cm, cp, Json::Value::MakeObject (), ""))) Save (outDir, r);
 	for (const ReportOutput& r : Reports::StandardsList (cat, cp, office, "")) Save (outDir, r);
+	for (const char* id : { "kushte", "leje1", "leje2", "rrenim" })
+		for (const ReportOutput& r : Permits::FormReport (Permits::Form (cat, id, cp, office, cm), cp, office)) Save (outDir, r);
+	for (const char* k : { "vendimi", "deklaratat" })
+		for (const ReportOutput& r : Permits::DesignerDocs (Permits::Designers (cat, cp, office), k, cp, office)) Save (outDir, r);
 	return 0;
 }
