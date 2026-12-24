@@ -1,0 +1,17 @@
+// ARBS Studio - finimet e paracaktuara sipas emrit te zones (rregulla te zyres, te redaktueshme ne projekt).
+// "match": fjale qe kerkohen ne emrin e zones (pa dallim shkronjash); rregulla e pare qe perputhet vlen.
+{
+ "version": 1,
+ "rules": [
+  { "match": ["banjo", "tualet", "wc", "nyje sanitare", "dush"], "floor": "Pllaka qeramike kundër rrëshqitjes (R10)", "wall": "Pllaka qeramike deri h = 2,10 m, mbi to lyerje rezistente ndaj lagështisë", "ceiling": "Lyerje dispersive rezistente ndaj lagështisë" },
+  { "match": ["kuzhin"], "floor": "Pllaka gres porcelanati", "wall": "Lyerje dispersive; pllaka qeramike te banaku", "ceiling": "Lyerje dispersive" },
+  { "match": ["qëndrim", "ndenj", "dhom", "gjumi", "fëmij", "tryezar", "studio", "zyr"], "floor": "Parket / laminat mbi estrih lundrues", "wall": "Suva gëlqereje-çimentoje, patinim dhe lyerje dispersive", "ceiling": "Patinim dhe lyerje dispersive" },
+  { "match": ["korridor", "hyrje", "holl", "kalim", "komunikim"], "floor": "Pllaka gres porcelanati", "wall": "Patinim dhe lyerje dispersive", "ceiling": "Patinim dhe lyerje dispersive" },
+  { "match": ["shkall"], "floor": "Granit / teraco në shkallare dhe pushimore", "wall": "Lyerje dispersive me bazament të larë", "ceiling": "Lyerje dispersive" },
+  { "match": ["depo", "magazin", "teknik", "kaldaj"], "floor": "Pllaka gres ose beton i lëmuar", "wall": "Lyerje dispersive", "ceiling": "Lyerje dispersive" },
+  { "match": ["ballkon", "lozh", "terras"], "floor": "Pllaka për jashtë kundër rrëshqitjes (R11), rezistente ndaj ngricës", "wall": "Sipas fasadës", "ceiling": "Sipas fasadës" },
+  { "match": ["garazh", "parking"], "floor": "Beton i lëmuar me impregnim / epoksi", "wall": "Lyerje dispersive", "ceiling": "Lyerje dispersive ose termoizolim i dukshëm" },
+  { "match": ["lokal", "dyqan", "afar"], "floor": "Pllaka gres porcelanati", "wall": "Patinim dhe lyerje dispersive", "ceiling": "Tavan i varur gipskartoni" }
+ ],
+ "default": { "floor": "Sipas projektit të brendshëm", "wall": "Patinim dhe lyerje dispersive", "ceiling": "Patinim dhe lyerje dispersive" }
+}

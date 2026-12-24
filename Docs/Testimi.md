@@ -4,6 +4,19 @@ Testet automatike (CI) mbulojnë motorin Core. Ky është testimi që ARBS Studi
 
 Përdorni një kopje të një projekti real dhe, kur kërkohet, një projekt testues.
 
+## v0.7.0 – Teamwork, kompozitat, fizika, izolimi
+
+| Nr. | Hapi | Rezultati i pritur | OK |
+| --- | --- | --- | --- |
+| 1 | 01 › Hap projektin... | Lista e projekteve të fundit; «Hap» pyet para se të mbyllë projektin aktiv | |
+| 2 | 03 › Redakto kompozitën: kopjoni MJ-01, ndryshoni EPS në 140 mm, «Kontrollo» | U bie nën 0,25; Glaser dhe myku pa rrezik | |
+| 3 | «Ruaj kompozitën e zyrës», pastaj «Krijo në Archicad» | Preview → konfirmo; kompozita MJ-11 del në Archicad | |
+| 4 | 03 › Renditja e ndërtimit | Renditja kronologjike sipas kolonës «Rendi» | |
+| 5 | 06 › Izolimi i murit / kulmit / dyshemesë / themelit | Trashësia për U<sub>max</sub>; kostot vetëm kur materiali ka pozicion në listën e çmimeve | |
+| 6 | 05 › Urat termike dhe Analiza higrotermike | Tabela e mykut dhe e urave termike; ndryshoni gjatësitë, «Ruaj për elaboratin» | |
+| 7 | Gjeneroni elaboratin e fizikës | Kapitujt 3 (myku) dhe 4 (urat termike) | |
+| 8 | Projekt Teamwork: template ose kompozitat pa rezervim | Mesazh i qartë për të drejtën/rezervimin; asnjë ndryshim pa rezervim | |
+
 ## v0.6.0 – gjuhët
 
 | Nr. | Hapi | Rezultati i pritur | OK |

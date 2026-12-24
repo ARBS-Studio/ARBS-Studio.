@@ -43,7 +43,17 @@ const MOCK = {
   units: { ok: true, units: [{ block: 'B1', entrance: 'H1', story: 1, number: '1', kind: 'Banesë', net: 70, rooms: [] }], files: ['C:/a/U.html'] },
   activateLicense: { ok: true, license: { usable: true, state: 'active', daysLeft: 300, to: '20.11.2027' } },
   saveProject: { ok: true, projectInfo: 12 }, saveOffice: { ok: true }, savePrices: { ok: true, count: 3 }, saveBoqSettings: { ok: true }, setLocation: { ok: true },
-  setLanguage: { ok: true, menuItems: 80 }, open: { ok: true }, log: { ok: true, path: 'C:/log.txt' }
+  setLanguage: { ok: true, menuItems: 80 }, open: { ok: true }, log: { ok: true, path: 'C:/log.txt' },
+  projects: { ok: true, projects: [{ path: 'C:/P/Banesa.pln', file: 'Banesa.pln', nr: '12', emri: 'Banesa', destinimi: 'Objekt banimi', date: '2026-12-24 10:00' }, { path: '', file: 'TW', teamwork: true, emri: 'Kompleksi', date: '2026-12-20 09:00' }] },
+  officeComposites: { ok: true, composites: [{ code: 'MJ-11', name: 'MJ-11 Mur i zyrës', usage: 'wall', umax: 'mur_jashtem', layers: [{ m: 'EPS-F', d: 120, order: 2 }, { m: 'BLL-QER25', d: 250, core: true, order: 1 }] }],
+    summary: [{ code: 'MJ-11', u: 0.27 }], catalog: cat.composites.slice(0, 3).map(function (c) { return { code: c.code, name: c.name, usage: c.usage, umax: 'mur_jashtem', layers: [{ m: 'EPS-F', d: 100 }, { m: 'BLL-QER25', d: 250, core: true }] }; }),
+    materials: [{ id: 'EPS-F', name: 'EPS-F', group: 'Termoizolim', lambda: 0.038 }, { id: 'BLL-QER25', name: 'Bllok', group: 'Murature', lambda: 0.2 }] },
+  checkComposite: { ok: true, summary: { code: 'MJ-11', u: 0.27, umax: 0.35, compliant: true, thickness: 370, arealMass: 250, glaser: 'Pa kondensim', condensation: false, fRsi: 0.93, mouldOk: true } },
+  saveOfficeComposite: { ok: true, composites: [], summary: [], catalog: [] }, deleteOfficeComposite: { ok: true, composites: [], summary: [], catalog: [] },
+  insulation: { ok: true, umax: 0.35, umaxLabel: 'Muri i jashtëm', result: { code: 'MJ-01', targetU: 0.3, currentU: 0.32, area: 120, options: [{ material: 'EPS-F', name: 'EPS-F', lambda: 0.038, thickness: 0.12, u: 0.29, volume: 14.4, hasPrice: true, priceM2: 40.4, cost: 4848 }, { material: 'EPS-G', name: 'EPS-G', lambda: 0.031, thickness: 0.1, u: 0.28, volume: 12, hasPrice: false }] } },
+  physicsExtras: { ok: true, climate: { thetaI: 20, thetaE: -10 }, phi: 0.5, mould: [{ code: 'MJ-01', name: 'Mur', u: 0.3, fRsi: 0.92, fRsiMin: 0.7, thetaSi: 17.6, ok: true }, { code: 'TH-02', name: 'x', u: 2.1, fRsi: 0.47, fRsiMin: 0.7, thetaSi: 4.2, ok: false }],
+    junctions: [{ id: 'W', name: 'Dritare/derë – shpallet (korniza në rrafshin e izolimit)', psi: 0.05 }, { id: 'GF', name: 'Mur i jashtëm – pllakë mbi tokë / bodrum', psi: 0.3 }], defaults: { W: 20, GF: 40 }, lengths: { W: 20, GF: 40 }, psi: {}, bridges: { hTB: 13, envelopeArea: 400, deltaU: 0.033 } },
+  teamwork: { ok: true, teamwork: { teamwork: false } }
 };
 (async () => {
   const b = await chromium.launch();
@@ -66,7 +76,7 @@ const MOCK = {
     for (const k in m) miss[k] = (miss[k] || 0) + m[k];
     await pg.close();
   };
-  const sections = ['profile', 'template', 'composites', 'techdesc', 'boq', 'physics', 'insolation', 'schedules', 'plan', 'modules', 'history', 'settings', 'about', 'license'];
+  const sections = ['profile', 'template', 'composites', 'techdesc', 'boq', 'physics', 'insolation', 'schedules', 'plan', 'modules', 'history', 'settings', 'about', 'license', 'projects', 'compedit', 'insulation'];
   const groups = cat.menu;
   const actions = [];
   groups.forEach(g => g.items.forEach((it, i) => { if (it.name !== '-') actions.push(it.action === 'planned' ? 'planned:' + g.code + ':' + (i + 1) : it.action); }));
@@ -76,12 +86,12 @@ const MOCK = {
     const pg0 = await b.newPage();
     await pg0.addInitScript(([MOCK, s]) => { window.ARBSMock = function (cmd) { if (cmd === 'pending') return { ok: true, section: s }; return JSON.parse(JSON.stringify(MOCK[cmd] || { ok: true })); }; }, [MOCK, s]);
     await pg0.goto(PALETTE); await pg0.waitForTimeout(400);
-    const n = await pg0.$$eval('#main button, #main summary, #main .comp h3, #main [data-mg], #main input[type=checkbox]', e => e.length);
+    const n = await pg0.$$eval('#main button, #main summary, #main .comp h3, #main [data-mg], #main input[type=checkbox], #main a[data-ced], #main a[data-lup]', e => e.length);
     await pg0.close();
     for (let i = 0; i < n; ++i) {
       for (const ok of [false, true]) {
         await visit(s, async pg => {
-          const el = (await pg.$$('#main button, #main summary, #main .comp h3, #main [data-mg], #main input[type=checkbox]'))[i];
+          const el = (await pg.$$('#main button, #main summary, #main .comp h3, #main [data-mg], #main input[type=checkbox], #main a[data-ced], #main a[data-lup]'))[i];
           if (!el) return;
           await el.click({ timeout: 1000 }).catch(() => {});
           await pg.waitForTimeout(250);

@@ -35,6 +35,7 @@ struct Layer {
 	bool   core = false;		// berthama (konstruktive)
 	bool   finish = false;		// shtrese perfundimtare
 	bool   ventilated = false;	// jashte shtreses se ventiluar: nuk merret ne U
+	int    order = 0;			// renditja e ndertimit (0 = sipas renditjes fizike)
 };
 
 enum class HeatFlow { Horizontal, Upward, Downward };

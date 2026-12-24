@@ -13,7 +13,8 @@ const std::vector<std::string>& Catalog::FileNames ()
 	static const std::vector<std::string> names = {
 		"materials.json", "composites.json", "cities.json", "holidays.json",
 		"plan_template.json", "phases.json", "layers.json", "documents.json", "prices.json",
-		"destinations.json", "menu.json", "i18n_en-US.json", "i18n_de-DE.json"
+		"destinations.json", "menu.json", "i18n_en-US.json", "i18n_de-DE.json", "thermal_bridges.json",
+		"finishes.json", "standards.json", "graphic_standard.json"
 	};
 	return names;
 }
@@ -55,6 +56,14 @@ bool Catalog::LoadFromStrings (const std::map<std::string, std::string>& files, 
 		return false;
 	// menyja (Data/menu.json) eshte opsionale per motorin: pa te paleta tregon vetem seksionet
 	if (files.find ("menu.json") != files.end () && !parse ("menu.json", menuJson)) return false;
+	// finimet, standardet, standardi grafik (opsionale)
+	for (const auto& opt : { std::make_pair ("finishes.json", &finishesJson), std::make_pair ("standards.json", &standardsJson), std::make_pair ("graphic_standard.json", &graphicJson) }) {
+		*opt.second = Json::Value::MakeObject ();
+		if (files.find (opt.first) != files.end () && !parse (opt.first, *opt.second)) return false;
+	}
+	// urat termike (opsionale)
+	thermalBridgesJson = Json::Value::MakeObject ();
+	if (files.find ("thermal_bridges.json") != files.end () && !parse ("thermal_bridges.json", thermalBridgesJson)) return false;
 	// fjaloret e gjuheve (celesi = teksti shqip); opsionale
 	i18nJson = Json::Value::MakeObject ();
 	for (const char* lang : { "en-US", "de-DE" }) {
@@ -74,6 +83,26 @@ std::string Catalog::Translate (const std::string& lang, const std::string& sq) 
 	if (!d.IsObject ()) return sq;
 	const Json::Value& v = d[sq];
 	return v.IsString () && !v.AsString ().empty () ? v.AsString () : sq;
+}
+
+bool Catalog::MergeComposites (const Json::Value& extra, std::string* error)
+{
+	if (!extra.IsArray () || extra.Size () == 0) return true;
+	Json::Value list = compositesJson["composites"];
+	for (const Json::Value& c : extra.AsArray ()) {
+		const std::string code = c.GetString ("code");
+		if (code.empty ()) continue;
+		bool replaced = false;
+		for (Json::Value& x : list.AsArray ())
+			if (x.GetString ("code") == code) { x = c; replaced = true; }
+		if (!replaced) list.Push (c);
+	}
+	const Json::Value backup = compositesJson;
+	compositesJson.Set ("composites", list);
+	if (Build (error)) return true;
+	compositesJson = backup;
+	Build (nullptr);
+	return false;
 }
 
 static HeatFlow ParseFlow (const std::string& s)
@@ -130,6 +159,7 @@ bool Catalog::Build (std::string* error)
 			layer.core = l.GetBool ("core", false);
 			layer.finish = l.GetBool ("finish", false);
 			layer.ventilated = l.GetBool ("vent", false);
+			layer.order = l.GetInt ("order", 0);
 			comp.layers.push_back (layer);
 		}
 		composites.push_back (comp);

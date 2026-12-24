@@ -27,6 +27,8 @@ void          CopyToUChar (const GS::UniString& s, GS::uchar_t* dst, size_t capa
 
 // Katalogu i te dhenave (ngarkohet nje here nga skedaret e ngulitur)
 const Catalog& GetCatalog ();
+// Kompozitat e zyres (redaktori i kompozitave, Data ne profilin e zyres "kompozitat_zyres")
+bool SetOfficeComposites (const Json::Value& list, std::string* error);
 std::string    CatalogError ();
 
 std::string LogoDataUri ();						// logoja ARBS si data URI (PNG)

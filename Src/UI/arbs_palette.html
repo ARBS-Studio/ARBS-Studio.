@@ -46,6 +46,8 @@
   button.b:hover { background: var(--green-2); }
   button.b.s { background: transparent; color: var(--green); }
   button.b:disabled { opacity: .5; cursor: default; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; } .tabs .b.on { background: var(--green); color: #fff; }
+  .chips { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 4px 0; }
   .badge { display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 9px; background: var(--green-soft); color: var(--green); font-weight: 600; white-space: nowrap; }
   .badge.w { background: var(--warn-bg); color: var(--warn); }
   .badge.e { background: var(--err-bg); color: var(--err); }
@@ -632,6 +634,7 @@
       used.forEach(function (c) { h += '<label class="chk"><input type="checkbox" data-phys="' + esc(c.code) + '" checked><span><b>' + esc(c.code) + '</b> ' + esc(c.name.replace(c.code + ' ', '')) + '<small>' + num(c.area, 1) + ' m²</small></span></label>'; });
       h += '<div class="btns"><button class="b s" id="readModel">Lexo modelin</button></div></div>';
       h += '<div class="btns"><button class="b" id="mkPhys">Gjenero elaboratin (HTML + Word)</button></div><div id="physOut"></div>';
+      h += '<div class="btns"><button class="b s" id="physXBtn">Urat termike dhe myku</button></div><div id="physX"></div>';
       return h;
     },
 
@@ -997,6 +1000,7 @@
       };
     },
     physics: function () {
+      $('physXBtn').onclick = loadPhysicsExtras;
       $('readModel').onclick = function () { run('modelSummary', {}, 'Modeli u lexua').then(function (r) { if (r && r.ok) { S.model = r; open('physics'); } }); };
       $('mkPhys').onclick = function () {
         const codes = []; document.querySelectorAll('[data-phys]').forEach(function (c) { if (c.checked) codes.push(c.getAttribute('data-phys')); });
@@ -1342,6 +1346,212 @@
     'settings/language': function () { scrollToSel('#setLang'); }
   });
 
+  // ================================================================ modulet v0.7
+  // Projektet e ARBS (01.2), redaktori i kompozitave (03.3/03.4), kalkulatori i izolimit (06),
+  // rreziku i mykut dhe urat termike (05.3/05.4). Asnje ndryshim ne model pa konfirmim.
+  function fx (v, d) { return v == null || isNaN(v) ? '–' : num(v, d); }
+  function createCompositesFlow (codes, update) {
+    const req = { codes: codes, update: !!update };
+    return run('createComposites', Object.assign({ preview: true }, req), 'Preview i kompozitave').then(function (pr) {
+      if (!pr || !pr.ok) return null;
+      const v = pr.preview || {}, M = v.materials || {}, C = v.composites || {};
+      if (!(M.create || []).length && !(C.create || []).length && !(M.update || []).length && !(C.update || []).length) { status('Asgjë për të krijuar: të gjitha kompozitat e zgjedhura ekzistojnë.', 'ok'); return null; }
+      let html = '<p>Në projektin aktiv:</p><ul><li>Materiale të reja: <b>' + (M.create || []).length + '</b></li><li>Kompozita të reja: <b>' + (C.create || []).length + '</b></li>';
+      if ((C.update || []).length) html += '<li><b>Kompozita ekzistuese që përditësohen (mbishkruhen): ' + C.update.length + '</b></li>';
+      html += '<li>Fshihen: <b>0</b>.</li></ul><p class="note">Ndryshimet mund të zhbëhen me Undo të Archicad-it.</p>';
+      return confirmDialog('Konfirmo kompozitat', html, 'Krijo në Archicad').then(function (ok) { return ok ? run('createComposites', Object.assign({ confirmed: true }, req), 'Kompozitat u krijuan') : null; });
+    });
+  }
+
+  Object.assign(RENDER, {
+    projects: function () {
+      let h = '<h2>Projektet e ARBS Studio</h2><p class="sub">Projektet e fundit ku është përdorur ARBS Studio në këtë kompjuter.</p>';
+      h += '<div class="card" id="prjBox"><p class="note"><span class="spin"></span> Duke lexuar listën…</p></div>';
+      return h;
+    },
+    compedit: function () {
+      const E = S.ce || {};
+      let h = '<h2>Redaktori i kompozitave</h2><p class="sub">Kompozitat e zyrës: shtresat, trashësitë, materialet dhe renditja e ndërtimit, me kontrollin e U, të kondensimit dhe të mykut. Ruhen në profilin e zyrës dhe vlejnë për të gjitha projektet.</p>';
+      if (!E.catalog) return h + '<div class="card"><p class="note"><span class="spin"></span> Duke ngarkuar…</p></div>';
+      const all = E.catalog.concat(E.list.filter(function (c) { return !E.catalog.some(function (k) { return k.code === c.code; }); }));
+      h += '<div class="card"><h3>Kompozitat e zyrës</h3>';
+      if (!E.list.length) h += '<p class="note">Ende nuk ka kompozita të zyrës. Zgjidhni një kompozitë si bazë dhe kopjojeni.</p>';
+      else h += '<table class="t"><tr><th>Kodi</th><th>Emri</th><th class="r">U</th><th></th></tr>' + E.list.map(function (c) {
+        const s = (E.summary || []).filter(function (x) { return x.code === c.code; })[0] || {};
+        return '<tr><td><b>' + esc(c.code) + '</b></td><td>' + esc(c.name.replace(c.code + ' ', '')) + '</td><td class="r">' + fx(s.u, 3) + '</td><td class="r"><a data-ced="' + esc(c.code) + '">Redakto</a> · <a data-cdel="' + esc(c.code) + '">Fshi</a></td></tr>';
+      }).join('') + '</table>';
+      h += '<div class="row" style="margin-top:8px"><label class="f"><span>Kompozita bazë</span><select id="ceBase">' + all.map(function (c) { return '<option value="' + esc(c.code) + '" data-raw>' + esc(c.code + ' ' + c.name.replace(c.code + ' ', '')) + '</option>'; }).join('') + '</select></label></div>';
+      h += '<div class="btns"><button class="b s" id="ceCopy">Kopjo si kompozitë të re të zyrës</button></div></div>';
+      const C = E.cur;
+      if (C) {
+        const umaxKeys = []; E.catalog.forEach(function (c) { if (c.umax && umaxKeys.indexOf(c.umax) < 0) umaxKeys.push(c.umax); });
+        h += '<div class="card"><h3>' + esc(C.code) + '</h3><div class="row"><label class="f"><span>Kodi (XX-00)</span><input type="text" id="ceCode" value="' + esc(C.code) + '"></label><label class="f"><span>Emri</span><input type="text" id="ceName" value="' + esc(C.name.replace(C.code + ' ', '')) + '"></label></div>';
+        h += '<div class="row"><label class="f"><span>Përdorimi</span><select id="ceUse">' + [['wall', 'Mur'], ['slab', 'Pllakë / dysheme'], ['roof', 'Kulm']].map(function (o) { return '<option value="' + o[0] + '"' + (C.usage === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>';
+        h += '<label class="f"><span>Kërkesa U<sub>max</sub></span><select id="ceUmax"><option value="">pa kërkesë U</option>' + umaxKeys.map(function (k) { return '<option value="' + esc(k) + '"' + (C.umax === k ? ' selected' : '') + ' data-raw>' + esc(k) + '</option>'; }).join('') + '</select></label></div>';
+        h += '<table class="t" id="ceLayers"><tr><th>Nr.</th><th>Materiali</th><th class="r">d (mm)</th><th title="Renditja e ndërtimit">Rendi</th><th>B/F/V</th><th></th></tr>';
+        (C.layers || []).forEach(function (l, i) {
+          h += '<tr><td>' + (i + 1) + '</td><td><select data-lm="' + i + '" style="max-width:150px">' + E.materials.map(function (m) { return '<option value="' + esc(m.id) + '"' + (m.id === l.m ? ' selected' : '') + ' data-raw>' + esc(m.name) + ' · λ ' + num(m.lambda, 3) + '</option>'; }).join('') + '</select></td>';
+          h += '<td class="r"><input type="number" min="1" step="1" data-ld="' + i + '" value="' + esc(l.d) + '" style="width:62px"></td><td><input type="number" min="0" step="1" data-lo="' + i + '" value="' + esc(l.order || '') + '" placeholder="' + (i + 1) + '" style="width:44px"></td>';
+          h += '<td><input type="checkbox" data-lc="' + i + '"' + (l.core ? ' checked' : '') + ' title="Bërthama konstruktive"><input type="checkbox" data-lf="' + i + '"' + (l.finish ? ' checked' : '') + ' title="Shtresë përfundimtare"><input type="checkbox" data-lv="' + i + '"' + (l.vent ? ' checked' : '') + ' title="E ventiluar (nuk merret në U)"></td>';
+          h += '<td class="r"><a data-lup="' + i + '">▲</a> <a data-ldn="' + i + '">▼</a> <a data-lrm="' + i + '">✕</a></td></tr>';
+        });
+        h += '</table><p class="note">Shtresat nga jashtë → brenda (muret) ose nga lart → poshtë (pllakat, kulmet). Rendi = renditja kronologjike e ndërtimit (bosh = sipas renditjes fizike). B = bërthama, F = shtresë përfundimtare, V = e ventiluar.</p>';
+        h += '<div class="btns"><button class="b s" id="ceAdd">+ Shto shtresë</button><button class="b s" id="ceCheck">Kontrollo U, kondensimin dhe mykun</button></div><div id="ceOut"></div>';
+        h += '<div class="btns"><button class="b" id="ceSave">Ruaj kompozitën e zyrës</button><button class="b s" id="ceMake">Krijo në Archicad</button></div></div>';
+        const ord = (C.layers || []).map(function (l, i) { return { i: i, o: Number(l.order) || i + 1, l: l }; }).sort(function (a, b) { return a.o - b.o; });
+        h += '<div class="card" id="ceOrder"><h3>Renditja e ndërtimit</h3><ol>' + ord.map(function (x) { const m = E.materials.filter(function (k) { return k.id === x.l.m; })[0]; return '<li><span data-raw>' + esc(m ? m.name : x.l.m) + '</span> · ' + esc(x.l.d) + ' mm</li>'; }).join('') + '</ol></div>';
+      }
+      return h;
+    },
+    insulation: function () {
+      const I = S.ins || {};
+      const kinds = { wall: ['Muri', /^(MJ|MT|MB|MN-03)/], roof: ['Kulmi', /^(KR|KP|DY-06)/], floor: ['Dyshemeja', /^DY-0[1-4]/], foundation: ['Themeli', /^(TH|MT)/], compare: ['Krahasimi i materialeve', /^(MJ|MT|MB|KR|KP|DY|TH)/] };
+      const k = I.kind || 'wall';
+      let h = '<h2>Kalkulatori i izolimit</h2><p class="sub">Trashësia e izolimit për U të kërkuar sipas SK EN ISO 6946, sasia nga modeli dhe kostoja nga lista e çmimeve (pa çmime të shpikura).</p>';
+      h += '<div class="card"><div class="tabs">' + Object.keys(kinds).map(function (x) { return '<button class="b s' + (x === k ? ' on' : '') + '" data-ik="' + x + '">' + kinds[x][0] + '</button>'; }).join('') + '</div>';
+      const comps = ((S.catalog && S.catalog.composites) || []).filter(function (c) { return kinds[k][1].test(c.code) && c.umax; });
+      const used = ((S.model && S.model.composites) || []).map(function (c) { return c.code; });
+      const sel = I.code && comps.some(function (c) { return c.code === I.code; }) ? I.code : ((comps.filter(function (c) { return used.indexOf(c.code) >= 0; })[0] || comps[0] || {}).code);
+      h += '<div class="row"><label class="f"><span>Kompozita</span><select id="insCode">' + comps.map(function (c) { return '<option value="' + esc(c.code) + '"' + (c.code === sel ? ' selected' : '') + ' data-raw>' + esc(c.code + ' ' + c.name.replace(c.code + ' ', '')) + (used.indexOf(c.code) >= 0 ? ' ●' : '') + '</option>'; }).join('') + '</select></label></div>';
+      h += '<div class="row"><label class="f"><span>U i kërkuar (W/m²K, bosh = U<sub>max</sub>)</span><input type="number" step="0.01" min="0.05" id="insU" value="' + esc(I.targetU || '') + '"></label><label class="f"><span>Hapi i trashësisë</span><select id="insStep"><option value="1">1 cm</option><option value="2"' + (I.step === 2 ? ' selected' : '') + '>2 cm</option></select></label><label class="f"><span>Sipërfaqja (m², bosh = nga modeli)</span><input type="number" step="any" min="0" id="insA" value="' + esc(I.area || '') + '"></label></div>';
+      const mats = (S.insMats || []);
+      const pick = I.materials || ['EPS-F', 'EPS-G', 'XPS', 'MW-F'];
+      if (mats.length) h += '<div class="chips">' + mats.map(function (m) { return '<label class="chk"><input type="checkbox" data-im="' + esc(m.id) + '"' + (pick.indexOf(m.id) >= 0 ? ' checked' : '') + '><span data-raw>' + esc(m.name) + ' · λ ' + num(m.lambda, 3) + '</span></label>'; }).join('') + '</div>';
+      h += '<p class="note">● = e përdorur në model.</p><div class="btns"><button class="b" id="insRun">Llogarit trashësinë</button></div></div><div id="insOut"></div>';
+      return h;
+    }
+  });
+
+  function insResult (r) {
+    const x = r.result || {};
+    let h = '<div class="card"><h3>Rezultati</h3><div class="kv"><b>U aktual</b><span>' + fx(x.currentU, 3) + ' W/m²K</span><b>U i kërkuar</b><span>' + fx(x.targetU, 3) + ' W/m²K' + (r.umaxLabel ? ' <span class="note" data-raw>(' + esc(r.umaxLabel) + ')</span>' : '') + '</span><b>Sipërfaqja</b><span>' + fx(x.area, 1) + ' m²</span></div>';
+    h += '<table class="t"><tr><th>Materiali</th><th class="r">λ</th><th class="r">d (cm)</th><th class="r">U</th><th class="r">m³</th><th class="r">€/m²</th><th class="r">€</th></tr>' + (x.options || []).map(function (o) {
+      return '<tr><td data-raw>' + esc(o.name) + '</td><td class="r">' + num(o.lambda, 3) + '</td><td class="r"><b>' + num(o.thickness * 100, 0) + '</b></td><td class="r">' + num(o.u, 3) + '</td><td class="r">' + num(o.volume, 2) + '</td><td class="r">' + (o.hasPrice ? money(o.priceM2) : '–') + '</td><td class="r">' + (o.hasPrice ? money(o.cost) : '–') + '</td></tr>';
+    }).join('') + '</table><p class="note">«–» = materiali nuk ka pozicion në listën e çmimeve; çmimet e zyrës zëvendësojnë çmimet orientuese. Trashësia rrumbullakohet lart sipas hapit.</p></div>';
+    return h;
+  }
+
+  function physicsExtrasHtml (r) {
+    const J = r.junctions || [], L = r.lengths || {}, P = r.psi || {}, B = r.bridges || {};
+    let h = '<div class="card" id="mouldCard"><h3>Rreziku i mykut (EN ISO 13788)</h3><p class="note">θi = ' + num(r.climate.thetaI, 0) + ' °C, φi = ' + num(r.phi * 100, 0) + ' %, θe = ' + num(r.climate.thetaE, 0) + ' °C; kriteri fRsi ≥ fRsi,min (φsi ≤ 80 %).</p>';
+    h += (r.mould || []).length ? '<table class="t"><tr><th>Kodi</th><th class="r">U</th><th class="r">fRsi</th><th class="r">fRsi,min</th><th class="r">θsi</th><th></th></tr>' + r.mould.map(function (m) {
+      return '<tr><td><b>' + esc(m.code) + '</b></td><td class="r">' + num(m.u, 3) + '</td><td class="r">' + num(m.fRsi, 3) + '</td><td class="r">' + num(m.fRsiMin, 3) + '</td><td class="r">' + num(m.thetaSi, 1) + '</td><td>' + (m.ok ? '<span class="badge">Pa rrezik</span>' : '<span class="badge w">Rrezik myku</span>') + '</td></tr>';
+    }).join('') + '</table>' : '<p class="note">Nuk u gjetën kompozita ARBS të mbështjellësit në model.</p>';
+    h += '</div><div class="card" id="tbCard"><h3>Urat termike (EN ISO 14683)</h3><p class="note">Vlera orientuese ψ; gjatësitë nga modeli (hapjet, strehët) dhe nga projekti (gjurma, lartësia). Korrigjojini dhe ruajini për elaboratin.</p>';
+    h += '<table class="t"><tr><th>Lidhja</th><th class="r">ψ (W/mK)</th><th class="r">l (m)</th></tr>' + J.map(function (j) {
+      return '<tr><td>' + esc(j.name) + '</td><td class="r"><input type="number" step="0.01" data-tp="' + esc(j.id) + '" value="' + esc(P[j.id] != null ? P[j.id] : '') + '" placeholder="' + esc(num(j.psi, 2)) + '" style="width:62px"></td><td class="r"><input type="number" step="0.1" min="0" data-tl="' + esc(j.id) + '" value="' + esc(L[j.id] || 0) + '" style="width:70px"></td></tr>';
+    }).join('') + '</table>';
+    h += '<div class="kv"><b>HTB = Σ ψ·l</b><span>' + num(B.hTB || 0, 2) + ' W/K</span><b>Mbështjellësi</b><span>' + num(B.envelopeArea || 0, 1) + ' m²</span><b>ΔUTB</b><span>' + num(B.deltaU || 0, 3) + ' W/m²K</span></div>';
+    h += '<div class="btns"><button class="b s" id="tbCalc">Rillogarit</button><button class="b s" id="tbSave">Ruaj për elaboratin</button><button class="b s" id="tbReset">Gjatësitë nga modeli</button></div></div>';
+    return h;
+  }
+  function readTb () {
+    const L = {}, P = {};
+    document.querySelectorAll('[data-tl]').forEach(function (i) { L[i.getAttribute('data-tl')] = Number(i.value) || 0; });
+    document.querySelectorAll('[data-tp]').forEach(function (i) { if (i.value !== '') P[i.getAttribute('data-tp')] = Number(i.value); });
+    return { lengths: L, psi: P };
+  }
+  function bindPhysicsExtras () {
+    const out = $('physX');
+    const show = function (r) { if (!r || !r.ok) return; out.innerHTML = physicsExtrasHtml(r); bindPhysicsExtras(); };
+    if ($('tbCalc')) $('tbCalc').onclick = function () { run('physicsExtras', readTb(), 'Urat termike u llogaritën').then(show); };
+    if ($('tbReset')) $('tbReset').onclick = function () { run('physicsExtras', { lengths: (S.physX && S.physX.defaults) || {} }, 'Urat termike u llogaritën').then(show); };
+    if ($('tbSave')) $('tbSave').onclick = function () {
+      const p = Object.assign({}, S.project, { urat_termike: readTb() });
+      run('saveProject', { project: p, reason: 'Urat termike', pushProjectInfo: false }, 'Urat termike u ruajtën').then(function (r) { if (r && r.ok) S.project = p; });
+    };
+  }
+  function loadPhysicsExtras () {
+    run('physicsExtras', {}, 'Urat termike dhe myku').then(function (r) { if (r && r.ok) { S.physX = r; $('physX').innerHTML = physicsExtrasHtml(r); bindPhysicsExtras(); } });
+  }
+
+  Object.assign(BIND, {
+    projects: function () {
+      call('projects', {}).then(function (r) {
+        const list = (r && r.projects) || [];
+        $('prjBox').innerHTML = list.length ? '<table class="t"><tr><th>Projekti</th><th>Skedari</th><th>Data</th><th></th></tr>' + list.map(function (p, i) {
+          return '<tr><td><b>' + esc((p.nr ? p.nr + ' · ' : '') + (p.emri || '')) + '</b><br><span class="note">' + esc(p.destinimi || '') + '</span></td><td><span class="note">' + esc(p.file || '') + (p.teamwork ? ' · Teamwork' : '') + '</span></td><td>' + esc(p.date || '') + '</td><td>' + (p.path ? '<button class="b s" data-po="' + i + '">Hap</button>' : '') + '</td></tr>';
+        }).join('') + '</table>' : '<p class="note">Ende nuk ka projekte në listë. Lista plotësohet kur ruani të dhënat e projektit me ARBS Studio.</p>';
+        $('prjBox').onclick = function (e) {
+          const b = e.target.closest('[data-po]'); if (!b) return;
+          const p = list[Number(b.getAttribute('data-po'))];
+          confirmDialog('Hap projektin?', '<p><b>' + esc(p.emri || p.file) + '</b></p><p class="note">' + esc(p.path) + '</p><p>Archicad mbyll projektin aktiv; nëse ka ndryshime të paruajtura, Archicad pyet për ruajtjen.</p>', 'Hap projektin').then(function (ok) {
+            if (ok) run('openProject', { path: p.path, confirmed: true }, 'Projekti u hap');
+          });
+        };
+      });
+    },
+    compedit: function () {
+      const E = S.ce;
+      if (!E || !E.catalog) { call('officeComposites', {}).then(function (r) { if (r && r.ok) { S.ce = { list: r.composites || [], summary: r.summary || [], catalog: r.catalog || [], materials: r.materials || [], cur: (S.ce && S.ce.cur) || null }; open('compedit'); } }); return; }
+      const rerender = function () { const st = $('main').scrollTop; open('compedit'); $('main').scrollTop = st; };
+      const nextCode = function (prefix) { let n = 11; const has = function (c) { return E.catalog.concat(E.list).some(function (x) { return x.code === c; }); }; while (has(prefix + '-' + (n < 10 ? '0' : '') + n) && n < 99) n++; return prefix + '-' + n; };
+      $('ceCopy').onclick = function () {
+        const code = $('ceBase').value, base = E.catalog.concat(E.list).filter(function (c) { return c.code === code; })[0];
+        if (!base) return;
+        const c = JSON.parse(JSON.stringify(base)); c.code = nextCode(code.slice(0, 2)); c.name = c.code + ' ' + base.name.replace(base.code + ' ', '') + ' (zyra)';
+        E.cur = c; rerender();
+      };
+      $('main').onclick = function (e) {
+        const a = e.target.closest('[data-ced],[data-cdel],[data-lup],[data-ldn],[data-lrm]'); if (!a) return;
+        if (a.hasAttribute('data-ced')) { E.cur = JSON.parse(JSON.stringify(E.list.filter(function (c) { return c.code === a.getAttribute('data-ced'); })[0])); rerender(); return; }
+        if (a.hasAttribute('data-cdel')) {
+          const code = a.getAttribute('data-cdel');
+          confirmDialog('Fshi kompozitën e zyrës?', '<p><b>' + esc(code) + '</b></p><p class="note">Kompozita fshihet nga profili i zyrës. Kompozita me të njëjtin emër në projektet e Archicad-it nuk preket.</p>', 'Fshi').then(function (ok) {
+            if (ok) run('deleteOfficeComposite', { code: code }, 'Kompozita u fshi').then(function (r) { if (r && r.ok) { S.ce = null; open('compedit'); } });
+          });
+          return;
+        }
+        readLayers();
+        const L = E.cur.layers, i = Number(a.getAttribute('data-lup') || a.getAttribute('data-ldn') || a.getAttribute('data-lrm'));
+        if (a.hasAttribute('data-lup') && i > 0) L.splice(i - 1, 0, L.splice(i, 1)[0]);
+        if (a.hasAttribute('data-ldn') && i < L.length - 1) L.splice(i + 1, 0, L.splice(i, 1)[0]);
+        if (a.hasAttribute('data-lrm')) L.splice(i, 1);
+        rerender();
+      };
+      function readLayers () {
+        const C = E.cur; if (!C) return;
+        C.code = ($('ceCode').value || '').trim().toUpperCase(); C.name = C.code + ' ' + ($('ceName').value || '').trim(); C.usage = $('ceUse').value; C.umax = $('ceUmax').value;
+        C.layers.forEach(function (l, i) {
+          l.m = document.querySelector('[data-lm="' + i + '"]').value; l.d = Number(document.querySelector('[data-ld="' + i + '"]').value) || 0;
+          const o = Number(document.querySelector('[data-lo="' + i + '"]').value); if (o > 0) l.order = o; else delete l.order;
+          l.core = document.querySelector('[data-lc="' + i + '"]').checked; l.finish = document.querySelector('[data-lf="' + i + '"]').checked; l.vent = document.querySelector('[data-lv="' + i + '"]').checked;
+          ['core', 'finish', 'vent'].forEach(function (k) { if (!l[k]) delete l[k]; });
+        });
+      }
+      if (!E.cur) return;
+      $('ceAdd').onclick = function () { readLayers(); E.cur.layers.push({ m: E.materials[0].id, d: 50 }); rerender(); };
+      const check = function () { readLayers(); return run('checkComposite', { composite: E.cur }, 'Kompozita u kontrollua').then(function (r) {
+        if (!r || !r.ok) return r; const s = r.summary;
+        $('ceOut').innerHTML = '<div class="kv"><b>U</b><span>' + num(s.u, 3) + ' W/m²K' + (s.umax ? ' / U<sub>max</sub> ' + num(s.umax, 2) + (s.compliant ? ' <span class="badge">Plotëson</span>' : ' <span class="badge w">Nuk plotëson</span>') : '') + '</span><b>Trashësia</b><span>' + num(s.thickness / 10, 1) + ' cm · ' + num(s.arealMass, 0) + ' kg/m²</span>' +
+          (s.glaser ? '<b>Glaser</b><span>' + esc(s.glaser) + '</span><b>Myku</b><span>fRsi ' + num(s.fRsi, 3) + (s.mouldOk ? ' <span class="badge">Pa rrezik</span>' : ' <span class="badge w">Rrezik myku</span>') + '</span>' : '') + '</div>';
+        return r; }); };
+      $('ceCheck').onclick = check;
+      $('ceSave').onclick = function () { readLayers(); run('saveOfficeComposite', { composite: E.cur }, 'Kompozita e zyrës u ruajt').then(function (r) { if (r && r.ok) { E.list = r.composites; E.summary = r.summary; E.catalog = r.catalog; rerender(); } }); };
+      $('ceMake').onclick = function () { readLayers(); run('saveOfficeComposite', { composite: E.cur }, 'Kompozita e zyrës u ruajt').then(function (r) { if (r && r.ok) { E.list = r.composites; return createCompositesFlow([E.cur.code], true); } }); };
+    },
+    insulation: function () {
+      S.ins = S.ins || {};
+      if (!S.insMats) call('officeComposites', {}).then(function (r) { if (r && r.ok) { S.insMats = (r.materials || []).filter(function (m) { return m.group === 'Termoizolim'; }); open('insulation'); } });
+      document.querySelectorAll('[data-ik]').forEach(function (b) { b.onclick = function () { S.ins.kind = b.getAttribute('data-ik'); S.ins.code = null; open('insulation'); }; });
+      $('insRun').onclick = function () {
+        const mats = []; document.querySelectorAll('[data-im]').forEach(function (c) { if (c.checked) mats.push(c.getAttribute('data-im')); });
+        Object.assign(S.ins, { code: $('insCode').value, targetU: Number($('insU').value) || 0, step: Number($('insStep').value) || 1, area: Number($('insA').value) || 0, materials: mats });
+        run('insulation', { code: S.ins.code, targetU: S.ins.targetU, step: S.ins.step, area: S.ins.area, materials: mats }, 'Trashësia u llogarit').then(function (r) { if (r && r.ok) $('insOut').innerHTML = insResult(r); });
+      };
+    }
+  });
+  Object.assign(ACTION, {
+    'compedit/order': function () { setTimeout(function () { scrollToCard($('ceOrder') || $('ceBase')); }, 300); },
+    'insulation/wall': function () { S.ins = { kind: 'wall' }; open('insulation'); },
+    'insulation/roof': function () { S.ins = { kind: 'roof' }; open('insulation'); },
+    'insulation/floor': function () { S.ins = { kind: 'floor' }; open('insulation'); },
+    'insulation/foundation': function () { S.ins = { kind: 'foundation' }; open('insulation'); },
+    'insulation/compare': function () { S.ins = { kind: 'compare', materials: ['EPS-F', 'EPS-G', 'XPS', 'MW-F'] }; open('insulation'); },
+    'physics/bridges': function () { loadPhysicsExtras(); setTimeout(function () { scrollToCard($('tbCard')); }, 400); },
+    'physics/mould': function () { loadPhysicsExtras(); setTimeout(function () { scrollToCard($('mouldCard')); }, 400); }
+  });
+
   function doPending () {
     if (!S.ready) return Promise.resolve(false);
     if (S.license && !S.license.usable) { open('license'); return Promise.resolve(true); }
@@ -1370,6 +1580,8 @@
     $('ver').textContent = 'v' + r.version;
     S.version = r.version;
     if (S.project.emri) $('projName').textContent = (S.project.nr ? S.project.nr + ' · ' : '') + S.project.emri;
+    S.teamwork = r.teamwork || {};
+    if (S.teamwork.teamwork) { const tb = document.createElement('span'); tb.className = 'ver'; tb.id = 'twBadge'; tb.textContent = 'Teamwork' + (S.teamwork.user ? ' · ' + S.teamwork.user : '') + (S.teamwork.online === false ? ' · offline' : ''); $('ver').before(tb); }
     if (r.catalogError) status('Të dhënat: ' + esc(r.catalogError), 'err');
     else status('Gati · dokumentet ruhen në: ' + esc(r.folder || ''));
     S.ready = true;

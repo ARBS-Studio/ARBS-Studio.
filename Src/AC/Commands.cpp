@@ -11,6 +11,8 @@
 #include "AC/ModelReader.hpp"
 #include "AC/ProjectStore.hpp"
 #include "AC/TemplateSetup.hpp"
+#include "AC/Teamwork.hpp"
+#include "Core/Insulation.hpp"
 
 #include "Core/BillOfQuantities.hpp"
 #include "Core/DynamicPlan.hpp"
@@ -20,6 +22,8 @@
 #include "Core/Structure.hpp"
 
 #include <algorithm>
+#include <cctype>
+#include <ctime>
 #include <exception>
 #include <functional>
 #include <map>
@@ -53,6 +57,8 @@ Json::Value Fail (const std::string& msg)
 }
 
 // projekti + kodi i fazes per emrat e skedareve
+void RecordRecentProject ();	// CommandsV07.inc
+
 Json::Value ProjectForReports ()
 {
 	Json::Value p = ProjectStore::LoadProject ();
@@ -156,6 +162,7 @@ Json::Value CmdInit (const Json::Value&)
 	r.Set ("logo", LogoDataUri ());
 	r.Set ("folder", LocationToUtf8 (OutputFolder (ProjectStore::LoadProject ())));
 	r.Set ("license", LicenseStore::ToJson (LicenseStore::Current ()));
+	r.Set ("teamwork", Teamwork::Status ());
 	return r;
 }
 
@@ -215,7 +222,8 @@ Json::Value CmdSaveProject (const Json::Value& req)
 {
 	if (!ProjectStore::SaveProject (req["project"], req.GetString ("reason", "T\xC3\xAB dh\xC3\xABnat e projektit"))) return Fail ("T\xC3\xAB dh\xC3\xABnat e projektit nuk u ruajt\xC3\xABn n\xC3\xAB skedarin e projektit.");
 	Json::Value r = Ok ();
-	if (req.GetBool ("pushProjectInfo", true))
+	RecordRecentProject ();
+	if (req.GetBool ("pushProjectInfo", true) && Teamwork::Prepare (Teamwork::ForProjectInfo ()).empty ())
 		r.Set ("projectInfo", ProjectStore::PushToProjectInfo (req["project"], ProjectStore::LoadOffice ()));
 	return r;
 }
@@ -236,6 +244,7 @@ Json::Value CmdSetupTemplate (const Json::Value& req)
 	// Master Spec 3.0, Pjesa 8: preview dhe konfirmim para cdo ndryshimi ne projektin aktiv
 	if (req.GetBool ("preview")) { r.Set ("preview", TemplateSetup::Preview (opt)); return r; }
 	if (!req.GetBool ("confirmed")) return Fail ("Template-i k\xC3\xABrkon konfirmimin pas preview-t.");
+	{ const std::string tw = Teamwork::Prepare (Teamwork::ForTemplate ()); if (!tw.empty ()) return Fail (tw); }
 	Log::Write ("template i konfirmuar nga perdoruesi");
 	r.Set ("report", TemplateSetup::Run (opt));
 	return r;
@@ -248,6 +257,7 @@ Json::Value CmdCreateComposites (const Json::Value& req)
 	Json::Value r = Ok ();
 	if (req.GetBool ("preview")) { r.Set ("preview", CompositeBuilder::Preview (codes, req.GetBool ("update", false))); return r; }
 	if (!req.GetBool ("confirmed")) return Fail ("Kompozitat k\xC3\xABrkojn\xC3\xAB konfirmimin pas preview-t.");
+	{ const std::string tw = Teamwork::Prepare (Teamwork::ForComposites ()); if (!tw.empty ()) return Fail (tw); }
 	Log::Write ("kompozitat te konfirmuara nga perdoruesi");
 	r.Set ("report", CompositeBuilder::Create (codes, req.GetBool ("update", false)));
 	return r;
@@ -266,6 +276,7 @@ Site SiteFromRequest (const Json::Value& req)
 
 Json::Value CmdSetLocation (const Json::Value& req)
 {
+	{ const std::string tw = Teamwork::Prepare (Teamwork::ForLocation ()); if (!tw.empty ()) return Fail (tw); }
 	const Site s = SiteFromRequest (req);
 	API_PlaceInfo pi {};
 	if (ACAPI_GeoLocation_GetPlaceSets (&pi) != NoError) return Fail ("Lokacioni i projektit nuk mund t\xC3\xAB lexohet.");
@@ -747,6 +758,8 @@ Json::Value CmdOpen (const Json::Value& req)
 	return OpenWithSystem (path) ? Ok () : Fail ("Skedari/dosja nuk u hap: " + path);
 }
 
+#include "AC/CommandsV07.inc"
+
 }	// namespace
 
 void Commands::SetPending (const std::string& section, bool autoRun)
@@ -782,6 +795,15 @@ std::string Commands::Handle (const std::string& request)
 		{ "clientLog", CmdClientLog },
 		{ "history", CmdHistory },
 		{ "setLanguage", CmdSetLanguage },
+		{ "teamwork", CmdTeamwork },
+		{ "projects", CmdProjects },
+		{ "openProject", CmdOpenProject },
+		{ "officeComposites", CmdOfficeComposites },
+		{ "checkComposite", CmdCheckComposite },
+		{ "saveOfficeComposite", CmdSaveOfficeComposite },
+		{ "deleteOfficeComposite", CmdDeleteOfficeComposite },
+		{ "insulation", CmdInsulation },
+		{ "physicsExtras", CmdPhysicsExtras },
 		{ "restoreRevision", CmdRestoreRevision },
 		{ "license", CmdLicense },
 		{ "activateLicense", CmdActivateLicense },

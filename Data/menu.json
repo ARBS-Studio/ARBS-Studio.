@@ -10,7 +10,7 @@
   "groups": [
     { "code": "01", "name": "Projektet", "items": [
       { "name": "Projekt i ri (të dhëna të reja)...", "action": "profile/new", "prompt": "Fillon të dhëna të reja ARBS për këtë projekt; të dhënat e mëparshme ruhen në historinë e versioneve" },
-      { "name": "Hap projektin...", "action": "planned", "since": "0.7", "prompt": "Lista e projekteve të ARBS Studio (Projects Manager)" },
+      { "name": "Hap projektin...", "action": "projects", "prompt": "Lista e projekteve të ARBS Studio (Projects Manager)" },
       { "name": "Informacioni i projektit...", "action": "profile", "prompt": "Investitori, lokacioni, kadastra, kategoria dhe destinimi" },
       { "name": "Parametrat e projektit...", "action": "profile/params", "prompt": "Sipërfaqet, etazhiteti, lartësia, distancat dhe treguesit urbanistikë" },
       { "name": "Sinkronizimi me Project Info", "action": "profile/sync", "prompt": "Ruan të dhënat e projektit dhe i shkruan në Project Info të Archicad-it" }
@@ -25,8 +25,8 @@
     { "code": "03", "name": "Kompozitat", "items": [
       { "name": "Gjeneruesi i kompozitave...", "action": "composites", "prompt": "Krijon materialet dhe kompozitat tipike të Kosovës me vlerat termike" },
       { "name": "Baza e materialeve...", "action": "composites/materials", "prompt": "Materialet me lambda, dendësinë, kapacitetin termik dhe mu" },
-      { "name": "Redakto kompozitën", "action": "planned", "since": "0.7", "prompt": "Redaktimi i shtresave, trashësive dhe materialeve" },
-      { "name": "Renditja e ndërtimit", "action": "planned", "since": "0.7", "prompt": "Renditja kronologjike e shtresave, e ndarë nga renditja fizike" },
+      { "name": "Redakto kompozitën", "action": "compedit", "prompt": "Redaktimi i shtresave, trashësive dhe materialeve" },
+      { "name": "Renditja e ndërtimit", "action": "compedit/order", "prompt": "Renditja kronologjike e shtresave, e ndarë nga renditja fizike" },
       { "name": "Analiza termike", "action": "physics", "prompt": "U dhe kontrolli kundrejt Umax për kompozitat e modelit" },
       { "name": "Valido kompozitat", "action": "physics", "prompt": "Kontrolli i U, kondensimit dhe kodit ARBS të kompozitave" }
     ]},
@@ -40,17 +40,17 @@
     { "code": "05", "name": "Fizika ndërtimore", "items": [
       { "name": "Rezistenca termike dhe U", "action": "physics", "prompt": "R dhe U sipas SK EN ISO 6946, kontrolli sipas Rregullores MMPH Nr. 04/18" },
       { "name": "Analiza e kondensimit (Glaser)", "action": "physics", "prompt": "Difuzioni i avullit sipas metodës Glaser" },
-      { "name": "Urat termike", "action": "planned", "since": "0.7", "prompt": "Vlerat ψ sipas EN ISO 14683 (metodë e thjeshtuar)" },
-      { "name": "Analiza higrotermike", "action": "planned", "since": "0.7", "prompt": "Temperaturat sipërfaqësore dhe rreziku i mykut" },
+      { "name": "Urat termike", "action": "physics/bridges", "prompt": "Vlerat ψ sipas EN ISO 14683 (metodë e thjeshtuar)" },
+      { "name": "Analiza higrotermike", "action": "physics/mould", "prompt": "Temperaturat sipërfaqësore dhe rreziku i mykut" },
       { "name": "-" },
       { "name": "Insolimi dhe lokacioni", "action": "insolation", "prompt": "Gjeneron skemën e insolimit për lokacionin e projektit" }
     ]},
     { "code": "06", "name": "Kalkulatori i izolimit", "items": [
-      { "name": "Izolimi i murit", "action": "planned", "since": "0.7", "prompt": "Trashësia e izolimit për U të kërkuar" },
-      { "name": "Izolimi i kulmit", "action": "planned", "since": "0.7", "prompt": "Trashësia e izolimit për U të kërkuar" },
-      { "name": "Izolimi i dyshemesë", "action": "planned", "since": "0.7", "prompt": "Trashësia e izolimit për U të kërkuar" },
-      { "name": "Izolimi i themelit", "action": "planned", "since": "0.7", "prompt": "Trashësia e izolimit për U të kërkuar" },
-      { "name": "Krahasimi i materialeve", "action": "planned", "since": "0.7", "prompt": "EPS, XPS dhe lesh mineral: trashësia, sasia dhe kostoja" }
+      { "name": "Izolimi i murit", "action": "insulation/wall", "prompt": "Trashësia e izolimit për U të kërkuar" },
+      { "name": "Izolimi i kulmit", "action": "insulation/roof", "prompt": "Trashësia e izolimit për U të kërkuar" },
+      { "name": "Izolimi i dyshemesë", "action": "insulation/floor", "prompt": "Trashësia e izolimit për U të kërkuar" },
+      { "name": "Izolimi i themelit", "action": "insulation/foundation", "prompt": "Trashësia e izolimit për U të kërkuar" },
+      { "name": "Krahasimi i materialeve", "action": "insulation/compare", "prompt": "EPS, XPS dhe lesh mineral: trashësia, sasia dhe kostoja" }
     ]},
     { "code": "07", "name": "Skemat BIM", "items": [
       { "name": "Skema e dyerve", "action": "schedules", "prompt": "Gjeneron nga modeli skemat e dyerve, dritareve, inventarit dhe sipërfaqeve" },

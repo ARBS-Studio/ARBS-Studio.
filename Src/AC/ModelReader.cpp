@@ -124,6 +124,9 @@ static API_QuantitiesMask QuantityMask (API_ElemTypeID type)
 	switch (type) {
 		case API_ZoneID:
 			ACAPI_ELEMENT_QUANTITY_MASK_SET (mask, zone, area);
+			ACAPI_ELEMENT_QUANTITY_MASK_SET (mask, zone, perimeter);
+			ACAPI_ELEMENT_QUANTITY_MASK_SET (mask, zone, wallsSurf);
+			ACAPI_ELEMENT_QUANTITY_MASK_SET (mask, zone, height);
 			break;
 		case API_WallID:
 			ACAPI_ELEMENT_QUANTITY_MASK_SET (mask, wall, volume);
@@ -201,8 +204,8 @@ Json::Value ModelReader::Read (bool selectionOnly)
 		API_Quantities quantities;
 		quantities.elements = &q;
 		API_QuantitiesMask mask = QuantityMask (API_ZoneID);
-		double area = 0.0;
-		if (ACAPI_Element_GetQuantities (g, nullptr, &quantities, &mask) == NoError) area = q.zone.area;
+		double area = 0.0, perimeter = 0.0, wallsSurf = 0.0, height = 0.0;
+		if (ACAPI_Element_GetQuantities (g, nullptr, &quantities, &mask) == NoError) { area = q.zone.area; perimeter = q.zone.perimeter; wallsSurf = q.zone.wallsSurf; height = q.zone.height; }
 		const std::string number = ToUtf8 (el.zone.roomNoStr);
 		const std::string name = ToUtf8 (el.zone.roomName);
 		const std::string role = Structure::ZoneRole (name, ZoneCategoryName (el.zone.catInd, catCache));
@@ -211,6 +214,9 @@ Json::Value ModelReader::Read (bool selectionOnly)
 		z.Set ("number", number);
 		z.Set ("name", name);
 		z.Set ("area", std::round (area * 100.0) / 100.0);
+		z.Set ("perimeter", std::round (perimeter * 100.0) / 100.0);
+		z.Set ("wallsSurf", std::round (wallsSurf * 100.0) / 100.0);
+		z.Set ("height", std::round (height * 100.0) / 100.0);
 		z.Set ("x", el.zone.pos.x);
 		z.Set ("y", el.zone.pos.y);
 		if (role == "room") { zones.Push (z); continue; }

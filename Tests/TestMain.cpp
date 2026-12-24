@@ -8,6 +8,7 @@
 #include "Core/DynamicPlan.hpp"
 #include "Core/Json.hpp"
 #include "Core/KosovoCalendar.hpp"
+#include "Core/Insulation.hpp"
 #include "Core/License.hpp"
 #include "Core/Revision.hpp"
 #include "Core/Reports.hpp"
@@ -544,13 +545,142 @@ static void TestI18n (const Catalog& cat)
 	CHECK (missing == 0);
 }
 
+static void TestV07 (const Catalog& catIn)
+{
+	std::printf ("v0.7: izolimi, myku, urat termike, kompozitat e zyres\n");
+	Catalog cat = catIn;
+	const Composite* mj = cat.FindComposite ("MJ-01");
+	CHECK (mj != nullptr);
+	if (mj == nullptr) return;
+	CHECK (Insulation::InsulationLayer (*mj) == 2);
+	const Json::Value prices = cat.Prices ();
+	const InsulationResult r = Insulation::Calculate (cat, *mj, 0.25, 100.0, { "EPS-F", "EPS-G", "XPS", "MW-F" }, 2.0, prices, Json::Value::MakeObject ());
+	CHECK (r.options.size () == 4);
+	for (const InsulationOption& o : r.options) {
+		CHECK (o.u <= 0.25 + 1e-9);
+		CHECK (std::fmod (o.thickness * 100.0 + 1e-6, 2.0) < 1e-3);	// hapi 2 cm
+		// me 2 cm me pak nuk arrihet U
+		CHECK (1.0 / (r.rOthers + (o.thickness - 0.02) / o.lambda) > 0.25);
+	}
+	CHECK (r.options[1].thickness < r.options[0].thickness);	// grafiti (0.031) me i holle se EPS-F (0.038)
+	CHECK (r.options[0].hasPrice && r.options[0].priceCode == "10.01");
+	CHECK_NEAR (r.options[0].priceM2, 26.0 + 1.2 * r.options[0].thickness * 100.0, 1e-6);
+	CHECK (!r.options[1].hasPrice);	// EPS-G nuk ka pozicion ne liste: pa cmim te shpikur
+	// cmimi i zyres zevendeson cmimin baze
+	Json::Value office = Json::Value::MakeObject ();
+	office.Set ("10.01", 30.0);
+	const InsulationResult r2 = Insulation::Calculate (cat, *mj, 0.25, 100.0, { "EPS-F" }, 1.0, prices, office);
+	CHECK_NEAR (r2.options[0].priceM2, 30.0 + 1.2 * r2.options[0].thickness * 100.0, 1e-6);
+	CHECK_NEAR (r2.options[0].volume, 100.0 * r2.options[0].thickness, 1e-9);
+
+	// myku: muri i izoluar ka fRsi te larte; pllaka pa izolim (TH-02) me te ulet
+	const MouldResult m1 = Insulation::Mould (*mj, 20.0, 0.5, -10.0);
+	CHECK (m1.ok && m1.fRsi > 0.9);
+	CHECK (m1.fRsiMin > 0.5 && m1.fRsiMin < 0.8);
+	CHECK_NEAR (m1.thetaSi, -10.0 + m1.fRsi * 30.0, 1e-9);
+	// theta_si,min: ps(theta) = 0,5*ps(20)/0,8
+	CHECK_NEAR (BuildingPhysics::SaturationPressure (m1.thetaSiMin), 0.5 * BuildingPhysics::SaturationPressure (20.0) / 0.8, 0.5);
+	const Composite* th = cat.FindComposite ("TH-02");
+	if (th) { const MouldResult m2 = Insulation::Mould (*th, 20.0, 0.5, -10.0); CHECK (m2.fRsi < m1.fRsi); }
+
+	// urat termike
+	CHECK (cat.ThermalBridges ()["junctions"].Size () >= 8);
+	Json::Value model = Json::Value::Parse (R"({ "openings": [ { "width": 1.2, "height": 1.5 }, { "width": 1.0, "height": 2.1 } ], "elements": { "E:roof:eaves:l": 40 } })");
+	const Json::Value len = Insulation::DefaultLengths (cat.ThermalBridges (), model, 100.0, 9.0, 3, false);
+	CHECK_NEAR (len.GetNumber ("W"), 2.0 * (1.2 + 1.5) + 2.0 * (1.0 + 2.1), 0.05);
+	CHECK_NEAR (len.GetNumber ("GF"), 40.0, 1e-9);
+	CHECK_NEAR (len.GetNumber ("IF"), 80.0, 1e-9);
+	CHECK_NEAR (len.GetNumber ("RP"), 40.0, 1e-9);
+	CHECK_NEAR (len.GetNumber ("C"), 36.0, 1e-9);
+	Json::Value psi = Json::Value::MakeObject ();
+	psi.Set ("W", 0.10);
+	const Json::Value tb = Insulation::ThermalBridges (cat.ThermalBridges (), len, psi, 400.0);
+	double h = 0.0;
+	for (const Json::Value& row : tb["rows"].AsArray ()) h += row.GetNumber ("psi") * row.GetNumber ("length");
+	CHECK_NEAR (tb.GetNumber ("hTB"), h, 1e-9);
+	CHECK_NEAR (tb.GetNumber ("deltaU"), h / 400.0, 1e-9);
+	CHECK_NEAR (h, 0.05 * 80 + 0.10 * len.GetNumber ("W") + 0.30 * 40 + 0.10 * 40 - 0.05 * 36, 1e-6);
+
+	// elaborati i fizikes: myku dhe urat termike
+	{
+		Json::Value pm = Json::Value::Parse (R"({ "composites": [ { "code": "MJ-01", "area": 200 }, { "code": "KR-01", "area": 100 } ], "openings": [ { "kind": "window", "width": 1.2, "height": 1.4 } ], "stories": [ { "index": 0 }, { "index": 1 } ] })");
+		Json::Value pp = Json::Value::Parse (R"({ "gjurma": 100, "lartesia": 7 })");
+		const auto ph = Reports::BuildingPhysics (cat, pp, Json::Value::MakeObject (), pm, {});
+		CHECK (!ph.empty () && ph[0].content.find ("EN ISO 13788") != std::string::npos && ph[0].content.find ("EN ISO 14683") != std::string::npos);
+		CHECK (!ph.empty () && ph[0].content.find ("Pa rrezik") != std::string::npos);
+	}
+
+	// kompozitat e zyres: kod i ri dhe shtresa me renditje ndertimi
+	Json::Value extra = Json::Value::Parse (R"([ { "code": "MJ-11", "name": "MJ-11 Mur i zyres", "usage": "wall", "umax": "mur_jashtem",
+		"layers": [ { "m": "LLA-DEK", "d": 5, "finish": true, "order": 3 }, { "m": "EPS-G", "d": 140, "order": 2 }, { "m": "BLL-QER25", "d": 250, "core": true, "order": 1 } ] } ])");
+	std::string err;
+	CHECK (cat.MergeComposites (extra, &err));
+	const Composite* z = cat.FindComposite ("MJ-11");
+	CHECK (z != nullptr && z->layers.size () == 3 && z->layers[0].order == 3);
+	CHECK (cat.FindComposite ("MJ-01") != nullptr);
+	Json::Value bad = Json::Value::Parse (R"([ { "code": "MJ-12", "name": "x", "layers": [ { "m": "NUK-EKZISTON", "d": 10 } ] } ])");
+	CHECK (!cat.MergeComposites (bad, &err));
+	CHECK (cat.FindComposite ("MJ-12") == nullptr && cat.FindComposite ("MJ-11") != nullptr);
+}
+
+static void TestV08 (const Catalog& cat)
+{
+	std::printf ("v0.8: materialet, finimet, progresi, standardet, perputhshmeria\n");
+	Json::Value model = Json::Value::Parse (R"({ "composites": [ { "code": "MJ-01", "area": 100 } ], "elements": { "E:column:v": 3.5, "E:slab:conc:v": 20, "E:slab:conc:ground:v": 8 },
+		"zones": [ { "story": 0, "number": "1.01", "name": "Banjo", "area": 5, "perimeter": 9, "height": 2.6 }, { "story": 0, "number": "1.02", "name": "KUZHINA", "area": 10, "wallsSurf": 30 },
+		           { "story": 1, "number": "2.01", "name": "Dhoma e gjumit", "area": 14 } ], "stories": [ { "index": 0, "name": "Përdhesa" }, { "index": 1, "name": "Kati 1" } ] })");
+	const Json::Value mt = Reports::MaterialTotals (cat, model);
+	bool eps = false, conc = false;
+	for (const Json::Value& r : mt.AsArray ()) {
+		if (r.GetString ("id") == "EPS-F") { eps = true; CHECK_NEAR (r.GetNumber ("volume"), 10.0, 1e-9); CHECK_NEAR (r.GetNumber ("area"), 100.0, 1e-9); CHECK (r.GetString ("standard") == "EN 13163"); }
+		if (r.GetString ("id") == "E:conc") { conc = true; CHECK_NEAR (r.GetNumber ("volume"), 23.5, 1e-9); }	// pa dyfishimin e pllakes ne toke
+	}
+	CHECK (eps && conc);
+	CHECK (Reports::FinishFor (cat, "Banjo 2", Json::Value::MakeObject ()).GetString ("floor").find ("R10") != std::string::npos);
+	CHECK (Reports::FinishFor (cat, "KUZHINA", Json::Value::MakeObject ()).GetString ("floor").find ("gres") != std::string::npos);
+	CHECK (Reports::FinishFor (cat, "Xyz", Json::Value::MakeObject ()).GetString ("floor") == cat.Finishes ()["default"].GetString ("floor"));
+	Json::Value ov = Json::Value::Parse (R"({ "Banjo": { "floor": "Mozaik", "wall": "Pllaka", "ceiling": "Lyerje" } })");
+	CHECK (Reports::FinishFor (cat, "Banjo", ov).GetString ("floor") == "Mozaik");
+	const auto fs = Reports::FinishesSchedule (cat, Json::Value::MakeObject (), Json::Value::MakeObject (), model);
+	CHECK (fs.size () == 2 && fs[0].content.find ("23,40") != std::string::npos);	// muret e banjos: 9 x 2,6
+	CHECK (Reports::MaterialsSchedule (cat, Json::Value::MakeObject (), Json::Value::MakeObject (), model).size () == 2);
+	CHECK (Reports::MaterialsSpecification (cat, Json::Value::MakeObject (), Json::Value::MakeObject (), model)[0].content.find ("EN 13163") != std::string::npos);
+
+	// progresi
+	PlanParameters p;
+	p.start = Date (2027, 3, 1);
+	KosovoCalendar cal;
+	cal.LoadRules (cat.Holidays ());
+	DynamicPlan::ConfigureCalendar (cal, p);
+	std::vector<PlanTask> ts = DynamicPlan::FromTemplate (cat.PlanTemplate (), p);
+	CHECK (DynamicPlan::Schedule (ts, cal, p.start).empty ());
+	Json::Value prog = Json::Value::MakeObject ();
+	Json::Value done = Json::Value::Parse (R"({ "pct": 100, "start": "2027-03-01", "finish": "2027-03-20" })");
+	prog.Set (ts[0].id, done);
+	const Json::Value sum = Reports::ProgressSummary (ts, prog, Date (2027, 4, 15), cal);
+	CHECK (sum.GetNumber ("planned") > 0.0 && sum.GetNumber ("planned") < 100.0);
+	CHECK (sum.GetNumber ("actual") > 0.0 && sum.GetNumber ("actual") < sum.GetNumber ("planned"));
+	CHECK (sum.GetInt ("late") >= 1);
+	CHECK (sum["rows"][static_cast<size_t> (0)].GetNumber ("planned") == 100.0);
+	CHECK (Reports::ProgressSummary (ts, prog, Date (2026, 1, 1), cal).GetNumber ("planned") == 0.0);
+	CHECK (Reports::ProgressReport (Json::Value::MakeObject (), Json::Value::MakeObject (), ts, prog, Date (2027, 4, 15), cal).size () == 2);
+
+	// standardet dhe perputhshmeria
+	const auto sl = Reports::StandardsList (cat, Json::Value::MakeObject (), Json::Value::MakeObject (), "");
+	CHECK (sl[0].content.find ("EN ISO 13788") != std::string::npos && sl[0].content.find ("Ligji Nr. 04/L-110") != std::string::npos);
+	CHECK (Reports::StandardsList (cat, Json::Value::MakeObject (), Json::Value::MakeObject (), "eurocode")[0].content.find ("Ligji") == std::string::npos);
+	Json::Value extra = Json::Value::Parse (R"([ { "area": "Qasshmëria", "req": "Dera 1.02 ≥ 90 cm", "source": "kriter i zyrës", "value": "80 cm", "result": "ko" } ])");
+	const auto cr = Reports::ComplianceReport (cat, Json::Value::MakeObject (), Json::Value::MakeObject (), model, extra);
+	CHECK (cr[0].content.find ("Plotëson") != std::string::npos && cr[0].content.find ("Nuk plotëson") != std::string::npos && cr[0].content.find ("EN ISO 13788") != std::string::npos);
+}
+
 static void TestMenu (const Catalog& cat)
 {
 	std::printf ("Menyja\n");
 	const Json::Value& groups = cat.Menu ()["groups"];
 	CHECK (groups.Size () == 17);
 	static const std::set<std::string> sections = { "profile", "template", "composites", "techdesc", "boq", "physics", "insolation",
-		"schedules", "plan", "license", "history", "settings", "about", "docs", "planned" };
+		"schedules", "plan", "license", "history", "settings", "about", "docs", "planned", "projects", "compedit", "insulation" };
 	int planned = 0, live = 0;
 	for (size_t g = 0; g < groups.Size (); ++g) {
 		const Json::Value& grp = groups[g];
@@ -571,7 +701,7 @@ static void TestMenu (const Catalog& cat)
 		}
 	}
 	CHECK (groups[static_cast<size_t> (16)].GetBool ("single"));
-	CHECK (live == 39 && planned == 46);		// nderrohet kur nje modul i planifikuar implementohet
+	CHECK (live == 49 && planned == 36);		// nderrohet kur nje modul i planifikuar implementohet
 }
 
 static void TestLicense ()
@@ -687,6 +817,8 @@ int main (int argc, char** argv)
 	TestMenu (cat);
 	TestModelBased (cat);
 	TestI18n (cat);
+	TestV07 (cat);
+	TestV08 (cat);
 	std::printf ("\n%d kontrolle, %d deshtime\n", checks, failures);
 	return failures == 0 ? 0 : 1;
 }

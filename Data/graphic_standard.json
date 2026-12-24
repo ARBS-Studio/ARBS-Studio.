@@ -1,0 +1,16 @@
+// ARBS Studio - standardi grafik: trashesite e lapsave (mm) sipas ISO 128 per lapsat 1-8 te tabeles aktive.
+// Ngjyrat nuk ndryshohen. Zbatohet vetem pas preview-t dhe konfirmimit; zhbehet me Undo.
+{
+ "version": 1,
+ "name": "ARBS Studio – ISO 128",
+ "pens": [
+  { "index": 1, "width": 0.13, "use": "Vija ndihmëse, shrafura, mobilie" },
+  { "index": 2, "width": 0.18, "use": "Dukje, vija të holla, tekst i vogël" },
+  { "index": 3, "width": 0.25, "use": "Kontura në pamje, kuotat" },
+  { "index": 4, "width": 0.35, "use": "Elemente në prerje (të holla), tekst" },
+  { "index": 5, "width": 0.50, "use": "Mure dhe pllaka në prerje" },
+  { "index": 6, "width": 0.70, "use": "Kontura kryesore në prerje" },
+  { "index": 7, "width": 1.00, "use": "Vija e terrenit, theksime" },
+  { "index": 8, "width": 0.09, "use": "Vija shumë të holla" }
+ ]
+}

@@ -1,0 +1,37 @@
+// ARBS Studio - ligjet, aktet nenligjore dhe standardet qe ARBS i referon ose i perdor ne llogaritje.
+// "use": ku perdoret ne ARBS. ARBS nuk deklaron statusin ligjor (ne fuqi / i shfuqizuar): projektuesi e verifikon
+// ne Gazeten Zyrtare (gzk.rks-gov.net) dhe ne Agjencine e Kosoves per Standardizim per cdo projekt.
+{
+ "version": 1,
+ "verify": "Statusi verifikohet nga projektuesi: Gazeta Zyrtare e Republikës së Kosovës (gzk.rks-gov.net) dhe Agjencia e Kosovës për Standardizim (AKS).",
+ "items": [
+  { "kind": "law", "code": "Ligji Nr. 04/L-110", "title": "për Ndërtim", "use": "Përshkrimi teknik, fazat e dokumentimit, template" },
+  { "kind": "law", "code": "Ligji Nr. 04/L-174", "title": "për Planifikim Hapësinor", "use": "Përshkrimi teknik (baza planifikuese)" },
+  { "kind": "law", "code": "Ligji Nr. 08/L-242", "title": "për Performancën Energjetike të Ndërtesave", "use": "Fizika ndërtimore, përshkrimi teknik" },
+  { "kind": "law", "code": "Ligji Nr. 04/L-012", "title": "për Mbrojtjen nga Zjarri", "use": "Përshkrimi teknik (kap. 9)" },
+  { "kind": "law", "code": "Ligji Nr. 03/L-064", "title": "për Festat Zyrtare në Republikën e Kosovës", "use": "Plani dinamik (kalendari i punës)" },
+  { "kind": "ai", "code": "UA (MMPH) Nr. 04/2017", "title": "për kategorizimin e ndërtimeve", "use": "Kategoria e ndërtimit" },
+  { "kind": "ai", "code": "UA (MMPH) Nr. 05/2017", "title": "për mbikëqyrjen inspektuese dhe procedurën e certifikatës së përdorimit", "use": "Plani dinamik (pranimi teknik)" },
+  { "kind": "ai", "code": "UA (MMPH) Nr. 06/2017", "title": "për procedurat e kushteve ndërtimore, lejeve ndërtimore dhe lejeve të rrënimit për Kategorinë I dhe II", "use": "Fazat PK/PI/PKR, dokumentet e fazës" },
+  { "kind": "ai", "code": "UA (MMPH) Nr. 08/2017", "title": "për normat teknike të planifikimit hapësinor", "use": "Treguesit urbanistikë" },
+  { "kind": "ai", "code": "UA Nr. 15/2013", "title": "për ditarin e ndërtimit dhe librin e ndërtimit", "use": "Faza PZ, plani dinamik" },
+  { "kind": "regulation", "code": "Rregullore (MMPH) Nr. 04/18", "title": "për kërkesat minimale të performancës energjetike të ndërtesave", "use": "Kontrolli U ≤ Umax" },
+  { "kind": "regulation", "code": "Rregullore (MMPH) Nr. 02/18", "title": "për metodologjinë kombëtare për kalkulimin e performancës së integruar energjetike të ndërtesave", "use": "Fizika ndërtimore (referencë)" },
+  { "kind": "en", "code": "EN ISO 6946", "title": "Rezistenca termike dhe koeficienti U i elementeve", "use": "Fizika, kalkulatori i izolimit, redaktori i kompozitave" },
+  { "kind": "en", "code": "EN ISO 13788", "title": "Temperatura e sipërfaqes kundër mykut dhe kondensimi i brendshëm (Glaser)", "use": "Fizika: Glaser, rreziku i mykut" },
+  { "kind": "en", "code": "EN ISO 14683", "title": "Urat termike lineare – metoda e thjeshtuar dhe vlerat ψ", "use": "Fizika: urat termike" },
+  { "kind": "en", "code": "EN ISO 10211", "title": "Urat termike – llogaritjet e detajuara", "use": "Referencë për PKR/PZ" },
+  { "kind": "en", "code": "EN 13162 / EN 13163 / EN 13164", "title": "Produktet termoizoluese: lesh mineral, EPS, XPS", "use": "Specifikimi i materialeve" },
+  { "kind": "en", "code": "EN 771-1 / EN 771-4", "title": "Elementet e murimit: tulla/blloqe qeramike, beton qelizor", "use": "Specifikimi i materialeve" },
+  { "kind": "en", "code": "EN 206", "title": "Betoni – specifikimi, performanca, prodhimi", "use": "Specifikimi i materialeve, përshkrimi teknik" },
+  { "kind": "en", "code": "EN 998-1 / EN 998-2", "title": "Llaçet për suvatim dhe murim", "use": "Specifikimi i materialeve" },
+  { "kind": "en", "code": "EN 14351-1", "title": "Dritaret dhe dyert e jashtme", "use": "Specifikimi i materialeve, skemat e hapjeve" },
+  { "kind": "sken", "code": "SK EN ISO 6946, SK EN ISO 13788", "title": "Standardet e mësipërme të miratuara si standarde të Kosovës", "use": "Fizika ndërtimore" },
+  { "kind": "eurocode", "code": "SK EN 1990", "title": "Eurokodi 0 – Bazat e projektimit të strukturave", "use": "Përshkrimi teknik (kap. 5)" },
+  { "kind": "eurocode", "code": "SK EN 1991", "title": "Eurokodi 1 – Veprimet në struktura", "use": "Përshkrimi teknik (kap. 5)" },
+  { "kind": "eurocode", "code": "SK EN 1992", "title": "Eurokodi 2 – Strukturat prej betoni", "use": "Përshkrimi teknik (kap. 5)" },
+  { "kind": "eurocode", "code": "SK EN 1996", "title": "Eurokodi 6 – Strukturat e murimit", "use": "Përshkrimi teknik (kap. 5)" },
+  { "kind": "eurocode", "code": "SK EN 1997", "title": "Eurokodi 7 – Projektimi gjeoteknik", "use": "Përshkrimi teknik (kap. 5)" },
+  { "kind": "eurocode", "code": "SK EN 1998-1", "title": "Eurokodi 8 – Projektimi i strukturave për rezistencë ndaj tërmetit", "use": "Përshkrimi teknik (kap. 5)" }
+ ]
+}

@@ -2,6 +2,7 @@
 // ARBS Studio - Core : Reports.cpp
 // =============================================================================
 #include "Reports.hpp"
+#include "Insulation.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -260,6 +261,13 @@ static std::string ZonesTable (const Json::Value& model, double* totalOut = null
 }
 
 static std::vector<const Composite*> SelectComposites (const Catalog& cat, const Json::Value& model, const std::vector<std::string>& codes, bool envelopeOnly);
+
+static int StoriesAbove (const Json::Value& model)
+{
+	int n = 0;
+	for (const Json::Value& s : model["stories"].AsArray ()) if (s.GetInt ("index") >= 0) ++n;
+	return std::max (1, n);
+}
 
 std::vector<std::string> Reports::PhysicsComposites (const Catalog& cat, const Json::Value& model, const std::vector<std::string>& codes)
 {
@@ -538,7 +546,43 @@ std::vector<ReportOutput> Reports::BuildingPhysics (const Catalog& cat, const Js
 			b << "<p>" << Html::Fill (line.AsString (), project, office) << "</p>";
 		b << "<h2>2. P\xC3\xABrmbledhja e kontrollit t\xC3\xAB koeficientit U</h2>" << UTable (cat, comps, model);
 
-		int n = 2;
+		// 3. rreziku i mykut ne siperfaqe (EN ISO 13788)
+		const double phiMould = project.GetNumber ("myku_phi", 0.50);
+		b << "<h2>3. Rreziku i mykut n\xC3\xAB sip\xC3\xABrfaqen e brendshme (EN ISO 13788)</h2>";
+		b << "<p class=\"note\">\xCE\xB8<sub>i</sub> = " << Html::Num (cl.thetaI, 0) << " \xC2\xB0" "C, \xCF\x86<sub>i</sub> = " << Html::Num (phiMould * 100.0, 0)
+		  << " %, \xCE\xB8<sub>e</sub> = " << Html::Num (cl.thetaE, 0) << " \xC2\xB0" "C, R<sub>si</sub> = 0,25 m\xC2\xB2K/W; kriteri: \xCF\x86<sub>si</sub> \xE2\x89\xA4 80 %, pra f<sub>Rsi</sub> \xE2\x89\xA5 f<sub>Rsi,min</sub>. Vler\xC3\xABsimi vlen p\xC3\xABr sip\xC3\xABrfaqen e rrafsh\xC3\xABt; urat termike vler\xC3\xABsohen ve\xC3\xA7mas.</p>";
+		b << "<table><tr><th style=\"width:9%\">Kodi</th><th>Elementi</th><th class=\"n\">U</th><th class=\"n\">f<sub>Rsi</sub></th><th class=\"n\">f<sub>Rsi,min</sub></th><th class=\"n\">\xCE\xB8<sub>si</sub> (\xC2\xB0" "C)</th><th class=\"c\">Vler\xC3\xABsimi</th></tr>";
+		for (const Composite* c : comps) {
+			if (c->boundary == BoundaryType::Heated) continue;
+			const MouldResult m = Insulation::Mould (*c, cl.thetaI, phiMould, cl.thetaE);
+			b << "<tr><td>" << Html::Esc (c->code) << "</td><td>" << Html::Esc (c->name) << "</td><td class=\"n\">" << Html::Num (m.u, 3) << "</td><td class=\"n\">" << Html::Num (m.fRsi, 3)
+			  << "</td><td class=\"n\">" << Html::Num (m.fRsiMin, 3) << "</td><td class=\"n\">" << Html::Num (m.thetaSi, 1) << "</td><td class=\"c\">"
+			  << (m.ok ? "<span class=\"ok\">Pa rrezik</span>" : "<span class=\"ko\">Rrezik myku</span>") << "</td></tr>";
+		}
+		b << "</table>";
+
+		// 4. urat termike lineare (EN ISO 14683)
+		{
+			const Json::Value& tbIn = project["urat_termike"];
+			const Json::Value lengths = tbIn["lengths"].IsObject () ? tbIn["lengths"]
+				: Insulation::DefaultLengths (cat.ThermalBridges (), model, project.GetNumber ("gjurma"), project.GetNumber ("lartesia"), StoriesAbove (model), false);
+			const Json::Value tb = Insulation::ThermalBridges (cat.ThermalBridges (), lengths, tbIn["psi"], Insulation::EnvelopeArea (cat, model));
+			b << "<h2>4. Urat termike lineare (EN ISO 14683)</h2>";
+			if (tb["rows"].Size () == 0) {
+				b << "<p class=\"note\">Nuk ka gjat\xC3\xABsi t\xC3\xAB urave termike. Plot\xC3\xABsoni gjat\xC3\xABsit\xC3\xAB te paleta \xC2\xBB Fizika \xC2\xBB Urat termike.</p>";
+			} else {
+				b << "<table><tr><th>Lidhja</th><th class=\"n\">\xCF\x88 (W/mK)</th><th class=\"n\">l (m)</th><th class=\"n\">\xCF\x88\xC2\xB7l (W/K)</th></tr>";
+				for (const Json::Value& r : tb["rows"].AsArray ())
+					b << "<tr><td>" << Html::Esc (r.GetString ("name")) << "</td><td class=\"n\">" << Html::Num (r.GetNumber ("psi"), 2) << "</td><td class=\"n\">" << Html::Num (r.GetNumber ("length"), 1)
+					  << "</td><td class=\"n\">" << Html::Num (r.GetNumber ("h"), 2) << "</td></tr>";
+				b << "<tr class=\"sum\"><td colspan=\"3\">H<sub>TB</sub> = \xCE\xA3 \xCF\x88\xC2\xB7l</td><td class=\"n\">" << Html::Num (tb.GetNumber ("hTB"), 2) << "</td></tr></table>";
+				b << "<p>Sip\xC3\xABrfaqja e mb\xC3\xABshtjell\xC3\xABsit nga modeli: " << Html::Num (tb.GetNumber ("envelopeArea"), 1) << " m\xC2\xB2; shtesa mesatare \xCE\x94U<sub>TB</sub> = "
+				  << Html::Num (tb.GetNumber ("deltaU"), 3) << " W/m\xC2\xB2K.</p><p class=\"note\">" << Html::Esc (tb.GetString ("source"))
+				  << ". Vlerat \xCF\x88 jan\xC3\xAB paraprake; p\xC3\xABr projektin kryesor kontrollohen me tabelat e standardit ose me llogaritje 2D (EN ISO 10211).</p>";
+			}
+		}
+
+		int n = 4;
 		for (const Composite* c : comps) {
 			++n;
 			const UResult u = BuildingPhysics::ComputeU (*c, cat.UMax (c->umaxKey));

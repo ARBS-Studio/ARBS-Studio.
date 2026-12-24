@@ -92,6 +92,21 @@ public:
 	// Kapitulli i blloqeve per pershkrimin teknik ("" kur projekti nuk ka blloqe/njesi)
 	static std::string BlocksChapter (const Json::Value& project, const Json::Value& model);
 
+	// ---- v0.8
+	static std::string Csv (const std::vector<std::vector<std::string>>& rows);
+	static Json::Value MaterialTotals (const Catalog& cat, const Json::Value& model);
+	static std::vector<ReportOutput> MaterialsSchedule (const Catalog& cat, const Json::Value& project, const Json::Value& office, const Json::Value& model);
+	static std::vector<ReportOutput> MaterialsSpecification (const Catalog& cat, const Json::Value& project, const Json::Value& office, const Json::Value& model);
+	static Json::Value FinishFor (const Catalog& cat, const std::string& zoneName, const Json::Value& overrides);
+	static std::vector<ReportOutput> FinishesSchedule (const Catalog& cat, const Json::Value& project, const Json::Value& office, const Json::Value& model);
+	static Json::Value ProgressSummary (const std::vector<PlanTask>& tasks, const Json::Value& progress, const Date& status, const KosovoCalendar& cal);
+	static std::vector<ReportOutput> ProgressReport (const Json::Value& project, const Json::Value& office, const std::vector<PlanTask>& tasks,
+													 const Json::Value& progress, const Date& status, const KosovoCalendar& cal);
+	// kind: "" = te gjitha, "kosovo", "en", "sken", "eurocode"
+	static std::vector<ReportOutput> StandardsList (const Catalog& cat, const Json::Value& project, const Json::Value& office, const std::string& kind);
+	// extraChecks: [{area, req, source, value, result: ok|ko|na}] (kontrollet e v0.9)
+	static std::vector<ReportOutput> ComplianceReport (const Catalog& cat, const Json::Value& project, const Json::Value& office, const Json::Value& model, const Json::Value& extraChecks);
+
 	static std::string SunPathSvg (const Site& site, int year, double projectNorthDeg, int size = 520);
 	static std::string GlaserSvg (const GlaserResult& g, int width = 640, int height = 300);
 	static std::string CompositeSectionSvg (const Composite& c, int width = 640, int height = 120);

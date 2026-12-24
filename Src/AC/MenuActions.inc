@@ -3,12 +3,12 @@
 #define ARBS_MENU_GROUPS 17
 #define ARBS_MENU_MAX_ITEMS 7
 static const char* const kMenuActions[ARBS_MENU_GROUPS][ARBS_MENU_MAX_ITEMS] = {
-	{ "profile/new", "planned:01:2", "profile", "profile/params", "profile/sync", "", "" },	// 01
+	{ "profile/new", "projects", "profile", "profile/params", "profile/sync", "", "" },	// 01
 	{ "template", "template/standards", "planned:02:3", "planned:02:4", "template/combinations", "", "" },	// 02
-	{ "composites", "composites/materials", "planned:03:3", "planned:03:4", "physics", "physics", "" },	// 03
+	{ "composites", "composites/materials", "compedit", "compedit/order", "physics", "physics", "" },	// 03
 	{ "techdesc", "profile", "planned:04:3", "planned:04:4", "planned:04:5", "", "" },	// 04
-	{ "physics", "physics", "planned:05:3", "planned:05:4", "", "insolation", "" },	// 05
-	{ "planned:06:1", "planned:06:2", "planned:06:3", "planned:06:4", "planned:06:5", "", "" },	// 06
+	{ "physics", "physics", "physics/bridges", "physics/mould", "", "insolation", "" },	// 05
+	{ "insulation/wall", "insulation/roof", "insulation/floor", "insulation/foundation", "insulation/compare", "", "" },	// 06
 	{ "schedules", "schedules", "schedules", "planned:07:4", "planned:07:5", "schedules", "" },	// 07
 	{ "plan", "plan/calendar", "plan", "planned:08:4", "", "", "" },	// 08
 	{ "planned:09:1", "planned:09:2", "planned:09:3", "planned:09:4", "", "", "" },	// 09

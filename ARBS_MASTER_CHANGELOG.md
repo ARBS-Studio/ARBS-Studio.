@@ -11,11 +11,24 @@ Një ndryshim bëhet **Completed** vetëm pasi ARBS Studio e konfirmon në Archi
 
 | Versioni | Data | Fazat | Statusi |
 | --- | --- | --- | --- |
+| v0.7.0 | 2026-12-24 | 05–07 | Awaiting Approval |
 | v0.6.1 | 2026-12-24 | 04 (anglishtja amerikane) | Awaiting Approval |
 | v0.6.0 | 2026-12-24 | 04 | de-DE: Approved; en-GB → en-US në v0.6.1 |
 | v0.5.1 | 2026-12-24 | 01–03 (rregullim) | Awaiting Approval |
 | v0.5.0 | 2026-12-24 | 01–03 | Awaiting Approval |
 | v0.4.3 | 2026-12-05 | – (baseline) | Completed |
+
+## v0.7.0 – Fazat 05–07: Teamwork, modeli, kompozitat, fizika, izolimi
+
+| ID | Moduli | Përshkrimi | Skedarët | Para → pas | Testet | Statusi |
+| --- | --- | --- | --- | --- | --- | --- |
+| CHG-0701 | Teamwork | Para template-it, kompozitave, lokacionit dhe Project Info: kontrolli i të drejtave të rolit dhe rezervimi i grupeve (Layers, Composites, Building Materials, GeoLocation, ProjectInfo); mesazh i qartë kur mungon e drejta ose grupi është i rezervuar; gjendja Teamwork në kokën e paletës | `Src/AC/Teamwork.*`, `Src/AC/Commands.cpp`, paleta | 0.6.1 → 0.7.0 | CI (kompilimi AC 28/29/30); testi në Teamwork te `Docs/Testimi.md` | Awaiting Approval |
+| CHG-0702 | Projektet (01.2) | Lista e projekteve të fundit me ARBS Studio (profili i zyrës), hapja pas konfirmimit | `Src/AC/CommandsV07.inc`, paleta | – → 0.7.0 | Playwright (mock) | Awaiting Approval |
+| CHG-0703 | Kompozitat (03.3, 03.4) | Redaktori i kompozitave të zyrës: shtresat, trashësitë, materialet, bërthama/finimi/ventilimi, renditja e ndërtimit; kontrolli U, Glaser dhe myku para ruajtjes; ruhen në profilin e zyrës dhe përdoren në të gjitha modulet; krijimi në Archicad me preview → konfirmo | `Src/Core/Catalog.*` (`MergeComposites`, `order`), `Src/AC/ArbsUtils.cpp`, `Src/AC/CommandsV07.inc`, paleta | – → 0.7.0 | `TestV07` | Awaiting Approval |
+| CHG-0704 | Fizika (05.3) | Urat termike lineare sipas metodës së thjeshtuar të EN ISO 14683: 11 lidhje me ψ orientuese, gjatësitë nga modeli (hapjet, strehët) dhe projekti, H<sub>TB</sub> dhe ΔU<sub>TB</sub>; kapitull i ri në elaboratin e fizikës | `Data/thermal_bridges.json`, `Src/Core/Insulation.*`, `Src/Core/Reports.cpp` | – → 0.7.0 | `TestV07` | Awaiting Approval |
+| CHG-0705 | Fizika (05.4) | Rreziku i mykut në sipërfaqe (EN ISO 13788): f<sub>Rsi</sub>, f<sub>Rsi,min</sub> (φ<sub>si</sub> ≤ 80 %), θ<sub>si</sub>; kapitull i ri në elaborat | `Src/Core/Insulation.*`, `Src/Core/Reports.cpp` | – → 0.7.0 | `TestV07` | Awaiting Approval |
+| CHG-0706 | Izolimi (06.1–06.5) | Kalkulatori i izolimit për mure, kulme, dysheme, themele: trashësia për U të kërkuar (hapi 1/2 cm), U, vëllimi nga modeli dhe kostoja vetëm nga lista e çmimeve (çmimet e zyrës kanë përparësi; pa pozicion = «–»); krahasimi EPS/EPS-grafit/XPS/lesh mineral | `Src/Core/Insulation.*`, `Src/AC/CommandsV07.inc`, paleta | – → 0.7.0 | `TestV07` | Awaiting Approval |
+| CHG-0707 | Gjuhët | 99 tekste të reja në en-US dhe de-DE | `Data/i18n_*.json` | – | `check_i18n.py`, kalimi Playwright | Awaiting Approval |
 
 ## v0.6.1 – Anglishtja amerikane
 

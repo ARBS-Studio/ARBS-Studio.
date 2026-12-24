@@ -50,14 +50,20 @@ public:
 	const Json::Value& Documents () const     { return documentsJson; }
 	const Json::Value& Prices () const        { return pricesJson; }
 	const Json::Value& Destinations () const  { return destinationsJson; }
+	const Json::Value& CompositesJson () const { return compositesJson; }
 	const Json::Value& Menu () const          { return menuJson; }		// Data/menu.json (17 grupet)
+	const Json::Value& Finishes () const      { return finishesJson; }		// Data/finishes.json
+	const Json::Value& Standards () const     { return standardsJson; }		// Data/standards.json
+	const Json::Value& GraphicStandard () const { return graphicJson; }	// Data/graphic_standard.json
+	const Json::Value& ThermalBridges () const { return thermalBridgesJson; }	// Data/thermal_bridges.json
 	const Json::Value& I18n () const          { return i18nJson; }		// { "en-US": {sq: tekst}, "de-DE": {...} }
 	// Perkthimi i nje teksti shqip; kthen tekstin shqip kur mungon perkthimi ose lang = sq-AL
 	std::string Translate (const std::string& lang, const std::string& sq) const;
+	// Kompozitat e zyres (redaktori): shtohen ose zevendesojne ato me te njejtin kod; ne gabim mbetet katalogu i meparshem
+	bool MergeComposites (const Json::Value& extra, std::string* error);
 	const Json::Value* FindDestination (const std::string& code) const;
 	const Json::Value& CitiesJson () const    { return citiesJson; }
 	const Json::Value& MaterialsJson () const { return materialsJson; }
-	const Json::Value& CompositesJson () const { return compositesJson; }
 
 	// Lista e emrave te shrafurave te preferuara per materialin
 	std::vector<std::string> FillCandidates (const std::string& materialId) const;
@@ -68,7 +74,7 @@ public:
 private:
 	bool Build (std::string* error);
 
-	Json::Value materialsJson, compositesJson, citiesJson, holidaysJson, planJson, phasesJson, layersJson, documentsJson, pricesJson, destinationsJson, menuJson, i18nJson;
+	Json::Value materialsJson, compositesJson, citiesJson, holidaysJson, planJson, phasesJson, layersJson, documentsJson, pricesJson, destinationsJson, menuJson, i18nJson, thermalBridgesJson, finishesJson, standardsJson, graphicJson;
 	std::deque<Material>   materials;		// deque: adresat mbeten te qendrueshme
 	std::vector<Composite> composites;
 	std::vector<City>      cities;

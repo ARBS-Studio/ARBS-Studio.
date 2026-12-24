@@ -1,0 +1,22 @@
+// ARBS Studio - urat termike lineare (psi), vlera orientuese per dimensionet e jashtme.
+// Burimi: metoda e thjeshtuar e EN ISO 14683 (vlerat tipike te tabeles se standardit, te rrumbullakuara).
+// Jane vlera paraprake per fazat PK/PI; per PKR/PZ kontrollohen me tabelen e standardit ose me llogaritje 2D (EN ISO 10211).
+// "length": burimi i gjatesise nga modeli: openings = perimetri i hapjeve, eaves = gjatesia e strehes,
+// perimeter = perimetri i objektit, floors = perimetri x (katet mbi toke - 1), corners = lartesia x numri i kendeve, manual = me dore.
+{
+ "version": 1,
+ "source": "EN ISO 14683 (metoda e thjeshtuar), vlera orientuese",
+ "junctions": [
+  { "id": "IF", "name": "Pllakë ndërkatëshe – mur i jashtëm (izolim i vazhdueshëm)", "psi": 0.05, "length": "floors" },
+  { "id": "IF0", "name": "Pllakë ndërkatëshe – mur i jashtëm pa izolim të vazhdueshëm (kunj b/a në fasadë)", "psi": 0.60, "length": "manual" },
+  { "id": "B", "name": "Ballkon konzolë pa ndërprerje termike", "psi": 0.70, "length": "manual" },
+  { "id": "BT", "name": "Ballkon me element ndërprerës termik", "psi": 0.15, "length": "manual" },
+  { "id": "W", "name": "Dritare/derë – shpallet (korniza në rrafshin e izolimit)", "psi": 0.05, "length": "openings" },
+  { "id": "W2", "name": "Dritare/derë – korniza në mes të murit pa izolim të shpalleve", "psi": 0.25, "length": "manual" },
+  { "id": "GF", "name": "Mur i jashtëm – pllakë mbi tokë / bodrum", "psi": 0.30, "length": "perimeter" },
+  { "id": "R", "name": "Mur i jashtëm – kulm i rrafshët me atikë", "psi": 0.40, "length": "manual" },
+  { "id": "RP", "name": "Mur i jashtëm – kulm i pjerrët (strehë)", "psi": 0.10, "length": "eaves" },
+  { "id": "C", "name": "Kënd i jashtëm i murit", "psi": -0.05, "length": "corners" },
+  { "id": "P", "name": "Kolonë ose tra b/a në fasadë pa izolim", "psi": 0.25, "length": "manual" }
+ ]
+}

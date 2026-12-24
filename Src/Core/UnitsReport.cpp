@@ -17,22 +17,6 @@ namespace ARBS {
 
 namespace {
 
-std::string Csv (const std::vector<std::vector<std::string>>& rows)
-{
-	std::string out = "\xEF\xBB\xBF";
-	for (const auto& r : rows) {
-		for (size_t i = 0; i < r.size (); ++i) {
-			if (i > 0) out += ';';
-			std::string v = r[i];
-			const bool quote = v.find_first_of (";\"\n") != std::string::npos;
-			size_t p = 0;
-			while ((p = v.find ('"', p)) != std::string::npos) { v.insert (p, "\""); p += 2; }
-			out += quote ? "\"" + v + "\"" : v;
-		}
-		out += "\r\n";
-	}
-	return out;
-}
 
 std::string StoryLabel (const Json::Value& model, int story)
 {

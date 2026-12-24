@@ -3,6 +3,7 @@
 // =============================================================================
 #include "AC/ArbsUtils.hpp"
 
+#include "AC/ProjectStore.hpp"
 #include "Core/Embedded.hpp"
 
 #include "File.hpp"
@@ -50,11 +51,12 @@ void CopyToUChar (const GS::UniString& s, GS::uchar_t* dst, size_t capacity)
 	dst[capacity - 1] = 0;
 }
 
-static Catalog s_catalog;
+static Catalog s_catalog;			// katalogu i ngulitur
+static std::deque<Catalog> s_merged;	// katalogu + kompozitat e zyres (versionet e vjetra mbahen: treguesit mbeten te vlefshem)
 static bool s_loaded = false;
 static std::string s_error;
 
-const Catalog& GetCatalog ()
+static const Catalog& BaseCatalog ()
 {
 	if (!s_loaded) {
 		s_loaded = true;
@@ -66,8 +68,25 @@ const Catalog& GetCatalog ()
 		}
 		if (!s_catalog.LoadFromStrings (files, &s_error))
 			Report ("ARBS Studio: gabim ne te dhenat e ngulitura: " + s_error);
+		std::string err;
+		SetOfficeComposites (ProjectStore::LoadOffice ()["kompozitat_zyres"], &err);
 	}
 	return s_catalog;
+}
+
+bool SetOfficeComposites (const Json::Value& list, std::string* error)
+{
+	const Catalog& base = BaseCatalog ();
+	Catalog c = base;
+	if (list.IsArray () && list.Size () > 0 && !c.MergeComposites (list, error)) return false;
+	s_merged.push_back (c);
+	return true;
+}
+
+const Catalog& GetCatalog ()
+{
+	BaseCatalog ();
+	return s_merged.empty () ? s_catalog : s_merged.back ();
 }
 
 std::string CatalogError ()
