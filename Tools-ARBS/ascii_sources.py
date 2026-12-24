@@ -59,7 +59,7 @@ def convert(text):
 def main(root):
     changed = 0
     for p in pathlib.Path(root).rglob('*'):
-        if p.suffix not in ('.cpp', '.hpp', '.h', '.c'):
+        if p.suffix not in ('.cpp', '.hpp', '.h', '.c', '.inc'):
             continue
         t = p.read_text(encoding='utf-8')
         if all(ord(ch) < 128 for ch in t):

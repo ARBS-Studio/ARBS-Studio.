@@ -78,7 +78,7 @@ Json::Value CmdFavorites (const Json::Value& req)
 		API_ElemTypeID type = c.usage == "slab" ? API_SlabID : (c.usage == "roof" ? API_RoofID : API_WallID);
 		API_Favorite fav (ToUni ("ARBS \xC2\xB7 " + c.name));
 		fav.element.header.type = API_ElemType (type);
-		if (ACAPI_Element_GetDefaults (&fav.element, nullptr) != NoError) { errors.Push (Json::Value (c.code + ": parazgjedhjet e veglës")); continue; }
+		if (ACAPI_Element_GetDefaults (&fav.element, nullptr) != NoError) { errors.Push (Json::Value (c.code + ": parazgjedhjet e vegl\xC3\xABs")); continue; }
 		const double t = c.TotalThickness ();
 		if (type == API_WallID) {
 			fav.element.wall.modelElemStructureType = API_CompositeStructure;
