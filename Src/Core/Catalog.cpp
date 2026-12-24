@@ -57,9 +57,11 @@ bool Catalog::LoadFromStrings (const std::map<std::string, std::string>& files, 
 	// menyja (Data/menu.json) eshte opsionale per motorin: pa te paleta tregon vetem seksionet
 	if (files.find ("menu.json") != files.end () && !parse ("menu.json", menuJson)) return false;
 	// finimet, standardet, standardi grafik (opsionale)
-	for (const auto& opt : { std::make_pair ("finishes.json", &finishesJson), std::make_pair ("standards.json", &standardsJson), std::make_pair ("graphic_standard.json", &graphicJson) }) {
-		*opt.second = Json::Value::MakeObject ();
-		if (files.find (opt.first) != files.end () && !parse (opt.first, *opt.second)) return false;
+	struct Optional { const char* name; Json::Value* target; };
+	const Optional optional[] = { { "finishes.json", &finishesJson }, { "standards.json", &standardsJson }, { "graphic_standard.json", &graphicJson } };
+	for (const Optional& opt : optional) {
+		*opt.target = Json::Value::MakeObject ();
+		if (files.find (opt.name) != files.end () && !parse (opt.name, *opt.target)) return false;
 	}
 	// urat termike (opsionale)
 	thermalBridgesJson = Json::Value::MakeObject ();
