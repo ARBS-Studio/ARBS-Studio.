@@ -4,6 +4,18 @@ Testet automatike (CI) mbulojnë motorin Core. Ky është testimi që ARBS Studi
 
 Përdorni një kopje të një projekti real dhe, kur kërkohet, një projekt testues.
 
+## v1.1.0 – emrat, trashësitë, formularët, tabela, profilet
+
+| Nr. | Hapi | Rezultati i pritur | OK |
+| --- | --- | --- | --- |
+| 1 | Hapni paletën | Paleta hapet, Archicad-i nuk mbyllet | |
+| 2 | 03 › Gjeneruesi: hapni MJ-001, EPS 15 cm, «Ruaj dhe vendose në Archicad» | Kompozita «MJ-001 Muri i jashtëm me termoizolim EPS» me 15 cm; U ndryshon | |
+| 3 | Ndryshoni trashësinë në Archicad, pastaj «Merr trashësitë nga Archicad» | Vlera e re del në paletë | |
+| 4 | Projekt i vjetër: «Përditëso kompozitat dhe materialet» | MJ-01 → MJ-001, «ARBS · …» → pa ARBS | |
+| 5 | 01 › Formularët, Vendimi dhe deklaratat | Dokumentet hapen në Word | |
+| 6 | 02 › Tabela e fletës me logo | Korniza dhe tabela poshtë djathtas në masterat A4–A0 | |
+| 7 | 03 › Profilet komplekse | 8 profile te Profile Manager | |
+
 ## v1.0.0 – QA/QC, AI, eksporti
 
 | Nr. | Hapi | Rezultati i pritur | OK |

@@ -9,6 +9,8 @@
 #include "AC/CompositeBuilder.hpp"
 #include "AC/TemplateSetup.hpp"
 
+#include "API_AttributeIndexUtils.hpp"
+
 #include <algorithm>
 
 namespace ARBS {
@@ -66,7 +68,7 @@ static bool AddPart (ProfileVectorImage* image, const Json::Value& part, const A
 	const UInt32 ends[2] = { 0, static_cast<UInt32> (n) };
 	bool ok = true;
 	try {
-		image->AddHatchObsolete (true, VBAttr::ExtendedPen (1), ADB::SolidLineAttributeIndex, material, ADB::CreateAttributeIndex (1),
+		image->AddHatchObsolete (true, VBAttr::ExtendedPen (1), ADB::SolidLineAttributeIndex, API2AC_AttrIndex (material), ADB::CreateAttributeIndex (1),
 								 VBAttr::OverriddenExtendedPen (), VBAttr::OverriddenPen (), trafo, 1, ends, n, coords.data (), nullptr, 0, addInfo, nullptr);
 	} catch (const GS::Exception&) {
 		ok = false;

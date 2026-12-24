@@ -1,4 +1,4 @@
-# ARBS Studio 1.0 – Udhëzuesi i përdorimit
+# ARBS Studio 1.1 – Udhëzuesi i përdorimit
 
 ARBS Studio është add-on për Archicad 28, 29 dhe 30 për projektimin sipas legjislacionit të Republikës së Kosovës. Hapet nga menyja **ARBS Studio** (17 grupe) ose nga paleta.
 
@@ -9,14 +9,14 @@ ARBS Studio është add-on për Archicad 28, 29 dhe 30 për projektimin sipas le
 2. 16 › Gjuha: shqip, English (en-US) ose Deutsch (de-DE).
 3. 01 › Informacioni i projektit: profili i zyrës dhe të dhënat e projektit (kategoria, destinimi sipas ligjit, faza).
 4. 02 › Template arkitektonike: shtresat, kombinimet, View Map dhe Layout Book për fazën.
-5. 03 › Gjeneruesi i kompozitave: kompozitat ARBS (emri fillon me kodin, p.sh. MJ-01). Kompozitat e zyrës: 03 › Redakto kompozitën.
+5. 03 › Gjeneruesi i kompozitave: kompozitat ARBS (p.sh. «MJ-001 Muri i jashtëm me termoizolim EPS»). Hapni një kompozitë për të ndryshuar trashësinë e shtresave. Kompozitat e zyrës: 03 › Redakto kompozitën.
 
 ## Modulet sipas menysë
 | Grupi | Çfarë bën |
 | --- | --- |
-| 01 Projektet | Projekt i ri, lista e projekteve, të dhënat, parametrat, sinkronizimi me Project Info |
-| 02 Template-t dhe standardet | Template, standardet BIM, standardi grafik (lapsat ISO 128), Favorites, kombinimet |
-| 03 Kompozitat | Gjeneruesi, materialet, redaktori, renditja e ndërtimit, analiza termike, validimi |
+| 01 Projektet | Projekt i ri, lista e projekteve, të dhënat, parametrat, sinkronizimi me Project Info, formularët e lejeve, vendimi dhe deklaratat |
+| 02 Template-t dhe standardet | Template, standardet BIM, standardi grafik (lapsat ISO 128), Favorites, kombinimet, tabela e fletës me logo |
+| 03 Kompozitat | Gjeneruesi, materialet, redaktori, renditja e ndërtimit, analiza termike, validimi, profilet komplekse |
 | 04 Përshkrimi teknik | Gjenerimi, të dhënat, seksionet e redaktueshme (arkitektonik, konstruksioni), specifikimi i materialeve |
 | 05 Fizika ndërtimore | U dhe U<sub>max</sub>, Glaser, urat termike, myku, insolimi |
 | 06 Kalkulatori i izolimit | Mure, kulme, dysheme, themele, krahasimi EPS/XPS/lesh mineral |

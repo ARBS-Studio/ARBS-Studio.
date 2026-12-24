@@ -34,7 +34,7 @@ public:
 	// Office me logon e paracaktuar ARBS nese mungon
 	static Json::Value OfficeForReports ();
 
-private:
+	// Te dhena te vogla te add-on-it ne skedarin .pln (pa versione)
 	static Json::Value LoadModulData (const char* name);
 	static bool        SaveModulData (const char* name, const Json::Value& v);
 };

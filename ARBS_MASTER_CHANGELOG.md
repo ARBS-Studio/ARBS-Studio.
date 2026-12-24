@@ -11,6 +11,7 @@ Një ndryshim bëhet **Completed** vetëm pasi ARBS Studio e konfirmon në Archi
 
 | Versioni | Data | Fazat | Statusi |
 | --- | --- | --- | --- |
+| v1.1.0 | 2026-12-24 | shtesa sipas kërkesës | Awaiting Approval |
 | v1.0.1 | 2026-12-24 | rregullim | Awaiting Approval |
 | v1.0.0 | 2026-12-24 | 13–15 | Awaiting Approval |
 | v0.9.0 | 2026-12-24 | 11–12 | Awaiting Approval |
@@ -21,6 +22,18 @@ Një ndryshim bëhet **Completed** vetëm pasi ARBS Studio e konfirmon në Archi
 | v0.5.1 | 2026-12-24 | 01–03 (rregullim) | Awaiting Approval |
 | v0.5.0 | 2026-12-24 | 01–03 | Awaiting Approval |
 | v0.4.3 | 2026-12-05 | – (baseline) | Completed |
+
+## v1.1.0 – Emrat, trashësitë me dorë, formularët, tabela e fletës, profilet
+
+| ID | Moduli | Përshkrimi | Skedarët | Para → pas | Testet | Statusi |
+| --- | --- | --- | --- | --- | --- | --- |
+| CHG-1101 | Emrat (03) | Materialet dhe Favorites pa «ARBS ·»; kompozitat me kod tre-shifror dhe emër përshkrues: «MJ-001 Muri i jashtëm me termoizolim EPS», «MB-001 Muri i brendshëm …» (MN-01…03 → MB-002…004). Emrat e vjetër njihen ende dhe riemërtohen me «Përditëso». Materialet e përdoruesit me emër të njëjtë nuk preken | `Data/composites.json`, `Src/AC/CompositeBuilder.*`, `Src/Core/Catalog.*` | MJ-01 → MJ-001 | `TestV11` | Awaiting Approval |
+| CHG-1102 | Trashësia me dorë (03.1) | Çdo shtresë ndryshohet në paletë; vlerat ruhen në projekt («trashesite») dhe vlejnë për fizikën, paramasën dhe përshkrimin; lexim i trashësive nga Archicad; kthim te standardi | `Src/AC/CommandsV11.inc`, paleta | – → 1.1.0 | `TestV11`, Playwright | Awaiting Approval |
+| CHG-1103 | Formularët (01.6) | Kushte ndërtimore, leje ndërtimore Kat. I dhe II sipas fushave të Shtojcave 1–3 të UA (MMPH) Nr. 06/2017; leje rrënimi si kërkesë e lirë (pa formular zyrtar). DOCX + HTML | `Data/permits.json`, `Src/Core/Permits.*` | – → 1.1.0 | `TestV11`, `arbs_samples` | Awaiting Approval |
+| CHG-1104 | Vendimi dhe deklaratat (01.7) | Projektuesit sipas fushave, vendimi dhe deklarata për secilin. DOCX + HTML | `Src/Core/Permits.*` | – → 1.1.0 | `TestV11` | Awaiting Approval |
+| CHG-1105 | Tabela e fletës (02.6) | Korniza dhe tabela në masterat A4–A0 me autotext nga Project Info dhe logon e zyrës | `Src/AC/TitleBlock.cpp` | – → 1.1.0 | vetëm build; prova në Archicad mungon | Awaiting Approval |
+| CHG-1106 | Profilet (03.7) | 8 profile komplekse (themele, atika, mure, trotuar, kornizë, tra T) | `Data/profiles.json`, `Src/AC/ProfileBuilder.cpp` | – → 1.1.0 | vetëm build; prova në Archicad mungon | Awaiting Approval |
+| CHG-1107 | Rregullim | Kopja e katalogut tregonte te materialet e katalogut burim (rrezik rrëzimi me kompozita të zyrës) | `Src/Core/Catalog.*` | – | `TestV11` | Awaiting Approval |
 
 ## v1.0.1 – Rregullimi i rrëzimit në nisje dhe i nënmenyve
 
